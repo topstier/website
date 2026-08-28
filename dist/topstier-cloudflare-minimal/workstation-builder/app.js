@@ -563,6 +563,39 @@ function openWechatDialog() {
   else dialog.setAttribute('open', '');
 }
 
+export async function handleResultAction(type, deps = {}) {
+  const announce = deps.announce ?? (() => {});
+  if (type === 'copy-summary') {
+    const text = deps.text ?? buildTextSummary();
+    try {
+      const clipboard = deps.clipboard ?? globalThis.navigator?.clipboard;
+      if (!clipboard?.writeText) throw new Error('Clipboard API unavailable');
+      await clipboard.writeText(text);
+      announce('配置摘要已复制');
+    } catch {
+      const fallback = deps.fallback;
+      if (fallback) { fallback.hidden = false; fallback.value = text; fallback.focus?.(); fallback.select?.(); }
+      announce('自动复制不可用，已显示可选择的摘要文本');
+    }
+    return;
+  }
+  if (type === 'print-result') { (deps.print ?? globalThis.window?.print)?.(); return; }
+  if (type === 'save-local') {
+    const saved = deps.persist ? deps.persist() : saveState(undefined, deps.storage);
+    if (saved) announce('配置已保存到这台设备');
+    return;
+  }
+  if (type === 'clear-local') {
+    try { (deps.storage ?? globalThis.localStorage)?.removeItem(STORAGE_KEY); } catch { /* storage disabled */ }
+    deps.setState?.(initialState());
+    deps.render?.();
+    announce('已清除本机配置');
+    return;
+  }
+  if (type === 'open-wechat') { deps.dialog?.showModal?.(); deps.dialog?.setAttribute?.('open', ''); return; }
+  if (type === 'close-wechat') { deps.dialog?.close?.(); deps.dialog?.removeAttribute?.('open'); }
+}
+
 function dispatch(action) {
   if (action.type === 'toggle-summary') {
     summaryOpen = !summaryOpen;
@@ -590,11 +623,11 @@ function dispatch(action) {
     return;
   }
   if (action.type === 'copy-summary') {
-    copyCurrentSummary();
+    handleResultAction(action.type, { fallback: document.querySelector('#copy-fallback'), announce: (message) => announce(message) });
     return;
   }
   if (action.type === 'print-result') {
-    window.print();
+    handleResultAction(action.type, { print: () => window.print() });
     return;
   }
   if (action.type === 'download-json') {
@@ -603,28 +636,19 @@ function dispatch(action) {
     return;
   }
   if (action.type === 'save-local') {
-    if (persist()) announce('配置已保存到这台设备');
+    handleResultAction(action.type, { persist, announce: (message) => announce(message) });
     return;
   }
   if (action.type === 'clear-local') {
-    try {
-      globalThis.localStorage?.removeItem(STORAGE_KEY);
-    } catch {
-      // Storage can be disabled; the in-memory reset still succeeds.
-    }
-    state = initialState();
-    render();
-    announce('已清除本机配置');
+    handleResultAction(action.type, { setState: (next) => { state = next; }, render, announce: (message) => announce(message) });
     return;
   }
   if (action.type === 'open-wechat') {
-    openWechatDialog();
+    handleResultAction(action.type, { dialog: document.querySelector('#wechat-dialog') });
     return;
   }
   if (action.type === 'close-wechat') {
-    const dialog = document.querySelector('#wechat-dialog');
-    if (typeof dialog?.close === 'function') dialog.close();
-    else dialog?.removeAttribute('open');
+    handleResultAction(action.type, { dialog: document.querySelector('#wechat-dialog') });
     return;
   }
   const previousStatus = compatibilityForState()?.status;

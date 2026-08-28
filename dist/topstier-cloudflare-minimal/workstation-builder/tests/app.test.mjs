@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import {
   bindEvents,
   downloadJson,
+  handleResultAction,
   componentView,
   initialState,
   loadCatalog,
@@ -225,6 +226,11 @@ test('result view exposes recommendation facts, timestamps, review limits and sa
   const view = resultView(state, model, loaded);
   for (const value of ['建议电源', '价格更新时间：2026-08-28', '汇率更新时间：2026-08-28', '推荐原因', '限制与复核', '适合当前场景，但需人工复核', 'mailto:hi@topstier.com']) assert.match(view, new RegExp(value));
   assert.match(view, /assets\/reference-builds\/creator-studio\.jpg/);
+  const mailHref = view.match(/href="(mailto:[^"]+)"/)?.[1].replaceAll('&amp;', '&');
+  const mail = new URL(mailHref);
+  assert.match(decodeURIComponent(mail.searchParams.get('subject')), /TS-WK-/);
+  const mailBody = decodeURIComponent(mail.searchParams.get('body'));
+  for (const value of ['NVIDIA GeForce RTX 5070 Ti', '¥5,100–6,800', '607–671 W', '人工复核']) assert.match(mailBody, new RegExp(value));
   assert.doesNotMatch(resultView(state, model, { ...loaded, referenceImages: [{ ...loaded.referenceImages[0], src: 'https://evil.example/x.jpg' }] }), /evil\.example/);
   const blocked = resultView(state, model, { ...loaded, components: loaded.components.map((item) => item.id === 'psu-prime-tx-1600' ? { ...item, ratedW: 1 } : item) });
   assert.match(blocked, /当前配置不适合生成配置单/);
@@ -240,4 +246,22 @@ test('downloadJson uses config ID filename and Blob payload', () => {
   assert.equal(anchor.download, 'TS-WK-ABC123.json');
   assert.equal(blobArgs.options.type, 'application/json');
   assert.match(blobArgs.args[0], /"value": 1/);
+});
+
+test('result actions cover clipboard fallback, print, storage, and WeChat dialog routing', async () => {
+  const messages = []; const fallback = { hidden: true, value: '', focus() {}, select() {} };
+  await handleResultAction('copy-summary', { text: '摘要内容', clipboard: { writeText: async () => {} }, fallback, announce: (m) => messages.push(m) });
+  assert.equal(messages.at(-1), '配置摘要已复制');
+  await handleResultAction('copy-summary', { text: '失败摘要', clipboard: { writeText: async () => { throw new Error('denied'); } }, fallback, announce: (m) => messages.push(m) });
+  assert.equal(fallback.hidden, false); assert.equal(fallback.value, '失败摘要');
+  let printed = 0; await handleResultAction('print-result', { print: () => { printed += 1; } }); assert.equal(printed, 1);
+  let stored = ''; let removed = ''; let reset; let rendered = 0;
+  const storage = { setItem: (_key, value) => { stored = value; }, removeItem: (key) => { removed = key; } };
+  await handleResultAction('save-local', { storage, persist: () => storage.setItem('k', '{"scenarioId":"creator"}'), announce: (m) => messages.push(m) });
+  assert.match(stored, /creator/);
+  await handleResultAction('clear-local', { storage, setState: (value) => { reset = value; }, render: () => { rendered += 1; }, announce: (m) => messages.push(m) });
+  assert.ok(removed); assert.equal(reset.step, 'scenario'); assert.equal(rendered, 1); assert.equal(messages.at(-1), '已清除本机配置');
+  let shown = 0; let closed = 0; const dialog = { showModal: () => { shown += 1; }, close: () => { closed += 1; } };
+  await handleResultAction('open-wechat', { dialog }); await handleResultAction('close-wechat', { dialog });
+  assert.equal(shown, 1); assert.equal(closed, 1);
 });
