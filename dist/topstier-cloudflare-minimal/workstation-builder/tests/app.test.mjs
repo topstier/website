@@ -1,7 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { loadCatalog } from '../app.js';
+import {
+  bindEvents,
+  initialState,
+  loadCatalog,
+  loadErrorView,
+  reduceState,
+  refreshCatalog,
+  renderTierView,
+  summaryView,
+} from '../app.js';
 
 const names = ['models.json', 'components.json', 'compatibility-rules.json', 'exchange-rates.json', 'reference-images.json'];
 const data = Object.fromEntries(await Promise.all(names.map(async (name) => [
@@ -38,4 +47,71 @@ test('loadCatalog rejects when any local data request fails', async () => {
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('refreshCatalog renders the retry view after a load failure', async () => {
+  let errorMarkup = '';
+  const result = await refreshCatalog({
+    load: async () => { throw new Error('offline'); },
+    renderError: () => { errorMarkup = loadErrorView(); },
+  });
+  assert.equal(result, null);
+  assert.match(errorMarkup, /配置数据暂时无法加载/);
+  assert.match(errorMarkup, /data-action="retry-load"/);
+});
+
+test('summaryView keeps its toggle state and controlled content in sync', () => {
+  const state = { ...initialState(), scenarioId: 'office', selected: { gpuIds: ['gpu-a'] } };
+  const open = summaryView(state, { name: '模型 A' }, true);
+  const closed = summaryView(state, { name: '模型 A' }, false);
+  assert.match(open, /aria-expanded="true"/);
+  assert.doesNotMatch(open, /id="summary-details" hidden/);
+  assert.match(closed, /aria-expanded="false"/);
+  assert.match(closed, /id="summary-details" hidden/);
+});
+
+test('renderTierView replaces incomplete tiers with the out-of-scope view', () => {
+  const model = {
+    id: 'too-large', name: 'Too Large', modelBaseVramGb: 100,
+    frameworkOverheadGb: 2, kvCacheGbPer1k: 0, parallelism: ['single'],
+  };
+  const profile = { contextTokens: 8000, concurrency: 1 };
+  const components = [{ id: 'gpu-48', type: 'gpu', family: 'NVIDIA RTX PRO', vramGb: 48, maxCount: 2 }];
+  const view = renderTierView(model, profile, components, null, { fxStaleAfterDays: 30 });
+  assert.match(view, /当前需求超出双卡工作站范围/);
+  assert.doesNotMatch(view, /tier-card/);
+});
+
+test('renderTierView keeps USD and marks CNY pending when FX is stale', () => {
+  const model = { id: 'small', name: 'Small', modelBaseVramGb: 5, frameworkOverheadGb: 1, kvCacheGbPer1k: 0, parallelism: ['single'] };
+  const profile = { contextTokens: 8000, concurrency: 1 };
+  const components = [{ id: 'gpu-16', type: 'gpu', family: 'NVIDIA GeForce RTX', model: 'RTX', vramGb: 16, maxCount: 2, tgpW: 100, price: { minUsd: 1000, maxUsd: 1200 } }];
+  const view = renderTierView(model, profile, components, { rate: 7.2, updatedAt: '2020-01-01' }, { fxStaleAfterDays: 30 });
+  assert.match(view, /\$1,000–1,200 \/ 汇率待更新/);
+});
+
+test('delegated click and change actions drive reducer state and a redraw callback', () => {
+  const listeners = {};
+  const app = {
+    addEventListener: (type, listener) => { listeners[type] = listener; },
+    contains: () => true,
+  };
+  let state = initialState();
+  let redraws = 0;
+  let retries = 0;
+  const onAction = (action) => {
+    state = reduceState(state, action);
+    redraws += 1;
+  };
+  bindEvents(app, { onAction, onRetry: () => { retries += 1; } });
+  const scenarioButton = { dataset: { action: 'select-scenario', id: 'office' }, closest: () => scenarioButton };
+  const answerButton = { dataset: { action: 'toggle-answer', id: 'vision' }, closest: () => answerButton };
+  const retryButton = { dataset: { action: 'retry-load' }, closest: () => retryButton };
+  listeners.click({ target: scenarioButton });
+  listeners.change({ target: answerButton });
+  listeners.click({ target: retryButton });
+  assert.equal(state.scenarioId, 'office');
+  assert.deepEqual(state.answers, ['vision']);
+  assert.equal(redraws, 2);
+  assert.equal(retries, 1);
 });

@@ -108,9 +108,9 @@ function currentModel() {
   return catalog?.models.find((model) => model.id === state.modelPresetId) ?? null;
 }
 
-function displayFx() {
-  if (!catalog?.exchangeRates) return null;
-  return isStaleDate(catalog.exchangeRates.updatedAt, catalog.rules.fxStaleAfterDays) ? null : catalog.exchangeRates;
+function displayFx(exchangeRates, rules) {
+  if (!exchangeRates) return null;
+  return isStaleDate(exchangeRates.updatedAt, rules.fxStaleAfterDays) ? null : exchangeRates;
 }
 
 function updateProgress() {
@@ -141,9 +141,8 @@ function renderModels() {
     <div class="model-list">${models.map((model) => `<article class="model-card"><h3>${html(model.name)}</h3><p>${html(model.family)} · ${html(model.quantization)} · ${html(model.engine)}</p><p>任务：${model.tasks.map(html).join('、')}<br>上下文：${moneyNumber(model.maxContextTokens)} tokens<br>基础显存：${model.modelBaseVramGb} GB</p>${model.reasons ? `<ul>${model.reasons.map((reason) => `<li>${html(reason)}</li>`).join('')}</ul>` : ''}<button type="button" data-action="select-model" data-id="${html(model.id)}">选择此模型</button></article>`).join('')}</div>`;
 }
 
-function tierDetails(model) {
-  const profile = profileForState();
-  const gpus = catalog.components.filter((item) => item.type === 'gpu' && (item.family === 'NVIDIA GeForce RTX' || item.family === 'NVIDIA RTX PRO'));
+export function tierViewModel(model, profile, components) {
+  const gpus = components.filter((item) => item.type === 'gpu' && (item.family === 'NVIDIA GeForce RTX' || item.family === 'NVIDIA RTX PRO'));
   const tiers = recommendGpuTiers(model, profile, gpus);
   if (tiers.outOfScope) return { outOfScope: true, profile };
   const required = estimateRequiredVram(model, profile);
@@ -158,17 +157,24 @@ function tierDetails(model) {
   };
 }
 
+export function outOfScopeView() {
+  return '<p class="eyebrow">显卡范围评估</p><h2>当前需求超出双卡工作站范围</h2><p>在已验证的 NVIDIA GeForce RTX / RTX PRO 单卡或双卡组合中，无法为该模型保留所有档位所需的显存余量。</p><p><button type="button" data-action="go-step" data-step="model">返回修改模型</button> <button type="button" data-action="consult">携需求咨询</button></p>';
+}
+
+export function renderTierView(model, profile, components, exchangeRates, rules) {
+  const detail = tierViewModel(model, profile, components);
+  if (detail.outOfScope) return outOfScopeView();
+  const fx = displayFx(exchangeRates, rules);
+  return `<p class="eyebrow">第 3 步</p><h2>为 ${html(model.name)} 选择显卡档位</h2><p>按 ${moneyNumber(detail.profile.contextTokens)} token、并发 ${detail.profile.concurrency} 估算：约需 ${moneyNumber(detail.required)} GB 显存。</p><div class="tier-list">${detail.tiers.map((tier) => {
+    const [name, tradeoff] = tierCopy[tier.id];
+    return `<article class="tier-card"><h3>${name}</h3><p>${tier.parts.map((gpu) => `${html(gpu.model)} × ${tier.gpuIds.filter((id) => id === gpu.id).length}`).filter((value, index, array) => array.indexOf(value) === index).join(' + ')}</p><p>显存：${tier.totalVramGb} GB（余量 ${moneyNumber(tier.totalVramGb - detail.required)} GB）<br>显卡预算：${formatDualPrice(tier.price, fx)}<br>GPU 功耗：约 ${tier.gpuPower} W</p><p>${tradeoff}</p><button type="button" data-action="select-tier" data-id="${tier.id}">选择${name}</button></article>`;
+  }).join('')}</div>`;
+}
+
 function renderTiers() {
   const model = currentModel();
   if (!model) return renderModels();
-  const detail = tierDetails(model);
-  if (detail.outOfScope) {
-    return `<p class="eyebrow">显卡范围评估</p><h2>当前需求超出双卡工作站范围</h2><p>在已验证的 NVIDIA GeForce RTX / RTX PRO 单卡或双卡组合中，无法为该模型保留所有档位所需的显存余量。</p><p><button type="button" data-action="go-step" data-step="model">返回修改模型</button> <button type="button" data-action="consult">携需求咨询</button></p>`;
-  }
-  return `<p class="eyebrow">第 3 步</p><h2>为 ${html(model.name)} 选择显卡档位</h2><p>按 ${moneyNumber(detail.profile.contextTokens)} token、并发 ${detail.profile.concurrency} 估算：约需 ${moneyNumber(detail.required)} GB 显存。</p><div class="tier-list">${detail.tiers.map((tier) => {
-    const [name, tradeoff] = tierCopy[tier.id];
-    return `<article class="tier-card"><h3>${name}</h3><p>${tier.parts.map((gpu) => `${html(gpu.model)} × ${tier.gpuIds.filter((id) => id === gpu.id).length}`).filter((value, index, array) => array.indexOf(value) === index).join(' + ')}</p><p>显存：${tier.totalVramGb} GB（余量 ${moneyNumber(tier.totalVramGb - detail.required)} GB）<br>显卡预算：${formatDualPrice(tier.price, displayFx())}<br>GPU 功耗：约 ${tier.gpuPower} W</p><p>${tradeoff}</p><button type="button" data-action="select-tier" data-id="${tier.id}">选择${name}</button></article>`;
-  }).join('')}</div>`;
+  return renderTierView(model, profileForState(), catalog.components, catalog.exchangeRates, catalog.rules);
 }
 
 function renderComponents() {
@@ -191,12 +197,16 @@ function renderMain() {
   main.focus({ preventScroll: true });
 }
 
+export function summaryView(current, model, open) {
+  return `<button type="button" class="summary-toggle" data-action="toggle-summary" aria-expanded="${open}" aria-controls="summary-details">当前配置摘要</button><div id="summary-details" ${open ? '' : 'hidden'}><p>${current.scenarioId ? `场景：${html(current.scenarioId)}` : '场景：未选择（专家模式可直接选模型）'}</p><p>模型：${html(model?.name ?? '未选择')}</p><p>档位：${html(tierCopy[current.tierId]?.[0] ?? '均衡推荐')}</p>${current.selected.gpuIds ? `<p>显卡：${current.selected.gpuIds.length} 张</p>` : ''}<button type="button" data-action="reset-build">重置方案</button></div>`;
+}
+
 function renderSummary() {
   const { summary } = appElements();
   if (!summary) return;
   const model = currentModel();
   summary.classList.toggle('is-collapsed', !summaryOpen);
-  summary.innerHTML = `<button type="button" class="summary-toggle" data-action="toggle-summary" aria-expanded="${summaryOpen}" aria-controls="summary-details">当前配置摘要</button><div id="summary-details" ${summaryOpen ? '' : 'hidden'}><p>${state.scenarioId ? `场景：${html(state.scenarioId)}` : '场景：未选择（专家模式可直接选模型）'}</p><p>模型：${html(model?.name ?? '未选择')}</p><p>档位：${html(tierCopy[state.tierId]?.[0] ?? '均衡推荐')}</p>${state.selected.gpuIds ? `<p>显卡：${state.selected.gpuIds.length} 张</p>` : ''}<button type="button" data-action="reset-build">重置方案</button></div>`;
+  summary.innerHTML = summaryView(state, model, summaryOpen);
 }
 
 function render() {
@@ -231,7 +241,7 @@ function actionFromElement(element) {
   if (type === 'toggle-answer') return { type, id: element.dataset.id };
   if (type === 'select-model') return { type, id: element.dataset.id };
   if (type === 'select-tier') {
-    const detail = tierDetails(currentModel());
+    const detail = tierViewModel(currentModel(), profileForState(), catalog.components);
     const tier = detail.tiers.find((item) => item.id === element.dataset.id);
     return { type, id: tier.id, build: { gpuIds: tier.gpuIds } };
   }
@@ -239,33 +249,44 @@ function actionFromElement(element) {
   return { type };
 }
 
+export function loadErrorView() {
+  return '<h2>配置数据暂时无法加载</h2><p>请检查网络或稍后重试。</p><button type="button" data-action="retry-load">重试</button>';
+}
+
 function renderLoadError() {
   const { main, summary } = appElements();
-  if (main) main.innerHTML = '<h2>配置数据暂时无法加载</h2><p>请检查网络或稍后重试。</p><button type="button" data-action="retry-load">重试</button>';
+  if (main) main.innerHTML = loadErrorView();
   if (summary) summary.innerHTML = '<p>摘要将在配置数据加载后显示。</p>';
 }
 
-async function refreshCatalog() {
+export async function refreshCatalog({ load = loadCatalog, renderError = renderLoadError, onLoaded } = {}) {
   try {
-    catalog = await loadCatalog();
-    if (typeof matchMedia === 'function') summaryOpen = !matchMedia('(max-width: 768px)').matches;
-    render();
+    const nextCatalog = await load();
+    if (onLoaded) onLoaded(nextCatalog);
+    else {
+      catalog = nextCatalog;
+      if (typeof matchMedia === 'function') summaryOpen = !matchMedia('(max-width: 768px)').matches;
+      render();
+    }
+    return nextCatalog;
   } catch {
-    renderLoadError();
+    renderError();
+    return null;
   }
 }
 
-function bindEvents(app) {
-  app.addEventListener('click', (event) => {
+export function bindEvents(app, { onAction = dispatch, onRetry = refreshCatalog } = {}) {
+  const delegate = (event) => {
     const target = event.target.closest('[data-action]');
     if (!target || !app.contains(target)) return;
     if (target.dataset.action === 'retry-load') {
-      refreshCatalog();
+      onRetry();
       return;
     }
-    dispatch(actionFromElement(target));
-  });
-  app.addEventListener('change', () => {});
+    onAction(actionFromElement(target));
+  };
+  app.addEventListener('click', delegate);
+  app.addEventListener('change', delegate);
 }
 
 async function bootstrap() {
