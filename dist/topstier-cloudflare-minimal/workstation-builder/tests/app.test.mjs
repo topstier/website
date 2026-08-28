@@ -18,6 +18,7 @@ const data = Object.fromEntries(await Promise.all(names.map(async (name) => [
   name,
   JSON.parse(await readFile(new URL(`../data/${name}`, import.meta.url), 'utf8')),
 ])));
+const appModule = await import('../app.js');
 
 test('loadCatalog begins all five relative fetches before any response resolves', async () => {
   const originalFetch = globalThis.fetch;
@@ -161,4 +162,47 @@ test('delegated click and change actions drive reducer state and a redraw callba
   assert.deepEqual(state.answers, ['vision']);
   assert.equal(redraws, 2);
   assert.equal(retries, 1);
+});
+
+test('result helpers select scene imagery, build a complete consultation summary, and save only configuration state', () => {
+  assert.equal(typeof appModule.selectReferenceImage, 'function');
+  assert.equal(typeof appModule.buildTextSummary, 'function');
+  assert.equal(typeof appModule.saveState, 'function');
+
+  const mappings = data['reference-images.json'].items;
+  assert.equal(appModule.selectReferenceImage(
+    { gpuIds: ['gpu-a'] },
+    { sceneTags: ['creator'] },
+    mappings,
+  ).id, 'creator-studio');
+  assert.equal(appModule.selectReferenceImage(
+    { gpuIds: ['gpu-a', 'gpu-a'] },
+    { sceneTags: ['unknown'] },
+    mappings,
+  ).id, 'dual-gpu-pro');
+
+  const summary = appModule.buildTextSummary({
+    id: 'TS-WK-ABC123', scenario: '创作工作室', model: '模型 A', tier: '均衡推荐',
+    modelVram: '22.5 GB', wallPower: '510–620 W', price: '$3,000–3,400 / ¥20,300–23,100',
+    skuItems: [{ category: 'GPU', sku: 'Vendor GPU A', quantity: 2, price: '$2,000–2,200 / ¥13,600–14,900' }],
+    reviewItems: ['显卡间距需人工复核'],
+  });
+  for (const value of ['TS-WK-ABC123', '创作工作室', '模型 A', 'Vendor GPU A × 2', '$3,000–3,400 / ¥20,300–23,100', '510–620 W', '显卡间距需人工复核']) {
+    assert.match(summary, new RegExp(value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  }
+
+  let saved = '';
+  const storage = { setItem: (_key, value) => { saved = value; } };
+  appModule.saveState({
+    ...initialState(), scenarioId: 'creator', email: 'private@example.com', privateNotes: 'do not save',
+    selected: { gpuIds: ['gpu-a'] }, recommendedBuild: { gpuIds: ['gpu-a'] },
+  }, storage);
+  const restored = JSON.parse(saved);
+  assert.equal(restored.scenarioId, 'creator');
+  assert.deepEqual(restored.selected.gpuIds, ['gpu-a']);
+  assert.equal(Object.hasOwn(restored, 'email'), false);
+  assert.equal(Object.hasOwn(restored, 'privateNotes'), false);
+  assert.equal(appModule.saveState(initialState(), {
+    setItem: () => { throw new Error('storage disabled'); },
+  }), null);
 });
