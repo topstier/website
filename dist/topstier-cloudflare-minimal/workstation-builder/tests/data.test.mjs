@@ -27,3 +27,15 @@ test('catalog has approved scope and valid references', async () => {
     referenceImages: referenceImages.items, exchangeRates,
   }), []);
 });
+
+test('catalog uses PSU-compatible GPU connector terms and the published TRX50 board form', async () => {
+  const components = await json('components.json');
+  const itemsById = new Map(components.items.map((item) => [item.id, item]));
+  const psuConnectorTypes = new Set(components.items
+    .filter((item) => item.type === 'psu')
+    .flatMap((psu) => Object.keys(psu.connectors ?? {})));
+  for (const gpu of components.items.filter((item) => item.type === 'gpu' && item.powerConnector != null)) {
+    assert.ok(psuConnectorTypes.has(gpu.powerConnector), `${gpu.id} has no matching PSU connector type`);
+  }
+  assert.equal(itemsById.get('mb-pro-ws-trx50-sage').formFactor, 'CEB');
+});
