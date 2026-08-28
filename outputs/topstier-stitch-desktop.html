@@ -1,0 +1,631 @@
+<!DOCTYPE html><html class="dark" lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>极屿星智 (Topstier) | Frontier Infrastructure</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-fixed-variant": "#44474b",
+                        "on-secondary-fixed-variant": "#44474a",
+                        "outline-variant": "#434656",
+                        "on-primary": "#00277f",
+                        "primary-container": "#0057ff",
+                        "on-surface-variant": "#c3c5d9",
+                        "surface-container-lowest": "#0e0e0f",
+                        "inverse-on-surface": "#313031",
+                        "on-secondary-fixed": "#191c1f",
+                        "surface-container-high": "#2a2a2b",
+                        "surface-container-low": "#1c1b1c",
+                        "secondary-fixed": "#e0e2e6",
+                        "surface-tint": "#b6c4ff",
+                        "tertiary-fixed-dim": "#c4c6cc",
+                        "surface": "#131314",
+                        "secondary-fixed-dim": "#c4c7ca",
+                        "primary-fixed": "#dce1ff",
+                        "secondary-container": "#46494d",
+                        "surface-dim": "#131314",
+                        "on-secondary-container": "#b6b8bc",
+                        "on-primary-fixed": "#001550",
+                        "on-error-container": "#ffdad6",
+                        "inverse-surface": "#e5e2e3",
+                        "primary": "#b6c4ff",
+                        "on-tertiary": "#2d3135",
+                        "on-error": "#690005",
+                        "surface-bright": "#3a393a",
+                        "tertiary-fixed": "#e0e2e8",
+                        "primary-fixed-dim": "#b6c4ff",
+                        "secondary": "#c4c7ca",
+                        "on-tertiary-fixed": "#181c20",
+                        "on-primary-container": "#e5e8ff",
+                        "on-background": "#e5e2e3",
+                        "error": "#ffb4ab",
+                        "tertiary": "#c4c6cc",
+                        "surface-container": "#201f20",
+                        "on-tertiary-container": "#e7e9ef",
+                        "surface-variant": "#353436",
+                        "on-primary-fixed-variant": "#003ab2",
+                        "on-secondary": "#2d3134",
+                        "tertiary-container": "#66696e",
+                        "background": "#131314",
+                        "inverse-primary": "#004ee7",
+                        "outline": "#8d90a2",
+                        "on-surface": "#e5e2e3",
+                        "error-container": "#93000a",
+                        "surface-container-highest": "#353436"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "stack-lg": "32px",
+                        "stack-sm": "8px",
+                        "gutter": "24px",
+                        "container-max": "1440px",
+                        "margin": "48px",
+                        "stack-md": "16px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "label-technical": ["JetBrains Mono"],
+                        "body-md": ["Hanken Grotesk"],
+                        "label-caps": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["Hanken Grotesk"],
+                        "headline-lg": ["Hanken Grotesk"],
+                        "display-lg": ["Hanken Grotesk"]
+                    },
+                    "fontSize": {
+                        "label-technical": ["11px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "500"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "display-lg": ["64px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #131314;
+            color: #e5e2e3;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .grid-bg {
+            background-image: radial-gradient(circle, #ffffff08 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .editorial-line {
+            height: 1px;
+            background: linear-gradient(90deg, #434656 0%, transparent 100%);
+        }
+        .card-hover-border {
+            position: relative;
+        }
+        .card-hover-border::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 1px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+        .card-hover-border:hover::after {
+            border-color: #b6c4ff33;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        [data-nav-target] {
+            scroll-margin-top: 104px;
+        }
+        .ts-button {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12px;
+            line-height: 1;
+            font-weight: 600;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+        .footer-heading {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11px;
+            line-height: 1;
+            letter-spacing: .12em;
+            font-weight: 600;
+            color: #e5e2e3;
+        }
+        .footer-link,
+        .footer-meta {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12px;
+            line-height: 1.65;
+            letter-spacing: .04em;
+        }
+        .brand-symbol {
+            width: 38px;
+            height: 42px;
+            object-fit: contain;
+            object-position: center;
+        }
+        .footer-logo {
+            width: 188px;
+            height: auto;
+            object-fit: contain;
+        }
+        .hero-visual {
+            min-height: 520px;
+            background-image:
+                linear-gradient(90deg, rgba(19, 19, 20, .94) 0%, rgba(19, 19, 20, .62) 42%, rgba(19, 19, 20, .16) 100%),
+                linear-gradient(180deg, rgba(19, 19, 20, .22), rgba(19, 19, 20, .76)),
+                url("assets/topstier-hero-infrastructure.jpg");
+            background-size: cover;
+            background-position: center;
+        }
+        .hero-stat {
+            background: rgba(14, 14, 15, .72);
+            border: 1px solid rgba(182, 196, 255, .18);
+            backdrop-filter: blur(10px);
+        }
+        .cn-label {
+            font-family: "JetBrains Mono", "Hanken Grotesk", sans-serif;
+            font-size: 12px;
+            line-height: 1;
+            letter-spacing: .08em;
+            color: #b6c4ff;
+        }
+        .detail-list li {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .detail-list li::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            margin-top: 10px;
+            flex: 0 0 auto;
+            background: #b6c4ff;
+        }
+        .social-icon-img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+        }
+        .wechat-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 80;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(0, 0, 0, .68);
+            backdrop-filter: blur(10px);
+        }
+        .wechat-modal.is-open {
+            display: flex;
+        }
+        .wechat-card {
+            width: min(360px, 100%);
+            background: rgba(19, 19, 20, .96);
+            border: 1px solid rgba(182, 196, 255, .24);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, .48);
+        }
+        .wechat-qr {
+            width: 240px;
+            height: 240px;
+            object-fit: cover;
+            background: #fff;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md selection:bg-primary-container selection:text-white">
+<!-- TopNavBar -->
+<header class="bg-surface fixed top-0 w-full z-50 border-b border-outline-variant">
+<div class="flex justify-between items-center px-margin py-stack-sm w-full max-w-container-max mx-auto">
+<div class="flex items-center gap-stack-md">
+<img alt="Topstier symbol" class="brand-symbol" src="assets/topstier-t-symbol.png">
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface tracking-tight">极屿星智</span>
+</div>
+<nav class="hidden md:flex gap-gutter items-center">
+<a class="nav-link text-primary font-bold border-b-2 border-primary pb-1 font-body-md text-body-md transition-colors duration-200" href="#compute" data-section="compute">算力中心</a>
+<a class="nav-link text-on-surface-variant border-b-2 border-transparent pb-1 font-body-md text-body-md hover:text-primary transition-colors duration-200" href="#ai-models" data-section="ai-models">AI 模型</a>
+<a class="nav-link text-on-surface-variant border-b-2 border-transparent pb-1 font-body-md text-body-md hover:text-primary transition-colors duration-200" href="#infrastructure" data-section="infrastructure">智算基建</a>
+<a class="nav-link text-on-surface-variant border-b-2 border-transparent pb-1 font-body-md text-body-md hover:text-primary transition-colors duration-200" href="#space" data-section="space">商业航天</a>
+<a class="nav-link text-on-surface-variant border-b-2 border-transparent pb-1 font-body-md text-body-md hover:text-primary transition-colors duration-200" href="#about" data-section="about">关于我们</a>
+</nav>
+<button class="ts-button bg-primary-container text-white px-6 py-2.5 rounded-DEFAULT hover:opacity-90 transition-opacity">
+                联系我们
+            </button>
+</div>
+</header>
+<main class="pt-20">
+<!-- Hero Section -->
+<section class="relative min-h-[calc(100vh-80px)] flex items-stretch overflow-hidden transition-all duration-700 ease-out opacity-100">
+<div class="absolute inset-0 hero-visual"></div>
+<div class="absolute inset-0 grid-bg opacity-40"></div>
+<div class="relative z-10 w-full max-w-container-max mx-auto px-margin py-[96px] grid grid-cols-12 gap-gutter items-end">
+<div class="col-span-12 lg:col-span-7">
+<div class="flex items-center gap-stack-sm mb-stack-md">
+<span class="w-12 h-[1px] bg-primary"></span>
+<span class="cn-label">极屿星智 Topstier</span>
+</div>
+<h1 class="font-display-lg text-display-lg mb-stack-lg text-on-surface max-w-4xl">
+                        航天、算力、<span class="text-primary">软件定义</span>
+</h1>
+<p class="font-headline-lg text-headline-lg text-on-surface-variant max-w-2xl leading-tight mb-stack-lg">
+                        用软件定义算力与空间基础设施。
+                    </p>
+<div class="flex flex-wrap gap-stack-md mb-margin">
+<a class="ts-button bg-primary-container text-white px-8 py-4 hover:opacity-90 transition-opacity" href="#compute">查看业务能力</a>
+<a class="ts-button border border-outline-variant text-on-surface px-8 py-4 hover:bg-white/10 transition-colors" href="#about">了解极屿星智</a>
+</div>
+</div>
+</div>
+</section>
+<!-- Brand Philosophy -->
+<section id="about" data-nav-target class="py-margin bg-surface-container-lowest border-y border-outline-variant transition-all duration-700 ease-out opacity-100">
+<div class="w-full max-w-container-max mx-auto px-margin grid grid-cols-12 gap-gutter items-center">
+<div class="col-span-12 lg:col-span-5">
+<h2 class="font-label-caps text-label-caps text-primary mb-stack-md">品牌含义</h2>
+<h3 class="font-display-lg text-headline-lg text-on-surface mb-stack-lg">TOPS × Top Tier</h3>
+</div>
+<div class="col-span-12 lg:col-span-7">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<div>
+<p class="font-body-md text-on-surface mb-stack-md">
+<span class="font-bold text-primary">TOPS</span> 是衡量智能计算性能的重要单位，也代表我们对算力效率、稳定性和规模化交付的长期关注。
+                            </p>
+</div>
+<div>
+<p class="font-body-md text-on-surface">
+<span class="font-bold text-primary">Top Tier</span> 意味着顶级工程标准。Topstier 希望把复杂的算力、模型和空天能力，做成企业真正可用的基础设施。
+                            </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Four Pillars -->
+<section class="py-[120px] transition-all duration-700 ease-out opacity-100">
+<div class="w-full max-w-container-max mx-auto px-margin">
+<div class="flex justify-between items-end mb-margin">
+<div>
+<h2 class="font-label-caps text-label-caps text-primary mb-stack-sm">核心业务</h2>
+<h3 class="font-display-lg text-headline-lg text-on-surface">四大核心业务版块</h3>
+</div>
+<div class="hidden lg:block text-right">
+<span class="font-label-technical text-label-technical text-outline">面向企业落地的组合能力</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+<!-- Pillar 1 -->
+<div id="compute" data-nav-target class="group bg-surface-container p-gutter border border-outline-variant card-hover-border transition-all duration-300">
+<div class="w-12 h-12 bg-surface-container-high flex items-center justify-center mb-stack-lg border border-outline-variant group-hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-white" data-icon="memory">memory</span>
+</div>
+<h4 class="font-headline-lg text-headline-lg mb-stack-md text-on-surface">算力中心</h4>
+<p class="font-body-md text-on-surface-variant mb-stack-lg min-h-[80px]">
+                            提供 GPU/异构算力集群规划、采购建议、网络架构、资源调度与容量管理，支持训练、推理和仿真等高负载场景。
+                        </p>
+<div class="flex items-center gap-2 text-primary font-label-technical text-label-technical group-hover:gap-4 transition-all">
+                            集群规划与运营 <span class="material-symbols-outlined text-[16px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+<!-- Pillar 2 -->
+<div id="ai-models" data-nav-target class="group bg-surface-container p-gutter border border-outline-variant card-hover-border transition-all duration-300">
+<div class="w-12 h-12 bg-surface-container-high flex items-center justify-center mb-stack-lg border border-outline-variant group-hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-white" data-icon="model_training">model_training</span>
+</div>
+<h4 class="font-headline-lg text-headline-lg mb-stack-md text-on-surface">AI 模型</h4>
+<p class="font-body-md text-on-surface-variant mb-stack-lg min-h-[80px]">
+                            围绕企业数据和业务流程，完成模型选型、微调、评测、推理加速、私有化部署与应用接入。
+                        </p>
+<div class="flex items-center gap-2 text-primary font-label-technical text-label-technical group-hover:gap-4 transition-all">
+                            模型工程与应用 <span class="material-symbols-outlined text-[16px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+<!-- Pillar 3 -->
+<div id="infrastructure" data-nav-target class="group bg-surface-container p-gutter border border-outline-variant card-hover-border transition-all duration-300">
+<div class="w-12 h-12 bg-surface-container-high flex items-center justify-center mb-stack-lg border border-outline-variant group-hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-white" data-icon="settings_input_component">settings_input_component</span>
+</div>
+<h4 class="font-headline-lg text-headline-lg mb-stack-md text-on-surface">智算基建</h4>
+<p class="font-body-md text-on-surface-variant mb-stack-lg min-h-[80px]">
+                            覆盖智算园区选址、机电配套、液冷/风冷方案、能耗优化、运维监控与安全合规。
+                        </p>
+<div class="flex items-center gap-2 text-primary font-label-technical text-label-technical group-hover:gap-4 transition-all">
+                            基建交付与运维 <span class="material-symbols-outlined text-[16px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+<!-- Pillar 4 -->
+<div id="space" data-nav-target class="group bg-surface-container p-gutter border border-outline-variant card-hover-border transition-all duration-300">
+<div class="w-12 h-12 bg-surface-container-high flex items-center justify-center mb-stack-lg border border-outline-variant group-hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-white" data-icon="rocket_launch">rocket_launch</span>
+</div>
+<h4 class="font-headline-lg text-headline-lg mb-stack-md text-on-surface">商业航天</h4>
+<p class="font-body-md text-on-surface-variant mb-stack-lg min-h-[80px]">
+                            连接遥感数据、空天通信、地面站与 AI 解译能力，为城市治理、能源巡检、应急响应等场景提供数据底座。
+                        </p>
+<div class="flex items-center gap-2 text-primary font-label-technical text-label-technical group-hover:gap-4 transition-all">
+                            空天数据智能化 <span class="material-symbols-outlined text-[16px]" data-icon="arrow_forward">arrow_forward</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Platform Capabilities -->
+<section class="py-margin bg-surface-container-low overflow-hidden relative transition-all duration-700 ease-out opacity-100">
+<div class="w-full max-w-container-max mx-auto px-margin">
+<div class="grid grid-cols-12 gap-gutter">
+<div class="col-span-12 lg:col-span-4">
+<div class="sticky top-24">
+<h2 class="font-label-caps text-label-caps text-primary mb-stack-sm">服务路径</h2>
+<h3 class="font-display-lg text-headline-lg text-on-surface mb-stack-lg">全生命周期服务体系</h3>
+<p class="font-body-md text-on-surface-variant mb-margin">
+                                从需求评估、方案设计到上线运维，极屿星智把算力资源、模型能力和基础设施交付拆成清晰阶段，便于企业控制预算、进度和风险。
+                            </p>
+<div class="w-full h-[200px] border border-outline-variant relative overflow-hidden bg-surface">
+
+<div class="absolute inset-0 flex items-center justify-center">
+<span class="font-label-technical text-label-technical text-primary">算力 / 模型 / 基建统一监控</span>
+</div>
+</div>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-8">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-px bg-outline-variant border border-outline-variant">
+<div class="bg-surface p-margin">
+<div class="font-label-technical text-label-technical text-primary mb-stack-sm">01 / 需求诊断</div>
+<h4 class="font-headline-lg text-headline-lg text-on-surface mb-stack-md">评估</h4>
+<p class="text-on-surface-variant">梳理客户的训练、推理、数据处理和安全边界，形成算力规模、成本模型和建设节奏建议。</p>
+</div>
+<div class="bg-surface p-margin">
+<div class="font-label-technical text-label-technical text-primary mb-stack-sm">02 / 方案设计</div>
+<h4 class="font-headline-lg text-headline-lg text-on-surface mb-stack-md">架构</h4>
+<p class="text-on-surface-variant">设计 GPU 集群、存储网络、模型服务、数据接入和运维平台，保证后续扩容不推倒重来。</p>
+</div>
+<div class="bg-surface p-margin">
+<div class="font-label-technical text-label-technical text-primary mb-stack-sm">03 / 工程交付</div>
+<h4 class="font-headline-lg text-headline-lg text-on-surface mb-stack-md">上线</h4>
+<p class="text-on-surface-variant">完成机房、网络、集群、模型推理服务和业务系统对接，让算力能力进入生产流程。</p>
+</div>
+<div class="bg-surface p-margin">
+<div class="font-label-technical text-label-technical text-primary mb-stack-sm">04 / 持续运营</div>
+<h4 class="font-headline-lg text-headline-lg text-on-surface mb-stack-md">优化</h4>
+<p class="text-on-surface-variant">持续跟踪利用率、时延、能耗和模型效果，按业务增长节奏迭代容量和架构。</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Use Cases -->
+<section class="py-[120px] transition-all duration-700 ease-out opacity-100">
+<div class="w-full max-w-container-max mx-auto px-margin">
+<div class="flex items-center gap-stack-sm mb-stack-lg">
+<span class="w-2 h-2 bg-primary"></span>
+<h2 class="font-label-caps text-label-caps text-primary">典型场景</h2>
+</div>
+<div class="space-y-gutter">
+<!-- Case 1 -->
+<div class="group relative grid grid-cols-12 gap-gutter border-b border-outline-variant pb-margin overflow-hidden">
+<div class="col-span-12 lg:col-span-6 order-2 lg:order-1">
+<div class="font-label-technical text-label-technical text-outline mb-stack-sm">制造 / 能源 / 科研</div>
+<h4 class="font-display-lg text-headline-lg text-on-surface mb-stack-lg group-hover:text-primary transition-colors">企业专属智算中心</h4>
+<p class="font-body-md text-on-surface-variant mb-stack-lg max-w-xl">
+                                为需要长期训练、仿真和智能决策的机构建设专属算力资源池，支持模型训练、工业视觉、知识库问答、仿真计算和数据治理等任务。
+                            </p>
+<div class="flex gap-stack-md">
+<span class="px-3 py-1 bg-surface-container-high border border-outline-variant font-label-technical text-label-technical">私有化部署</span>
+<span class="px-3 py-1 bg-surface-container-high border border-outline-variant font-label-technical text-label-technical">弹性扩容</span>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-6 order-1 lg:order-2 h-[300px] overflow-hidden border border-outline-variant">
+<img alt="Enterprise Data Center" class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500" data-alt="A macro photograph of high-density server racks in a modern data center. The lighting is dominated by sharp vertical lines of signal blue and emerald green LEDs reflecting off dark polished metallic surfaces. The composition follows a strict perspective grid, creating a sense of infinite scale and technical precision. Professional, industrial, and high-fidelity atmosphere." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDF4USoiNofQ6wdmRObCk4iKkbouomBmUcXKOvqpKPACwP16SjqhK_PhHPhWBS81pNCrn_kr6ak3vGYPTZvDaSl9DD8FmMEOUZ-0L8te2BlvLZx2m_uIlaLjAMF5v-76zEnUHppsnm7dsrELdNjLWbk-hdLYZZd4YWhZTSH-vBJCi6LuvZyLj4RAo7XhMxCdZS8dgH_e0AMycmSDUFj5f4kOhpxEMM6nxHX43Rw0Dc2t9_BclZ2o0lKAbzvE58CDVXMh8GK-gc7jKIL">
+</div>
+</div>
+<!-- Case 2 -->
+<div class="group relative grid grid-cols-12 gap-gutter border-b border-outline-variant pb-margin overflow-hidden">
+<div class="col-span-12 lg:col-span-6 order-2 lg:order-1">
+<div class="font-label-technical text-label-technical text-outline mb-stack-sm">遥感 / 通信 / 地面站</div>
+<h4 class="font-display-lg text-headline-lg text-on-surface mb-stack-lg group-hover:text-primary transition-colors">空天数据智能处理平台</h4>
+<p class="font-body-md text-on-surface-variant mb-stack-lg max-w-xl">
+                                将卫星遥感、地面站接收、数据清洗、AI 解译和业务应用连接起来，用于城市治理、应急响应、农业监测、能源巡检和区域态势分析。
+                            </p>
+<div class="flex gap-stack-md">
+<span class="px-3 py-1 bg-surface-container-high border border-outline-variant font-label-technical text-label-technical">遥感解译</span>
+<span class="px-3 py-1 bg-surface-container-high border border-outline-variant font-label-technical text-label-technical">任务调度</span>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-6 order-1 lg:order-2 h-[300px] overflow-hidden border border-outline-variant">
+<img alt="Satellite Constellation" class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500" data-alt="A high-altitude orbital view of a satellite constellation orbiting the Earth at night. Cities are glowing with golden lights below, while the satellites themselves are illuminated by a harsh, direct white sun, creating sharp highlights on their metallic frames. The overall style is desaturated with deep cosmic blacks and high-contrast light, emphasizing the technical industrialism of space infrastructure." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhoIAZqt7-DbSyJtr72BaT6gPUzeLfr_FARSIdtwmLvTzBJzZVeRZLu1rkb0clFAyiGGhxG6DS19TcMUHdRAp-sc5jMrtWYiWydD5_MZ2OhX88UFLaOLsMxrh1qTAmEl0IOJRL4P2uhWCrVZsc7L7JLlwbGG49e_TlOEzDBfWqZvocLiKng2oNdGH77SoRkQGM9wI7euXCOh2_zlH-xDSZ9ABFGSRM_BoloYwSbgkZ-AfY8PoCZEv0CXo4pQKUgUqDMHxsTq8scAb4">
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Contact / CTA -->
+<section class="py-[160px] bg-primary-container relative overflow-hidden transition-all duration-700 ease-out opacity-100">
+<div class="absolute inset-0">
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1200px] h-[1200px] border border-white/10 rounded-full animate-pulse"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] border border-white/5 rounded-full"></div>
+</div>
+<div class="w-full max-w-container-max mx-auto px-margin text-center relative z-10">
+<h2 class="font-label-caps text-label-caps text-white/60 mb-stack-lg">联系极屿星智</h2>
+<h3 class="font-display-lg text-display-lg text-white mb-margin">开启智算未来</h3>
+<div class="flex flex-col md:flex-row justify-center gap-gutter">
+<button class="ts-button bg-white text-primary-container px-12 py-4 hover:bg-on-primary-container transition-colors">
+                        沟通建设需求
+                    </button>
+<button class="ts-button bg-transparent border border-white/30 text-white px-12 py-4 hover:bg-white/10 transition-colors">
+                        获取方案建议
+                    </button>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface-container-lowest border-t border-outline-variant">
+<div class="grid grid-cols-12 gap-gutter px-margin py-margin w-full max-w-container-max mx-auto">
+<div class="col-span-12 lg:col-span-4 mb-margin lg:mb-0">
+<div class="flex items-center gap-stack-md mb-stack-lg">
+<img alt="Topstier logo" class="footer-logo mb-stack-lg" src="assets/topstier-t-wordmark.png">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tighter">极屿星智</span>
+</div>
+<p class="font-body-md text-on-surface-variant max-w-xs mb-stack-lg">
+                    我们专注于算力、AI 模型、智算基建与商业航天，让复杂技术成为企业可部署、可运营、可持续扩展的基础能力。
+                </p>
+<div class="flex gap-stack-md">
+<a class="w-10 h-10 border border-outline-variant flex items-center justify-center hover:bg-primary-container hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="language">language</span>
+</a>
+<a class="w-10 h-10 border border-outline-variant flex items-center justify-center hover:bg-primary-container hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="hub">hub</span>
+</a>
+<a class="wechat-trigger w-10 h-10 border border-outline-variant flex items-center justify-center hover:bg-primary-container transition-colors" href="#wechat" aria-label="打开微信公众号二维码" title="微信公众号">
+<img alt="WeChat" class="social-icon-img" src="assets/wechat-icon.svg">
+</a>
+</div>
+</div>
+<div class="col-span-6 lg:col-span-2">
+<h5 class="footer-heading mb-stack-lg">业务板块</h5>
+<ul class="space-y-stack-sm">
+<li class=""><a class="footer-link text-on-surface-variant hover:text-primary transition-colors" href="#">算力集群</a></li>
+<li class=""><a class="footer-link text-on-surface-variant hover:text-primary transition-colors" href="#">模型服务</a></li>
+<li class=""><a class="footer-link text-on-surface-variant hover:text-primary transition-colors" href="#">天地一体</a></li>
+<li class=""><a class="footer-link text-on-surface-variant hover:text-primary transition-colors" href="#">绿色能源</a></li>
+</ul>
+</div>
+<div class="col-span-6 lg:col-span-2">
+<h5 class="footer-heading mb-stack-lg">解决方案</h5>
+<ul class="space-y-stack-sm">
+<li class=""><a class="footer-link text-on-surface-variant hover:text-primary transition-colors" href="#">政企智算</a></li>
+<li class=""><a class="footer-link text-on-surface-variant hover:text-primary transition-colors" href="#">科研计算</a></li>
+<li class=""><a class="footer-link text-on-surface-variant hover:text-primary transition-colors" href="#">金融风控</a></li>
+<li class=""><a class="footer-link text-on-surface-variant hover:text-primary transition-colors" href="#">智慧城市</a></li>
+</ul>
+</div>
+<div class="col-span-12 lg:col-span-4 mt-margin lg:mt-0 lg:text-right">
+<h5 class="footer-heading mb-stack-lg">联系我们</h5>
+<p class="footer-meta text-on-surface-variant mb-stack-md">北京市朝阳区和敬路99号5F-1198</p>
+<p class="footer-meta text-on-surface-variant"><a href="mailto:hi@topstier.com" class="hover:text-primary transition-colors">hi@topstier.com</a></p>
+<div class="mt-margin">
+<p class="footer-meta text-outline">© 2024 极屿星智 (Topstier) Frontier Infrastructure. All rights reserved.</p>
+</div>
+</div>
+</div>
+</footer>
+<div class="wechat-modal" id="wechat-modal" aria-hidden="true">
+<div class="wechat-card p-gutter text-center" role="dialog" aria-modal="true" aria-labelledby="wechat-title">
+<div class="flex items-center justify-between mb-stack-md text-left">
+<div>
+<p class="cn-label mb-2">微信公众号</p>
+<h3 class="font-headline-lg text-headline-lg text-on-surface" id="wechat-title">极屿星智 Topstier</h3>
+</div>
+<button class="wechat-close w-10 h-10 border border-outline-variant flex items-center justify-center text-on-surface hover:bg-surface-container-high" aria-label="关闭二维码">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<div class="bg-white p-3 inline-flex mb-stack-md">
+<img alt="极屿星智微信公众号二维码" class="wechat-qr" src="assets/topstier-wechat-qr.jpg">
+</div>
+<p class="text-on-surface-variant">微信扫码关注公众号，获取极屿星智最新动态。</p>
+</div>
+</div>
+<!-- Micro-interaction Scripts -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+            const wechatModal = document.getElementById('wechat-modal');
+            const wechatTriggers = Array.from(document.querySelectorAll('.wechat-trigger'));
+            const wechatClose = document.querySelector('.wechat-close');
+
+            const openWechat = () => {
+                if (!wechatModal) return;
+                wechatModal.classList.add('is-open');
+                wechatModal.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+            };
+
+            const closeWechat = () => {
+                if (!wechatModal) return;
+                wechatModal.classList.remove('is-open');
+                wechatModal.setAttribute('aria-hidden', 'true');
+                document.body.style.overflow = '';
+            };
+
+            wechatTriggers.forEach(trigger => {
+                trigger.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    openWechat();
+                });
+            });
+            wechatClose?.addEventListener('click', closeWechat);
+            wechatModal?.addEventListener('click', (event) => {
+                if (event.target === wechatModal) closeWechat();
+            });
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') closeWechat();
+            });
+
+            const setActiveNav = (id) => {
+                navLinks.forEach(link => {
+                    const isActive = link.dataset.section === id;
+                    link.classList.toggle('text-primary', isActive);
+                    link.classList.toggle('font-bold', isActive);
+                    link.classList.toggle('border-primary', isActive);
+                    link.classList.toggle('text-on-surface-variant', !isActive);
+                    link.classList.toggle('border-transparent', !isActive);
+                });
+            };
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (event) => {
+                    const target = document.getElementById(link.dataset.section);
+                    if (!target) return;
+                    event.preventDefault();
+                    setActiveNav(link.dataset.section);
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'nearest' });
+                    history.replaceState(null, '', link.getAttribute('href'));
+                });
+            });
+
+            const observerOptions = {
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('opacity-100');
+                        entry.target.classList.remove('opacity-0', 'translate-y-10');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('section').forEach(section => {
+                section.classList.add('transition-all', 'duration-700', 'ease-out', 'translate-y-10', 'opacity-0');
+                observer.observe(section);
+            });
+        });
+    </script>
+
+
+</body></html>

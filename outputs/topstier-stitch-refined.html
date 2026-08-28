@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>极屿星智 Topstier | AI Compute & Space-Ground Infrastructure</title>
+  <meta name="description" content="极屿星智 Topstier，面向 AI 算力、模型工程、智算基建与商业航天的基础设施公司。">
+  <style>
+    :root {
+      --bg: #111112;
+      --bg-2: #151617;
+      --panel: #1d1e20;
+      --panel-2: #24262a;
+      --text: #efefec;
+      --muted: #b8bbc3;
+      --subtle: #777b86;
+      --line: #343844;
+      --line-soft: rgba(255,255,255,.09);
+      --blue: #9eb7ff;
+      --blue-strong: #4f7cff;
+      --white: #fff;
+      --max: 1440px;
+      --mx: clamp(22px, 5vw, 64px);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", "Hanken Grotesk", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.55;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    .mono {
+      font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .page {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 78% 12%, rgba(79, 124, 255, .16), transparent 34rem),
+        radial-gradient(circle at 18% 8%, rgba(158, 183, 255, .08), transparent 26rem),
+        linear-gradient(180deg, #111112 0%, #151617 55%, #0f1011 100%);
+      overflow: hidden;
+    }
+
+    .nav-wrap {
+      position: fixed;
+      inset: 0 0 auto 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(17, 17, 18, .82);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 18px var(--mx);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 230px;
+    }
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(158, 183, 255, .52);
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(158, 183, 255, .16), rgba(255,255,255,.03));
+      color: var(--blue);
+      font-weight: 800;
+      letter-spacing: -.08em;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 18px;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+    }
+
+    .brand span {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .links a:first-child {
+      color: var(--blue);
+      border-bottom: 2px solid var(--blue);
+      padding-bottom: 4px;
+    }
+
+    .links a:hover { color: var(--text); }
+
+    .nav-cta,
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      border: 1px solid var(--blue-strong);
+      background: var(--blue-strong);
+      color: #fff;
+      padding: 11px 18px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .button.secondary {
+      background: transparent;
+      border-color: rgba(255,255,255,.24);
+      color: var(--text);
+    }
+
+    main { padding-top: 75px; }
+
+    .hero {
+      position: relative;
+      min-height: calc(100vh - 75px);
+      display: grid;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      background-image: radial-gradient(circle, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(17,17,18,.94), rgba(17,17,18,.62) 48%, rgba(17,17,18,.9));
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      max-width: var(--max);
+      margin: 0 auto;
+      width: 100%;
+      padding: 72px var(--mx) 56px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(360px, 440px);
+      gap: clamp(34px, 6vw, 88px);
+      align-items: end;
+    }
+
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--blue);
+      font-size: 12px;
+      margin-bottom: 22px;
+    }
+
+    .kicker::before {
+      content: "";
+      width: 48px;
+      height: 1px;
+      background: var(--blue);
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 900px;
+      font-size: clamp(58px, 8vw, 116px);
+      line-height: .92;
+      letter-spacing: -.065em;
+    }
+
+    .hero-lead {
+      max-width: 720px;
+      margin: 28px 0 0;
+      color: var(--muted);
+      font-size: clamp(22px, 2.4vw, 36px);
+      line-height: 1.15;
+      letter-spacing: -.03em;
+    }
+
+    .hero-copy {
+      max-width: 640px;
+      margin: 24px 0 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .sys-card {
+      border: 1px solid var(--line);
+      background: rgba(29, 30, 32, .72);
+      backdrop-filter: blur(18px);
+      padding: 24px;
+    }
+
+    .sys-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      color: var(--subtle);
+      font-size: 11px;
+      margin-bottom: 30px;
+    }
+
+    .terminal {
+      width: 28px;
+      height: 22px;
+      border: 1px solid var(--blue);
+      position: relative;
+    }
+
+    .terminal::before {
+      content: ">";
+      position: absolute;
+      top: 1px;
+      left: 5px;
+      color: var(--blue);
+      font: 700 13px/1 monospace;
+    }
+
+    .sys-card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .data-line {
+      height: 1px;
+      background: linear-gradient(90deg, var(--line), transparent);
+      margin: 28px 0 18px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .meta-grid small {
+      display: block;
+      color: var(--subtle);
+      font-size: 10px;
+      margin-bottom: 6px;
+    }
+
+    .meta-grid strong {
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .visual {
+      grid-column: 1 / -1;
+      position: relative;
+      height: clamp(260px, 34vw, 430px);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px),
+        linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+        radial-gradient(circle at 68% 52%, rgba(79,124,255,.24), transparent 18rem),
+        #141517;
+      background-size: 44px 44px, 44px 44px, auto, auto;
+    }
+
+    .visual svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: .95;
+    }
+
+    .ref {
+      position: absolute;
+      left: 18px;
+      top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--line);
+      background: rgba(36, 38, 42, .74);
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .ref::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      background: var(--blue);
+    }
+
+    .band {
+      border-bottom: 1px solid var(--line);
+      background: #0e0e0f;
+    }
+
+    .section {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: clamp(72px, 9vw, 128px) var(--mx);
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: minmax(280px, .62fr) minmax(0, 1fr);
+      gap: clamp(34px, 7vw, 96px);
+      align-items: start;
+    }
+
+    .label {
+      color: var(--blue);
+      font-size: 12px;
+      margin: 0 0 16px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(32px, 4vw, 56px);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+    }
+
+    .two-copy {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .two-copy strong { color: var(--blue); }
+
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 42px;
+    }
+
+    .section-head .mono {
+      color: var(--subtle);
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      border: 1px solid var(--line);
+      background: var(--line);
+    }
+
+    .pillar {
+      min-height: 330px;
+      padding: 26px;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background .22s ease;
+    }
+
+    .pillar:hover { background: #23262d; }
+
+    .icon {
+      width: 48px;
+      height: 48px;
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      margin-bottom: 28px;
+    }
+
+    .icon svg { width: 24px; height: 24px; }
+
+    .pillar h3 {
+      margin: 0 0 16px;
+      font-size: 26px;
+      line-height: 1.15;
+      letter-spacing: -.035em;
+    }
+
+    .pillar p {
+      margin: 0;
+      min-height: 96px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .learn {
+      color: var(--blue);
+      font-size: 11px;
+      margin-top: 28px;
+    }
+
+    .lifecycle {
+      background: var(--panel);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sticky-copy {
+      position: sticky;
+      top: 110px;
+    }
+
+    .sticky-copy p {
+      margin: 22px 0 0;
+      color: var(--muted);
+      max-width: 420px;
+    }
+
+    .monitor {
+      margin-top: 46px;
+      height: 210px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(158,183,255,.08), transparent),
+        repeating-linear-gradient(90deg, transparent 0 18px, rgba(255,255,255,.03) 19px 20px),
+        #141517;
+      display: grid;
+      place-items: center;
+      color: var(--blue);
+      font-size: 11px;
+    }
+
+    .stages {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      border: 1px solid var(--line);
+      background: var(--line);
+    }
+
+    .stage {
+      background: #151617;
+      padding: clamp(28px, 4vw, 52px);
+      min-height: 230px;
+    }
+
+    .stage small {
+      display: block;
+      color: var(--blue);
+      font-size: 11px;
+      margin-bottom: 16px;
+    }
+
+    .stage h3 {
+      margin: 0 0 16px;
+      font-size: 28px;
+      letter-spacing: -.035em;
+    }
+
+    .stage p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .use-list {
+      display: grid;
+      gap: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .use-case {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(300px, 520px);
+      gap: clamp(28px, 5vw, 64px);
+      padding: 42px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: stretch;
+    }
+
+    .use-case h3 {
+      margin: 10px 0 18px;
+      font-size: clamp(28px, 3.2vw, 44px);
+      line-height: 1.05;
+      letter-spacing: -.04em;
+    }
+
+    .use-case p {
+      max-width: 650px;
+      color: var(--muted);
+      margin: 0 0 24px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tag {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--muted);
+      padding: 7px 10px;
+      font-size: 11px;
+    }
+
+    .case-art {
+      min-height: 280px;
+      border: 1px solid var(--line);
+      background: #151617;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .case-art::before {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      background:
+        linear-gradient(115deg, transparent 20%, rgba(158,183,255,.16) 50%, transparent 75%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.06) 0 1px, transparent 1px 34px);
+      transform: rotate(-8deg);
+    }
+
+    .case-art::after {
+      content: "";
+      position: absolute;
+      inset: 22px;
+      border: 1px solid rgba(158,183,255,.22);
+      background-image: radial-gradient(circle, rgba(158,183,255,.28) 1px, transparent 2px);
+      background-size: 38px 38px;
+      opacity: .7;
+    }
+
+    .case-art.space::before {
+      background:
+        radial-gradient(circle at 68% 36%, rgba(158,183,255,.25), transparent 7rem),
+        radial-gradient(circle at 48% 60%, rgba(255,255,255,.12), transparent 14rem),
+        repeating-radial-gradient(circle at 50% 58%, transparent 0 58px, rgba(158,183,255,.18) 59px 60px);
+      transform: none;
+    }
+
+    .cta {
+      position: relative;
+      overflow: hidden;
+      background: var(--blue-strong);
+      color: white;
+      text-align: center;
+    }
+
+    .cta::before,
+    .cta::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .cta::before { width: 820px; height: 820px; }
+    .cta::after { width: 1180px; height: 1180px; }
+
+    .cta .section {
+      position: relative;
+      z-index: 1;
+      padding-block: clamp(92px, 12vw, 160px);
+    }
+
+    .cta h2 {
+      font-size: clamp(46px, 7vw, 90px);
+      color: #fff;
+    }
+
+    .cta p {
+      margin: 20px auto 34px;
+      max-width: 680px;
+      color: rgba(255,255,255,.76);
+      font-size: 18px;
+    }
+
+    .cta .button {
+      background: #fff;
+      border-color: #fff;
+      color: var(--blue-strong);
+    }
+
+    .cta .button.secondary {
+      background: transparent;
+      color: #fff;
+      border-color: rgba(255,255,255,.34);
+    }
+
+    footer {
+      background: #0e0e0f;
+      border-top: 1px solid var(--line);
+    }
+
+    .footer-grid {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 56px var(--mx);
+      display: grid;
+      grid-template-columns: minmax(280px, 1.1fr) repeat(2, minmax(140px, .5fr)) minmax(260px, .8fr);
+      gap: 36px;
+    }
+
+    .footer-grid p {
+      color: var(--muted);
+      max-width: 380px;
+      margin: 20px 0 0;
+    }
+
+    .footer-grid h4 {
+      margin: 0 0 18px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .footer-grid ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 10px;
+    }
+
+    .footer-grid li,
+    .footer-grid a {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer-grid a:hover { color: var(--blue); }
+
+    .copyright {
+      color: var(--subtle);
+      font-size: 11px;
+      margin-top: 26px;
+    }
+
+    @media (max-width: 1040px) {
+      .links { display: none; }
+      .hero-grid,
+      .split,
+      .use-case,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .pillars { grid-template-columns: repeat(2, 1fr); }
+      .sticky-copy { position: static; }
+    }
+
+    @media (max-width: 680px) {
+      .nav-cta { display: none; }
+      .brand { min-width: 0; }
+      .hero-grid { padding-top: 48px; }
+      h1 { font-size: clamp(46px, 15vw, 66px); }
+      .hero-lead { font-size: 23px; }
+      .sys-card { padding: 20px; }
+      .visual { height: 280px; }
+      .two-copy,
+      .pillars,
+      .stages {
+        grid-template-columns: 1fr;
+      }
+      .pillar { min-height: 270px; }
+      .section-head {
+        display: block;
+      }
+      .section-head .mono { display: block; margin-top: 14px; }
+      .footer-grid { padding-bottom: 42px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="nav-wrap">
+      <nav class="nav" aria-label="主导航">
+        <a class="brand" href="#top" aria-label="极屿星智 Topstier">
+          <span class="logo">T</span>
+          <span>
+            <strong>极屿星智</strong>
+            <span>Topstier Infrastructure</span>
+          </span>
+        </a>
+        <div class="links">
+          <a href="#compute">算力中心</a>
+          <a href="#models">AI 模型</a>
+          <a href="#infra">智算基建</a>
+          <a href="#space">商业航天</a>
+          <a href="#about">关于我们</a>
+        </div>
+        <a class="nav-cta mono" href="#contact">联系我们</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-label="首页首屏">
+        <div class="hero-grid">
+          <div>
+            <div class="kicker mono">Frontier Infrastructure Company</div>
+            <h1>极屿星智 <span style="color:var(--blue)">Topstier</span></h1>
+            <p class="hero-lead">AI 算力、模型工程与天地一体化基础设施服务商</p>
+            <p class="hero-copy">Topstier 取意于 TOPS 与 top tier：以算力性能为起点，以顶级工程标准为目标，建设面向智能时代的基础设施能力。</p>
+            <div class="hero-actions">
+              <a class="button mono" href="#compute">查看业务版图</a>
+              <a class="button secondary mono" href="#contact">预约方案沟通</a>
+            </div>
+          </div>
+
+          <aside class="sys-card" aria-label="系统能力摘要">
+            <div class="sys-head mono">
+              <span>SYS_SCOPE: AI_INFRA</span>
+              <span class="terminal" aria-hidden="true"></span>
+            </div>
+            <p>构建连接数据、算力、模型与空间信息的智能底座，支持企业从 AI 试点走向可持续部署。</p>
+            <div class="data-line"></div>
+            <div class="meta-grid">
+              <div>
+                <small class="mono">Compute Layer</small>
+                <strong class="mono">Cluster / Scheduling</strong>
+              </div>
+              <div>
+                <small class="mono">Space Layer</small>
+                <strong class="mono">Remote Sensing / Ground</strong>
+              </div>
+            </div>
+          </aside>
+
+          <div class="visual" aria-label="星地算力网络示意图">
+            <span class="ref mono">REF_ID: ORBITAL_GRID_01</span>
+            <svg viewBox="0 0 1200 420" role="img" aria-label="由地面计算中心、轨道节点和数据路径组成的抽象示意">
+              <defs>
+                <linearGradient id="signal" x1="0" x2="1">
+                  <stop offset="0%" stop-color="#9eb7ff" stop-opacity=".12"/>
+                  <stop offset="55%" stop-color="#9eb7ff" stop-opacity=".72"/>
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity=".14"/>
+                </linearGradient>
+              </defs>
+              <g fill="none" stroke="url(#signal)" stroke-width="1">
+                <path d="M70 300 C260 210 360 240 512 162 C714 58 898 88 1132 184"/>
+                <path d="M100 350 C350 285 525 350 706 210 C845 102 965 110 1145 130"/>
+                <ellipse cx="760" cy="210" rx="332" ry="86" transform="rotate(-14 760 210)"/>
+                <ellipse cx="760" cy="210" rx="236" ry="58" transform="rotate(-14 760 210)"/>
+              </g>
+              <g fill="#9eb7ff">
+                <circle cx="315" cy="232" r="4"/>
+                <circle cx="620" cy="154" r="5"/>
+                <circle cx="920" cy="122" r="4"/>
+                <circle cx="1040" cy="174" r="3"/>
+              </g>
+              <g stroke="#5f6574" fill="rgba(255,255,255,.02)">
+                <rect x="126" y="286" width="148" height="68"/>
+                <rect x="148" y="264" width="148" height="68"/>
+                <rect x="170" y="242" width="148" height="68"/>
+                <path d="M188 340 H538 M188 364 H690 M188 388 H820" opacity=".5"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="about">
+        <div class="section split">
+          <div>
+            <p class="label mono">Our Philosophy</p>
+            <h2>TOPS × Top Tier</h2>
+          </div>
+          <div class="two-copy">
+            <p><strong>TOPS</strong> 是算力性能单位，也代表我们对计算效率、吞吐能力与工程细节的持续关注。</p>
+            <p><strong>Top Tier</strong> 是极屿星智对交付标准的要求：不堆砌概念，而是把 AI 能力建设成可运行、可管理、可扩展的系统。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="compute">
+        <div class="section-head">
+          <div>
+            <p class="label mono">Core Sectors</p>
+            <h2>四大核心业务板块</h2>
+          </div>
+          <span class="mono">Strategic Verticals</span>
+        </div>
+
+        <div class="pillars">
+          <article class="pillar">
+            <div>
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="5" y="5" width="14" height="14"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg>
+              </div>
+              <h3>算力中心</h3>
+              <p>围绕 GPU 集群、推理资源池、任务调度与成本治理，为模型训练和企业级推理提供基础算力能力。</p>
+            </div>
+            <div class="learn mono">Explore Compute →</div>
+          </article>
+          <article class="pillar" id="models">
+            <div>
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18M4 8h16M4 16h16"/><circle cx="12" cy="12" r="3"/></svg>
+              </div>
+              <h3>AI 模型</h3>
+              <p>基于行业数据与业务流程，建设模型应用、智能体系统、评测体系和私有化部署链路。</p>
+            </div>
+            <div class="learn mono">Model Systems →</div>
+          </article>
+          <article class="pillar" id="infra">
+            <div>
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v16M16 4v16"/></svg>
+              </div>
+              <h3>智算基建</h3>
+              <p>提供智算中心规划、网络与存储架构、运维平台和安全治理，支撑 AI 基础设施长期运行。</p>
+            </div>
+            <div class="learn mono">Infra Plan →</div>
+          </article>
+          <article class="pillar" id="space">
+            <div>
+              <div class="icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2l4 8 6 2-6 2-4 8-4-8-6-2 6-2z"/><path d="M12 10v4"/></svg>
+              </div>
+              <h3>商业航天</h3>
+              <p>探索遥感数据、地面站、星地通信与 AI 平台协同，为空间信息智能化应用提供工程支撑。</p>
+            </div>
+            <div class="learn mono">Orbit View →</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="lifecycle">
+        <div class="section split">
+          <div class="sticky-copy">
+            <p class="label mono">Lifecycle Service</p>
+            <h2>全生命周期服务体系</h2>
+            <p>从需求拆解到上线运营，极屿星智把算力、模型、数据和基础设施放在同一张架构图里推进。</p>
+            <div class="monitor mono">REAL-TIME_MONITORING.SYS</div>
+          </div>
+          <div class="stages">
+            <article class="stage">
+              <small class="mono">01 / Stage</small>
+              <h3>规划</h3>
+              <p>梳理业务目标、算力规模、数据边界和模型路线，形成可执行的建设蓝图。</p>
+            </article>
+            <article class="stage">
+              <small class="mono">02 / Stage</small>
+              <h3>建设</h3>
+              <p>落地计算集群、模型服务、数据管线、网络存储与安全体系。</p>
+            </article>
+            <article class="stage">
+              <small class="mono">03 / Stage</small>
+              <h3>运营</h3>
+              <p>通过资源调度、监控告警、评测反馈和成本分析，让系统持续可用。</p>
+            </article>
+            <article class="stage">
+              <small class="mono">04 / Stage</small>
+              <h3>扩展</h3>
+              <p>根据业务增长扩展算力、模型能力和星地数据应用，避免一次性工程变成孤岛。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <p class="label mono">Use Cases</p>
+            <h2>适合先展示的行业场景</h2>
+          </div>
+        </div>
+        <div class="use-list">
+          <article class="use-case">
+            <div>
+              <div class="mono" style="color:var(--subtle);font-size:11px">ENTERPRISE_AI_PLATFORM</div>
+              <h3>企业级 AI 平台与私有模型部署</h3>
+              <p>面向制造、能源、金融、政企等组织，建设可控的数据与模型服务体系，让 AI 应用进入真实业务流程。</p>
+              <div class="tags">
+                <span class="tag mono">Private AI</span>
+                <span class="tag mono">Knowledge Systems</span>
+                <span class="tag mono">Inference Platform</span>
+              </div>
+            </div>
+            <div class="case-art" aria-hidden="true"></div>
+          </article>
+          <article class="use-case">
+            <div>
+              <div class="mono" style="color:var(--subtle);font-size:11px">SPACE_GROUND_INTELLIGENCE</div>
+              <h3>遥感数据与空间智能应用</h3>
+              <p>将卫星遥感、地面数据和 AI 模型结合，用于区域监测、资源管理、应急响应和城市治理等场景。</p>
+              <div class="tags">
+                <span class="tag mono">Remote Sensing</span>
+                <span class="tag mono">Geo AI</span>
+                <span class="tag mono">Ground Station</span>
+              </div>
+            </div>
+            <div class="case-art space" aria-hidden="true"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="cta" id="contact">
+        <div class="section">
+          <p class="label mono" style="color:rgba(255,255,255,.68)">Ready To Build</p>
+          <h2>把 AI 基础设施建进真实业务</h2>
+          <p>官网主转化建议聚焦“方案沟通”，表单收集行业、算力规模、模型需求、数据类型与项目阶段。</p>
+          <div class="hero-actions" style="justify-content:center">
+            <a class="button mono" href="mailto:contact@topsier.com">启动项目沟通</a>
+            <a class="button secondary mono" href="mailto:contact@topsier.com">索取能力介绍</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="#top">
+            <span class="logo">T</span>
+            <span>
+              <strong>极屿星智</strong>
+              <span>Topstier Infrastructure</span>
+            </span>
+          </a>
+          <p>Frontier infrastructure for AI compute, model systems, intelligent facilities and space-ground applications.</p>
+          <div class="copyright mono">© 2026 极屿星智 Topstier. All rights reserved.</div>
+        </div>
+        <div>
+          <h4 class="mono">业务板块</h4>
+          <ul>
+            <li><a href="#compute">算力中心</a></li>
+            <li><a href="#models">模型服务</a></li>
+            <li><a href="#infra">智算基建</a></li>
+            <li><a href="#space">商业航天</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="mono">解决方案</h4>
+          <ul>
+            <li>政企智算</li>
+            <li>科研计算</li>
+            <li>空间数据智能</li>
+            <li>企业私有 AI</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="mono">联系</h4>
+          <ul>
+            <li>官网：www.topsier.com</li>
+            <li>邮箱：contact@topsier.com</li>
+            <li>品牌：Topstier / 极屿星智</li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

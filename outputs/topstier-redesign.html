@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>极屿星智 Topstier 官网重设计</title>
+  <style>
+    :root {
+      --bg: #070908;
+      --panel: #101513;
+      --panel-2: #151b18;
+      --text: #f5f7f2;
+      --muted: #aeb8ad;
+      --soft: #6f7c72;
+      --line: rgba(245, 247, 242, .12);
+      --cyan: #54f0d1;
+      --lime: #b5f75d;
+      --amber: #ffc857;
+      --danger: #ff6b4a;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 8%, rgba(84, 240, 209, .16), transparent 26rem),
+        radial-gradient(circle at 86% 12%, rgba(181, 247, 93, .08), transparent 24rem),
+        linear-gradient(180deg, #070908 0%, #090d0b 52%, #050706 100%);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea { font: inherit; }
+
+    .site-shell {
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .48;
+      background-image:
+        linear-gradient(rgba(245, 247, 242, .055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245, 247, 242, .055) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: linear-gradient(180deg, black 0%, transparent 78%);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 9, 8, .78);
+      backdrop-filter: blur(20px);
+    }
+
+    .nav {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 180px;
+    }
+
+    .mark {
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(84, 240, 209, .45);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan);
+      background: linear-gradient(145deg, rgba(84, 240, 209, .18), rgba(181, 247, 93, .04));
+      box-shadow: 0 0 28px rgba(84, 240, 209, .16);
+      letter-spacing: -.03em;
+      font-weight: 800;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 16px;
+      letter-spacing: .02em;
+    }
+
+    .brand span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 1px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta,
+    .primary-btn,
+    .secondary-btn {
+      border: 1px solid rgba(84, 240, 209, .36);
+      border-radius: 8px;
+      color: #03100c;
+      background: var(--cyan);
+      padding: 10px 16px;
+      font-weight: 700;
+      box-shadow: 0 12px 32px rgba(84, 240, 209, .16);
+    }
+
+    .secondary-btn {
+      color: var(--text);
+      background: rgba(245, 247, 242, .06);
+      border-color: var(--line);
+      box-shadow: none;
+    }
+
+    .hero {
+      position: relative;
+      min-height: calc(100vh - 75px);
+      display: grid;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+    }
+
+    #orbit-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: .84;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 76px 24px 68px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(320px, .72fr);
+      gap: 54px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--cyan);
+      border: 1px solid rgba(84, 240, 209, .22);
+      background: rgba(84, 240, 209, .07);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      letter-spacing: .05em;
+      text-transform: uppercase;
+    }
+
+    .pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 0 7px rgba(84, 240, 209, .12);
+    }
+
+    h1 {
+      margin: 22px 0 20px;
+      max-width: 880px;
+      font-size: clamp(46px, 7vw, 86px);
+      line-height: .95;
+      letter-spacing: -.055em;
+    }
+
+    .hero-copy {
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 19px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 58px;
+      max-width: 720px;
+    }
+
+    .metric {
+      border-top: 1px solid rgba(245, 247, 242, .18);
+      padding-top: 16px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 26px;
+      letter-spacing: -.03em;
+    }
+
+    .metric span {
+      color: var(--soft);
+      font-size: 13px;
+    }
+
+    .mission-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(16, 21, 19, .72);
+      backdrop-filter: blur(18px);
+      padding: 18px;
+      box-shadow: 0 40px 90px rgba(0, 0, 0, .28);
+    }
+
+    .signal-map {
+      position: relative;
+      min-height: 390px;
+      border: 1px solid rgba(245, 247, 242, .1);
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 52% 42%, rgba(84, 240, 209, .18), transparent 12rem),
+        linear-gradient(145deg, rgba(245, 247, 242, .08), transparent 52%);
+    }
+
+    .signal-map::before {
+      content: "";
+      position: absolute;
+      inset: 26px;
+      border: 1px dashed rgba(84, 240, 209, .32);
+      border-radius: 50%;
+      transform: rotate(-18deg) scaleX(1.28);
+    }
+
+    .node {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 24px rgba(84, 240, 209, .8);
+    }
+
+    .node:nth-child(1) { left: 28%; top: 31%; }
+    .node:nth-child(2) { right: 23%; top: 23%; background: var(--lime); }
+    .node:nth-child(3) { left: 52%; bottom: 24%; background: var(--amber); }
+
+    .map-label {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 18px;
+      border: 1px solid rgba(245, 247, 242, .12);
+      border-radius: 8px;
+      padding: 16px;
+      background: rgba(7, 9, 8, .72);
+    }
+
+    .map-label small {
+      display: block;
+      color: var(--cyan);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .map-label strong {
+      display: block;
+      font-size: 21px;
+      letter-spacing: -.02em;
+    }
+
+    section {
+      position: relative;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 92px 24px;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, .88fr) minmax(280px, .6fr);
+      gap: 42px;
+      align-items: end;
+      margin-bottom: 34px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(34px, 5vw, 62px);
+      line-height: 1;
+      letter-spacing: -.045em;
+    }
+
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .business-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(16, 21, 19, .52);
+    }
+
+    .business-card {
+      min-height: 290px;
+      padding: 26px;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background .2s ease, transform .2s ease;
+    }
+
+    .business-card:last-child { border-right: 0; }
+    .business-card:hover {
+      background: rgba(84, 240, 209, .06);
+      transform: translateY(-2px);
+    }
+
+    .card-index {
+      color: var(--cyan);
+      font-weight: 800;
+      letter-spacing: .08em;
+      font-size: 13px;
+    }
+
+    .business-card h3 {
+      margin: 28px 0 12px;
+      font-size: 26px;
+      line-height: 1.08;
+      letter-spacing: -.03em;
+    }
+
+    .business-card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 28px;
+    }
+
+    .tag {
+      color: var(--muted);
+      border: 1px solid rgba(245, 247, 242, .12);
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .platform {
+      display: grid;
+      grid-template-columns: minmax(280px, .8fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .platform-copy {
+      padding: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(16, 21, 19, .54);
+    }
+
+    .platform-copy p {
+      color: var(--muted);
+      margin: 18px 0 0;
+      font-size: 17px;
+    }
+
+    .stack-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .stack-item {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 22px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(245, 247, 242, .04);
+    }
+
+    .stack-item strong { color: var(--cyan); }
+    .stack-item p { margin: 0; color: var(--muted); }
+
+    .use-cases {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .case {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 24px;
+      background: linear-gradient(180deg, rgba(245, 247, 242, .055), rgba(245, 247, 242, .025));
+    }
+
+    .case small {
+      color: var(--lime);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .case h3 {
+      margin: 16px 0 10px;
+      font-size: 23px;
+      letter-spacing: -.02em;
+    }
+
+    .case p { color: var(--muted); margin: 0; }
+
+    .contact-band {
+      max-width: none;
+      padding: 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 70% 30%, rgba(84, 240, 209, .14), transparent 28rem),
+        rgba(16, 21, 19, .58);
+    }
+
+    .contact-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 76px 24px;
+      display: grid;
+      grid-template-columns: minmax(0, .85fr) auto;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .contact-inner p {
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 18px;
+      margin: 18px 0 0;
+    }
+
+    footer {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 28px 24px 42px;
+      color: var(--soft);
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 980px) {
+      .nav-links { display: none; }
+      .hero-inner,
+      .section-head,
+      .platform,
+      .contact-inner {
+        grid-template-columns: 1fr;
+      }
+      .mission-panel { max-width: 620px; }
+      .business-grid { grid-template-columns: repeat(2, 1fr); }
+      .business-card:nth-child(2) { border-right: 0; }
+      .business-card:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .use-cases { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .nav { padding: 14px 18px; }
+      .brand { min-width: 0; }
+      .nav-cta { display: none; }
+      .hero-inner { padding: 56px 18px 50px; }
+      h1 { font-size: 48px; }
+      .hero-copy { font-size: 17px; }
+      .hero-metrics { grid-template-columns: 1fr; margin-top: 36px; }
+      .business-grid { grid-template-columns: 1fr; }
+      .business-card,
+      .business-card:nth-child(2) {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .business-card:last-child { border-bottom: 0; }
+      section { padding: 64px 18px; }
+      .stack-item { grid-template-columns: 1fr; gap: 8px; }
+      footer { flex-direction: column; padding-inline: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="site-shell">
+    <div class="grid-bg" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <nav class="nav" aria-label="主导航">
+        <a class="brand" href="#top" aria-label="极屿星智 Topstier">
+          <span class="mark">T</span>
+          <span>
+            <strong>极屿星智</strong>
+            <span>Topstier Infrastructure</span>
+          </span>
+        </a>
+        <div class="nav-links">
+          <a href="#business">业务</a>
+          <a href="#platform">能力</a>
+          <a href="#cases">场景</a>
+          <a href="#contact">联系</a>
+        </div>
+        <a class="nav-cta" href="#contact">咨询方案</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-label="极屿星智首页首屏">
+        <canvas id="orbit-canvas" aria-hidden="true"></canvas>
+        <div class="hero-inner">
+          <div>
+            <span class="eyebrow"><span class="pulse"></span> TOPS × TOP TIER</span>
+            <h1>面向智能时代的算力与星地基础设施</h1>
+            <p class="hero-copy">
+              极屿星智 Topstier 连接高性能算力、AI 模型、智能基建与商业航天能力，帮助行业客户从模型构建走向真实世界部署。
+            </p>
+            <div class="hero-actions">
+              <a class="primary-btn" href="#business">查看业务版图</a>
+              <a class="secondary-btn" href="#platform">了解技术底座</a>
+            </div>
+            <div class="hero-metrics" aria-label="品牌关键词">
+              <div class="metric">
+                <strong>TOPS</strong>
+                <span>算力性能与智能吞吐</span>
+              </div>
+              <div class="metric">
+                <strong>Model</strong>
+                <span>模型训练、推理与落地</span>
+              </div>
+              <div class="metric">
+                <strong>Orbit</strong>
+                <span>商业航天与星地协同</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="mission-panel" aria-label="能力示意">
+            <div class="signal-map">
+              <span class="node"></span>
+              <span class="node"></span>
+              <span class="node"></span>
+              <div class="map-label">
+                <small>Integrated AI Infrastructure</small>
+                <strong>从地面算力到轨道数据，把 AI 能力部署到更远的现场。</strong>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="business">
+        <div class="section-head">
+          <h2>四条业务线，共用一个智能基础设施底座</h2>
+          <p>Topstier 不是单点工具供应商，而是围绕算力、模型、基建和航天数据构建端到端能力。</p>
+        </div>
+        <div class="business-grid">
+          <article class="business-card">
+            <div>
+              <span class="card-index">01 / Compute</span>
+              <h3>高性能算力</h3>
+              <p>面向训练、推理、仿真与海量数据处理，提供算力规划、集群建设和资源调度能力。</p>
+            </div>
+            <div class="tag-row">
+              <span class="tag">GPU 集群</span>
+              <span class="tag">推理加速</span>
+              <span class="tag">算力运营</span>
+            </div>
+          </article>
+          <article class="business-card">
+            <div>
+              <span class="card-index">02 / Models</span>
+              <h3>AI 模型工程</h3>
+              <p>围绕行业知识、业务流程和私有数据，建设可评测、可部署、可持续迭代的模型系统。</p>
+            </div>
+            <div class="tag-row">
+              <span class="tag">大模型应用</span>
+              <span class="tag">多模态</span>
+              <span class="tag">Agent</span>
+            </div>
+          </article>
+          <article class="business-card">
+            <div>
+              <span class="card-index">03 / Infrastructure</span>
+              <h3>智能基建</h3>
+              <p>把算力、网络、存储、安全和运维编排成稳定底座，支撑企业级 AI 的长期运行。</p>
+            </div>
+            <div class="tag-row">
+              <span class="tag">数据中心</span>
+              <span class="tag">边缘节点</span>
+              <span class="tag">运维平台</span>
+            </div>
+          </article>
+          <article class="business-card">
+            <div>
+              <span class="card-index">04 / Space</span>
+              <h3>商业航天</h3>
+              <p>探索遥感数据、星地通信、在轨计算和地面 AI 平台的协同，服务新一代空间产业应用。</p>
+            </div>
+            <div class="tag-row">
+              <span class="tag">遥感智能</span>
+              <span class="tag">星地协同</span>
+              <span class="tag">空间数据</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="platform">
+        <div class="platform">
+          <div class="platform-copy">
+            <span class="eyebrow"><span class="pulse"></span> Topstier Platform</span>
+            <h2 style="margin-top:22px;">让算力成为可交付的生产系统</h2>
+            <p>官网叙事建议从“我们有什么”升级为“我们帮助客户把 AI 能力变成稳定、可审计、可扩展的基础设施”。</p>
+          </div>
+          <div class="stack-list">
+            <div class="stack-item">
+              <strong>规划层</strong>
+              <p>业务目标拆解、算力规模测算、模型路线设计、总体架构咨询。</p>
+            </div>
+            <div class="stack-item">
+              <strong>建设层</strong>
+              <p>计算集群、数据管线、模型服务、监控安全和交付验收。</p>
+            </div>
+            <div class="stack-item">
+              <strong>运营层</strong>
+              <p>资源调度、成本优化、模型评测、持续迭代和 SLA 管理。</p>
+            </div>
+            <div class="stack-item">
+              <strong>拓展层</strong>
+              <p>边缘智能、遥感 AI、星地融合数据平台和行业联合方案。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="cases">
+        <div class="section-head">
+          <h2>适合展示的行业场景</h2>
+          <p>首页可以先讲清楚“我们能服务谁”，后续再把每个场景扩成独立解决方案页。</p>
+        </div>
+        <div class="use-cases">
+          <article class="case">
+            <small>Enterprise AI</small>
+            <h3>企业大模型私有化</h3>
+            <p>为政企、制造、能源、金融客户建设私有模型服务和知识智能平台。</p>
+          </article>
+          <article class="case">
+            <small>AI Datacenter</small>
+            <h3>智算中心建设运营</h3>
+            <p>从算力规划到资源运营，帮助客户提升集群利用率和模型交付效率。</p>
+          </article>
+          <article class="case">
+            <small>Space Intelligence</small>
+            <h3>遥感与空间智能</h3>
+            <p>把卫星数据与 AI 模型结合，用于城市治理、资源监测和应急响应。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="contact-band" id="contact">
+        <div class="contact-inner">
+          <div>
+            <h2>把下一代 AI 基础设施，建在真实业务里。</h2>
+            <p>建议官网主转化目标设置为“预约方案沟通”，表单收集行业、算力规模、模型需求和项目阶段。</p>
+          </div>
+          <a class="primary-btn" href="mailto:contact@topsier.com">联系 Topstier</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© 2026 极屿星智 Topstier</span>
+      <span>Compute · Models · Infrastructure · Commercial Space</span>
+    </footer>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('orbit-canvas');
+    const ctx = canvas.getContext('2d');
+    let width = 0;
+    let height = 0;
+    let points = [];
+
+    function resize() {
+      const scale = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.offsetWidth;
+      height = canvas.offsetHeight;
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      points = Array.from({ length: Math.max(36, Math.floor(width / 24)) }, (_, index) => ({
+        angle: index * .42,
+        radius: 90 + (index % 9) * 28,
+        speed: .00018 + (index % 5) * .000045,
+        size: 1.1 + (index % 4) * .32,
+        offset: index * 41
+      }));
+    }
+
+    function draw(time) {
+      ctx.clearRect(0, 0, width, height);
+      const cx = width * .68;
+      const cy = height * .44;
+      ctx.lineWidth = 1;
+
+      for (let orbit = 0; orbit < 4; orbit++) {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 190 + orbit * 62, 58 + orbit * 20, -0.42, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(84, 240, 209, ${0.12 - orbit * 0.016})`;
+        ctx.stroke();
+      }
+
+      points.forEach((point, index) => {
+        const a = point.angle + time * point.speed;
+        const x = cx + Math.cos(a) * point.radius * 1.62;
+        const y = cy + Math.sin(a) * point.radius * .48 + Math.sin((time + point.offset) * .001) * 10;
+        ctx.beginPath();
+        ctx.arc(x, y, point.size, 0, Math.PI * 2);
+        ctx.fillStyle = index % 7 === 0 ? 'rgba(181, 247, 93, .9)' : 'rgba(84, 240, 209, .78)';
+        ctx.fill();
+      });
+
+      ctx.beginPath();
+      ctx.moveTo(cx - 280, cy + 118);
+      ctx.lineTo(cx + 260, cy - 94);
+      ctx.strokeStyle = 'rgba(255, 200, 87, .18)';
+      ctx.stroke();
+
+      requestAnimationFrame(draw);
+    }
+
+    resize();
+    requestAnimationFrame(draw);
+    window.addEventListener('resize', resize);
+  </script>
+</body>
+</html>

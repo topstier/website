@@ -1,0 +1,8 @@
+{
+  "name": "topstier",
+  "compatibility_date": "2026-06-13",
+  "assets": {
+    "directory": "./dist/topstier-cloudflare-minimal",
+    "not_found_handling": "single-page-application"
+  }
+}
