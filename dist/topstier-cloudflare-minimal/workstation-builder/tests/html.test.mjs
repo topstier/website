@@ -18,10 +18,19 @@ test('builder contains required landmarks and local assets', async () => {
   assert.doesNotMatch(html, /cdn\.tailwindcss|unpkg|jsdelivr/);
 });
 
+test('page declares viewport, reduced motion styles and print styles', async () => {
+  const [html, css] = await Promise.all([read('../index.html'), read('../styles.css')]);
+  assert.match(html, /name="viewport"/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce/);
+  assert.match(css, /@media\s+print/);
+  assert.match(css, /:focus-visible/);
+});
+
 test('result page templates expose reference image disclaimer and exports', async () => {
   const source = await read('../app.js');
   assert.match(source, /成品外观参考，非精确 SKU 渲染/);
   assert.match(source, /formatDualPrice/);
+  assert.match(source, /loading="lazy"/);
   assert.match(source, /window\.print/);
   assert.match(source, /downloadJson/);
   assert.match(source, /hi@topstier\.com/);

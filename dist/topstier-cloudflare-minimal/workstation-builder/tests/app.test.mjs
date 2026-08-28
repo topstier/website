@@ -66,11 +66,27 @@ test('refreshCatalog renders the retry view after a load failure', async () => {
 });
 
 test('summaryView keeps its toggle state and controlled content in sync', () => {
-  const state = { ...initialState(), scenarioId: 'office', selected: { gpuIds: ['gpu-a'] } };
-  const open = summaryView(state, { name: '模型 A' }, true);
-  const closed = summaryView(state, { name: '模型 A' }, false);
+  const components = [
+    { id: 'gpu-a', type: 'gpu', family: 'NVIDIA GeForce RTX', tgpW: 200, transientFactor: 1.2, slots: 2, lengthMm: 300, powerConnector: '12V-2x6' },
+    { id: 'cpu-a', type: 'cpu', socket: 'AM5', peakW: 120 },
+    { id: 'mb-a', type: 'motherboard', socket: 'AM5', pcieSlots: 1, memoryType: 'DDR5', formFactor: 'ATX' },
+    { id: 'ram-a', type: 'memory', memoryType: 'DDR5', watts: 12 },
+    { id: 'storage-a', type: 'storage', watts: 8 },
+    { id: 'psu-a', type: 'psu', ratedW: 850, efficiency: .9, connectors: { '12V-2x6': 1 } },
+    { id: 'case-a', type: 'case', maxGpuLengthMm: 330, maxGpuSlots: 3, motherboardForms: ['ATX'] },
+    { id: 'cooler-a', type: 'cooler', sockets: ['AM5'], thermalCapacityW: 180, watts: 8 },
+  ];
+  const state = {
+    ...initialState(), scenarioId: 'office',
+    selected: { gpuIds: ['gpu-a'], cpuId: 'cpu-a', motherboardId: 'mb-a', memoryId: 'ram-a', storageId: 'storage-a', psuId: 'psu-a', caseId: 'case-a', coolerId: 'cooler-a' },
+  };
+  const loaded = { components, rules: { otherBaseW: 60, sustainedPsuUtilization: .8, wallRangePct: .05 } };
+  const model = { name: '模型 A', modelBaseVramGb: 8, frameworkOverheadGb: 1, kvCacheGbPer1k: .1 };
+  const open = summaryView(state, model, true, loaded);
+  const closed = summaryView(state, model, false, loaded);
   assert.match(open, /aria-expanded="true"/);
   assert.doesNotMatch(open, /id="summary-details" hidden/);
+  assert.match(open, /兼容/);
   assert.match(closed, /aria-expanded="false"/);
   assert.match(closed, /id="summary-details" hidden/);
 });
@@ -92,6 +108,10 @@ test('componentView shows every fixed category and blocks the handoff for an inc
   for (const label of ['GPU', 'CPU', '主板', '内存', '存储', '电源', '机箱', '散热']) assert.match(view, new RegExp(label));
   assert.match(view, /\$149–189 \/ ¥1,000–1,300/);
   assert.match(view, /模型显存需求/);
+  assert.match(view, /当前状态：不兼容/);
+  assert.match(view, /需人工确认/);
+  assert.match(view, /href="#component-category-psu"/);
+  assert.match(view, /id="component-category-psu"/);
   assert.match(view, /使用推荐替代项/);
   assert.match(view, /disabled[^>]*>生成配置单/);
 });
@@ -111,7 +131,7 @@ test('componentView keeps an explicit recommended-build repair action for multip
   const view = componentView(state, model, {
     components, rules: data['compatibility-rules.json'], exchangeRates: data['exchange-rates.json'],
   });
-  assert.match(view, /当前状态：存在冲突/);
+  assert.match(view, /当前状态：不兼容/);
   assert.match(view, /data-action="restore-recommended">恢复推荐配置并修复冲突/);
 });
 

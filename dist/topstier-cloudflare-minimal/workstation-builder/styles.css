@@ -167,6 +167,9 @@ h1 {
 .component-category h3,
 .component-card h4 { margin: 0; }
 
+.compatibility-errors { margin: .75rem 0 0; padding-left: 1.2rem; }
+.compatibility-errors a { color: var(--text); text-decoration-thickness: .08em; text-underline-offset: .18em; }
+
 .compatibility-summary dl,
 .summary-health dl {
   display: grid;

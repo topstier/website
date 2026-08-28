@@ -50,7 +50,12 @@ const buildFieldByType = {
   cpu: 'cpuId', motherboard: 'motherboardId', memory: 'memoryId', storage: 'storageId',
   psu: 'psuId', case: 'caseId', cooler: 'coolerId',
 };
-const statusName = { valid: '可生成', review: '需人工复核', blocked: '存在冲突' };
+const statusName = { valid: '兼容', review: '需人工确认', blocked: '不兼容' };
+const checkCategory = {
+  'cpu-socket': 'cpu', 'memory-type': 'memory', 'motherboard-form': 'motherboard',
+  'gpu-count': 'gpu', 'gpu-family': 'gpu', 'pcie-slots': 'motherboard', 'gpu-length': 'gpu', 'gpu-slots': 'gpu',
+  'cooler-socket': 'cooler', 'cooler-capacity': 'cooler', 'psu-connectors': 'psu', 'psu-capacity': 'psu',
+};
 const resultDisclaimer = '成品外观参考，非精确 SKU 渲染；最终以具体机箱与配件为准';
 
 let state = initialState();
@@ -340,6 +345,16 @@ function checkReasons(checks) {
   return concerns.length ? concerns.map((check) => html(check.message)).join('；') : '未发现已知冲突';
 }
 
+function compatibilityErrorSummary(checks) {
+  const concerns = checks.filter((check) => check.status !== 'valid');
+  if (!concerns.length) return '<p>已通过已知兼容性检查。</p>';
+  return `<ul class="compatibility-errors">${concerns.map((check) => {
+    const category = checkCategory[check.code] ?? 'gpu';
+    const label = componentCategories.find(([type]) => type === category)?.[1] ?? '配件';
+    return `<li><a href="#component-category-${category}">${html(check.message)}：查看${html(label)}</a></li>`;
+  }).join('')}</ul>`;
+}
+
 export function componentView(current, model, loaded) {
   const build = completeBuild(current, loaded);
   const byId = new Map(loaded.components.map((item) => [item.id, item]));
@@ -358,11 +373,11 @@ export function componentView(current, model, loaded) {
     : `<button type="button" data-action="generate-config">${compatibility.status === 'review' ? '带人工复核项生成配置单' : '生成配置单'}</button>`;
   const restoreLabel = compatibility.status === 'blocked' ? '恢复推荐配置并修复冲突' : '恢复推荐配置';
   return `<p class="eyebrow">第 4 步</p><h2>调整配件，实时查看整机健康状态</h2><p>已为 ${html(model?.name ?? '当前模型')} 保留 ${html(tierCopy[current.tierId]?.[0] ?? '推荐')} 显卡档位。选择任一候选后会立即重新检查冲突。</p>
-    <section class="compatibility-summary" aria-label="整机健康状态"><h3>当前状态：${statusName[compatibility.status]}</h3><p>${checkReasons(compatibility.checks)}</p>
+    <section class="compatibility-summary" aria-label="整机健康状态"><h3>当前状态：${statusName[compatibility.status]}</h3>${compatibilityErrorSummary(compatibility.checks)}
     <dl><div><dt>模型显存需求</dt><dd>${vramNeed == null ? '待选择模型' : `${moneyNumber(vramNeed)} GB`}</dd></div><div><dt>部件 DC 负载</dt><dd>${compatibility.power.sustainedDcW} W</dd></div><div><dt>插座功耗范围</dt><dd>${compatibility.power.wallPowerMinW}–${compatibility.power.wallPowerMaxW} W</dd></div><div><dt>建议电源</dt><dd>${compatibility.power.recommendedPsuW} W</dd></div><div><dt>实际电源余量</dt><dd>${(byId.get(build.psuId)?.ratedW ?? 0) - compatibility.power.recommendedPsuW} W</dd></div></dl></section>
     <div class="component-groups">${componentCategories.map(([type, label]) => {
       const selectedId = type === 'gpu' ? build.gpuIds[0] : build[buildFieldByType[type]];
-      return `<section class="component-category"><h3>${label}</h3><div class="component-options">${loaded.components.filter((item) => item.type === type).map((item) => {
+      return `<section id="component-category-${type}" class="component-category" tabindex="-1"><h3>${label}</h3><div class="component-options">${loaded.components.filter((item) => item.type === type).map((item) => {
         const result = evaluateCompatibility(candidateBuild(type, item.id, build), byId, loaded.rules);
         return `<article class="component-card ${item.id === selectedId ? 'is-selected' : ''} status-${result.status}"><p class="status-label">${statusName[result.status]}</p><h4>${html(fullSku(item))}</h4><p>${html(coreSpec(item))}</p><p>${formatDualPrice(item.price, fx)}</p><p class="status-reason">${checkReasons(result.checks)}</p><button type="button" data-action="choose-component" data-category="${type}" data-id="${html(item.id)}">${item.id === selectedId ? '当前选择' : '选择此配件'}</button></article>`;
       }).join('')}</div></section>`;
@@ -470,7 +485,7 @@ export function resultView(current, model, loaded) {
     ? `<section class="result-review" aria-label="人工复核项"><h3>生成前请人工复核</h3><ul>${config.reviewItems.map((item) => `<li>${html(item)}</li>`).join('')}</ul></section>`
     : '';
   return `<p class="eyebrow">第 5 步 · ${html(config.id)}</p><h2>${suitableHeading}</h2><p>这套方案与“${html(config.scenario)}”的模型容量和整机负载相匹配。</p>
-    <div class="result-hero"><figure class="reference-build"><img src="${html(config.referenceImage.src)}" alt="${html(config.referenceImage.alt)}"><figcaption>${resultDisclaimer}</figcaption></figure>
+    <div class="result-hero"><figure class="reference-build"><img src="${html(config.referenceImage.src)}" alt="${html(config.referenceImage.alt)}" loading="lazy"><figcaption>${resultDisclaimer}</figcaption></figure>
     <section class="result-facts" aria-label="配置结论"><dl><div><dt>场景</dt><dd>${html(config.scenario)}</dd></div><div><dt>模型</dt><dd>${html(config.model)}</dd></div><div><dt>档位</dt><dd>${html(config.tier)}</dd></div><div><dt>模型适配</dt><dd>${statusName[config.compatibilityStatus]}</dd></div><div><dt>模型显存</dt><dd>${html(config.modelVram)}</dd></div><div><dt>插座功耗范围</dt><dd>${html(config.wallPower)}</dd></div><div><dt>建议电源</dt><dd>${config.recommendedPsuW} W</dd></div><div><dt>参考价格</dt><dd>${html(config.price)}<small>（更新于 ${html(config.priceUpdatedAt)}）</small></dd></div><div><dt>汇率更新时间</dt><dd>${html(config.exchangeUpdatedAt)}</dd></div></dl></section></div>
     <section class="result-recommendation" aria-label="推荐原因与限制"><h3>推荐原因</h3><ul>${config.recommendationReasons.map((reason) => `<li>${html(reason)}</li>`).join('')}</ul><h3>限制与复核</h3><ul>${config.limitations.map((item) => `<li>${html(item)}</li>`).join('')}</ul></section>
     ${reviewNotice}<section class="result-skus" aria-labelledby="sku-title"><h3 id="sku-title">完整配置单</h3><div class="sku-table" role="table" aria-label="完整 SKU 与价格">${config.skuItems.map((item) => `<div class="sku-row" role="row"><span role="cell">${html(item.category)}</span><strong role="cell">${html(item.sku)} × ${item.quantity}</strong><span role="cell">${html(item.specification)}</span><span role="cell">${html(item.price)}</span></div>`).join('')}</div></section>
