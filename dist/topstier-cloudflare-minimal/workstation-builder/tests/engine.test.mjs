@@ -80,7 +80,7 @@ test('marks a no-parallelism model out of scope when 48 GB misses 10% headroom',
 });
 
 const compatibilityById = new Map([
-  ['gpu', { id: 'gpu', type: 'gpu', tgpW: 575, transientFactor: 1.25, slots: 3.5, lengthMm: 340, powerConnector: '12V-2x6' }],
+  ['gpu', { id: 'gpu', type: 'gpu', family: 'NVIDIA GeForce RTX', tgpW: 575, transientFactor: 1.25, slots: 3.5, lengthMm: 340, powerConnector: '12V-2x6' }],
   ['cpu', { id: 'cpu', type: 'cpu', socket: 'AM5', peakW: 230 }],
   ['mb', { id: 'mb', type: 'motherboard', socket: 'AM5', pcieSlots: 1, memoryType: 'DDR5' }],
   ['ram', { id: 'ram', type: 'memory', memoryType: 'DDR5', watts: 24 }],
@@ -91,6 +91,7 @@ const compatibilityById = new Map([
 ]);
 const compatibilityBuild = { gpuIds: ['gpu'], cpuId: 'cpu', motherboardId: 'mb', memoryId: 'ram', storageId: 'ssd', psuId: 'psu', caseId: 'case', coolerId: 'cooler' };
 const compatibilityRules = { otherBaseW: 60, sustainedPsuUtilization: 0.8, wallRangePct: 0.05 };
+const compatibilityCheck = (result, code) => result.checks.find((check) => check.code === code);
 
 test('separates DC load, wall power and recommended PSU', () => {
   const power = estimatePower(compatibilityBuild, compatibilityById, compatibilityRules);
@@ -106,4 +107,53 @@ test('blocks connector or slot conflicts and reviews missing dimensions', () => 
   const missingLength = new Map(compatibilityById);
   missingLength.set('case', { ...compatibilityById.get('case'), maxGpuLengthMm: null });
   assert.equal(evaluateCompatibility(compatibilityBuild, missingLength, compatibilityRules).status, 'review');
+});
+
+test('blocks GPUs outside NVIDIA GeForce RTX or RTX PRO and builds over two cards', () => {
+  const permissive = new Map(compatibilityById);
+  permissive.set('mb', { ...compatibilityById.get('mb'), pcieSlots: 3 });
+  permissive.set('psu', { ...compatibilityById.get('psu'), ratedW: 3000, connectors: { '12V-2x6': 3 } });
+  permissive.set('amd', { ...compatibilityById.get('gpu'), id: 'amd', family: 'AMD Radeon RX' });
+  const unsupported = evaluateCompatibility({ ...compatibilityBuild, gpuIds: ['amd'] }, permissive, compatibilityRules);
+  assert.equal(compatibilityCheck(unsupported, 'gpu-family').status, 'blocked');
+  const tooMany = evaluateCompatibility({ ...compatibilityBuild, gpuIds: ['gpu', 'gpu', 'gpu'] }, permissive, compatibilityRules);
+  assert.equal(compatibilityCheck(tooMany, 'gpu-count').status, 'blocked');
+});
+
+test('blocks undersized cooler capacity and reviews missing capacity', () => {
+  const undersized = new Map(compatibilityById);
+  undersized.set('cooler', { ...compatibilityById.get('cooler'), thermalCapacityW: 100 });
+  const undersizedResult = evaluateCompatibility(compatibilityBuild, undersized, compatibilityRules);
+  assert.equal(compatibilityCheck(undersizedResult, 'cooler-capacity').status, 'blocked');
+  const missingCapacity = new Map(compatibilityById);
+  missingCapacity.set('cooler', { ...compatibilityById.get('cooler'), thermalCapacityW: null });
+  const missingCapacityResult = evaluateCompatibility(compatibilityBuild, missingCapacity, compatibilityRules);
+  assert.equal(compatibilityCheck(missingCapacityResult, 'cooler-capacity').status, 'review');
+});
+
+test('reviews missing GPU and case dimensions instead of coercing them', () => {
+  const missingGpuLength = new Map(compatibilityById);
+  missingGpuLength.set('gpu', { ...compatibilityById.get('gpu'), lengthMm: null });
+  assert.equal(compatibilityCheck(evaluateCompatibility(compatibilityBuild, missingGpuLength, compatibilityRules), 'gpu-length').status, 'review');
+  const missingGpuSlots = new Map(compatibilityById);
+  missingGpuSlots.set('gpu', { ...compatibilityById.get('gpu'), slots: null });
+  assert.equal(compatibilityCheck(evaluateCompatibility(compatibilityBuild, missingGpuSlots, compatibilityRules), 'gpu-slots').status, 'review');
+  const missingCaseSlots = new Map(compatibilityById);
+  missingCaseSlots.set('case', { ...compatibilityById.get('case'), maxGpuSlots: null });
+  assert.equal(compatibilityCheck(evaluateCompatibility(compatibilityBuild, missingCaseSlots, compatibilityRules), 'gpu-slots').status, 'review');
+});
+
+test('validates each GPU connector type and reviews missing connector data', () => {
+  const missingEightPin = new Map(compatibilityById);
+  missingEightPin.set('gpu', { ...compatibilityById.get('gpu'), powerConnector: '8-pin' });
+  const missingEightPinResult = evaluateCompatibility(compatibilityBuild, missingEightPin, compatibilityRules);
+  assert.equal(compatibilityCheck(missingEightPinResult, 'psu-connectors').status, 'blocked');
+  const missingConnector = new Map(compatibilityById);
+  missingConnector.set('gpu', { ...compatibilityById.get('gpu'), powerConnector: null });
+  const missingConnectorResult = evaluateCompatibility(compatibilityBuild, missingConnector, compatibilityRules);
+  assert.equal(compatibilityCheck(missingConnectorResult, 'psu-connectors').status, 'review');
+  const missingPsuConnectors = new Map(compatibilityById);
+  missingPsuConnectors.set('psu', { ...compatibilityById.get('psu'), connectors: null });
+  const missingPsuConnectorsResult = evaluateCompatibility(compatibilityBuild, missingPsuConnectors, compatibilityRules);
+  assert.equal(compatibilityCheck(missingPsuConnectorsResult, 'psu-connectors').status, 'review');
 });

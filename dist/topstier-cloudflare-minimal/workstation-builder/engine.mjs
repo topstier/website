@@ -129,13 +129,27 @@ export function evaluateCompatibility(build, byId, rules) {
   const add = (status, code, message) => checks.push({ status, code, message });
   add(cpu.socket === mb.socket ? 'valid' : 'blocked', 'cpu-socket', 'CPU 与主板插槽');
   add(memory.memoryType === mb.memoryType ? 'valid' : 'blocked', 'memory-type', '内存类型');
+  add(gpus.length <= 2 ? 'valid' : 'blocked', 'gpu-count', '显卡数量上限');
+  add(gpus.every((gpu) => gpu.family === 'NVIDIA GeForce RTX' || gpu.family === 'NVIDIA RTX PRO') ? 'valid' : 'blocked', 'gpu-family', '支持的显卡系列');
   add(gpus.length <= mb.pcieSlots ? 'valid' : 'blocked', 'pcie-slots', 'PCIe 插槽数量');
-  if (chassis.maxGpuLengthMm == null) add('review', 'gpu-length', '机箱显卡限长缺失');
+  if (chassis.maxGpuLengthMm == null || gpus.some((gpu) => gpu.lengthMm == null)) add('review', 'gpu-length', '显卡长度或机箱限长缺失');
   else add(gpus.every((gpu) => gpu.lengthMm <= chassis.maxGpuLengthMm) ? 'valid' : 'blocked', 'gpu-length', '显卡长度');
-  add(gpus.every((gpu) => gpu.slots <= chassis.maxGpuSlots) ? 'valid' : 'blocked', 'gpu-slots', '显卡厚度');
+  if (chassis.maxGpuSlots == null || gpus.some((gpu) => gpu.slots == null)) add('review', 'gpu-slots', '显卡厚度或机箱槽位缺失');
+  else add(gpus.every((gpu) => gpu.slots <= chassis.maxGpuSlots) ? 'valid' : 'blocked', 'gpu-slots', '显卡厚度');
   add(cooler.sockets.includes(cpu.socket) ? 'valid' : 'blocked', 'cooler-socket', '散热器插槽');
-  const connectorNeed = gpus.reduce((sum, gpu) => sum + (gpu.powerConnector === '12V-2x6' ? 1 : 0), 0);
-  add((psu.connectors['12V-2x6'] ?? 0) >= connectorNeed ? 'valid' : 'blocked', 'psu-connectors', '显卡供电接口');
+  if (cooler.thermalCapacityW == null || cpu.peakW == null) add('review', 'cooler-capacity', '散热器或 CPU 功耗数据缺失');
+  else add(cooler.thermalCapacityW >= cpu.peakW ? 'valid' : 'blocked', 'cooler-capacity', '散热器散热能力');
+  if (psu.connectors == null || gpus.some((gpu) => gpu.powerConnector == null)) {
+    add('review', 'psu-connectors', '显卡或电源供电接口数据缺失');
+  } else {
+    const connectorNeed = gpus.reduce((needs, gpu) => ({
+      ...needs,
+      [gpu.powerConnector]: (needs[gpu.powerConnector] ?? 0) + 1,
+    }), {});
+    const hasConnectors = Object.entries(connectorNeed)
+      .every(([connector, count]) => (psu.connectors[connector] ?? 0) >= count);
+    add(hasConnectors ? 'valid' : 'blocked', 'psu-connectors', '显卡供电接口');
+  }
   const power = estimatePower(build, byId, rules);
   add(psu.ratedW >= power.recommendedPsuW ? 'valid' : 'blocked', 'psu-capacity', '电源容量');
   const status = checks.some((check) => check.status === 'blocked') ? 'blocked' : checks.some((check) => check.status === 'review') ? 'review' : 'valid';
