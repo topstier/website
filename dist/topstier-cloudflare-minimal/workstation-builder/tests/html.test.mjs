@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 
 const read = (path) => readFile(new URL(path, import.meta.url), 'utf8');
 
@@ -16,4 +16,17 @@ test('builder contains required landmarks and local assets', async () => {
   assert.match(html, /<span>05<\/span>方案预览/);
   assert.match(html, /topstier-t-symbol\.png/);
   assert.doesNotMatch(html, /cdn\.tailwindcss|unpkg|jsdelivr/);
+});
+
+test('result page templates expose reference image disclaimer and exports', async () => {
+  const source = await read('../app.js');
+  assert.match(source, /成品外观参考，非精确 SKU 渲染/);
+  assert.match(source, /formatDualPrice/);
+  assert.match(source, /window\.print/);
+  assert.match(source, /downloadJson/);
+  assert.match(source, /hi@topstier\.com/);
+  for (const name of ['quiet-single-gpu.jpg', 'dual-gpu-pro.jpg', 'creator-studio.jpg', 'edge-compact.jpg']) {
+    const file = await stat(new URL(`../assets/reference-builds/${name}`, import.meta.url));
+    assert.ok(file.size > 10000 && file.size <= 600000, `${name} must be 10KB–600KB`);
+  }
 });

@@ -212,6 +212,97 @@ h1 {
 .component-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.5rem 0 0; }
 button:disabled { cursor: not-allowed; color: var(--muted); background: rgb(255 255 255 / 10%); }
 
+.result-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr);
+  gap: 1.25rem;
+  align-items: start;
+  margin: 1.5rem 0;
+}
+
+.reference-build {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgb(9 11 20 / 55%);
+}
+
+.reference-build img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.reference-build figcaption {
+  padding: .75rem 1rem;
+  color: var(--muted);
+  font-size: .78rem;
+}
+
+.result-facts,
+.result-review,
+.result-skus,
+.result-actions {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgb(9 11 20 / 42%);
+}
+
+.result-facts dl { display: grid; gap: .7rem; margin: 0; }
+.result-facts dl div { padding-bottom: .6rem; border-bottom: 1px solid var(--line); }
+.result-facts dl div:last-child { padding-bottom: 0; border-bottom: 0; }
+.result-facts dt { color: var(--muted); font-size: .78rem; }
+.result-facts dd { margin: .1rem 0 0; font-weight: 700; }
+.result-review { margin: 0 0 1.25rem; border-color: rgb(255 214 125 / 45%); }
+.result-review h3,
+.result-skus h3,
+.result-actions h3 { margin-top: 0; }
+.result-skus,
+.result-actions { margin-top: 1.25rem; }
+
+.sku-table { display: grid; gap: .6rem; }
+.sku-row {
+  display: grid;
+  grid-template-columns: 4rem minmax(170px, 1.2fr) minmax(150px, 1fr) minmax(175px, .8fr);
+  gap: .8rem;
+  align-items: center;
+  padding: .75rem 0;
+  border-top: 1px solid var(--line);
+}
+.sku-row span { color: var(--muted); }
+.sku-row strong { color: var(--text); }
+
+.result-actions > div { display: flex; flex-wrap: wrap; gap: .65rem; }
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 16px;
+  padding: .75rem 1rem;
+  color: #090b14;
+  background: var(--blue);
+  text-decoration: none;
+}
+.button-link:hover { background: #b3bdff; }
+.copy-fallback { width: 100%; min-height: 12rem; margin-top: 1rem; padding: .8rem; }
+.privacy-note { margin-bottom: 0; color: var(--muted); font-size: .82rem; }
+
+.wechat-dialog {
+  width: min(420px, calc(100% - 2rem));
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 1.25rem;
+  color: var(--text);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.wechat-dialog::backdrop { background: rgb(0 0 0 / 72%); }
+.wechat-dialog img { display: block; width: min(260px, 100%); margin: 1rem auto; border-radius: 12px; }
+.dialog-close { float: right; padding: .3rem .65rem; }
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -248,6 +339,8 @@ button:disabled { cursor: not-allowed; color: var(--muted); background: rgb(255 
   .summary-panel.is-collapsed { max-height: 4.5rem; overflow: hidden; }
   .compatibility-summary dl,
   .summary-health dl { grid-template-columns: 1fr; }
+  .result-hero { grid-template-columns: 1fr; }
+  .sku-row { grid-template-columns: 1fr; gap: .25rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -256,10 +349,12 @@ button:disabled { cursor: not-allowed; color: var(--muted); background: rgb(255 
 
 @media print {
   body { color: #111; background: #fff; }
-  .site-header, .intro, .stepper, button { display: none !important; }
+  .site-header, .intro, .stepper, button, .button-link, .result-actions, .wechat-dialog, .summary-panel { display: none !important; }
   .builder-shell { width: 100%; margin: 0; padding: 0; }
   .builder-layout { display: block; }
   .panel { min-height: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
   .main-panel { padding: 0; }
-  .summary-panel { position: static; padding: 1.25rem 0 0; }
+  .result-hero { grid-template-columns: 1fr 1fr; }
+  .result-facts, .result-review, .result-skus { break-inside: avoid; border-color: #ddd; }
+  .sku-row { grid-template-columns: 4rem 1.2fr 1fr .8fr; }
 }

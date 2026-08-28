@@ -7,6 +7,7 @@ import {
   profileFromScenario,
   rankModels,
   recommendGpuTiers,
+  stableConfigId,
   validateCatalog,
 } from './engine.mjs';
 
@@ -50,6 +51,7 @@ const buildFieldByType = {
   psu: 'psuId', case: 'caseId', cooler: 'coolerId',
 };
 const statusName = { valid: '可生成', review: '需人工复核', blocked: '存在冲突' };
+const resultDisclaimer = '成品外观参考，非精确 SKU 渲染；最终以具体机箱与配件为准';
 
 let state = initialState();
 let catalog = null;
@@ -134,6 +136,83 @@ function currentModel() {
 function displayFx(exchangeRates, rules) {
   if (!exchangeRates) return null;
   return isStaleDate(exchangeRates.updatedAt, rules.fxStaleAfterDays) ? null : exchangeRates;
+}
+
+function scenarioName(id) {
+  return scenarios.flatMap(([, items]) => items).find(([scenarioId]) => scenarioId === id)?.[1] ?? '专家模式';
+}
+
+export function selectReferenceImage(build, profile, mappings) {
+  const gpuCount = build.gpuIds.length;
+  const candidates = mappings.filter((item) => gpuCount >= item.minGpuCount && gpuCount <= item.maxGpuCount);
+  const scored = candidates.map((item) => ({
+    item,
+    score: item.sceneTags.filter((tag) => profile.sceneTags.includes(tag)).length,
+  })).sort((a, b) => b.score - a.score);
+  return scored[0]?.item ?? mappings.find((item) => item.id === 'quiet-single-gpu');
+}
+
+function safeState(current) {
+  return {
+    step: steps.includes(current.step) ? current.step : 'scenario',
+    scenarioId: current.scenarioId ?? null,
+    answers: Array.isArray(current.answers) ? [...current.answers] : [],
+    modelPresetId: current.modelPresetId ?? null,
+    tierId: current.tierId ?? 'balanced',
+    selected: { ...(current.selected ?? {}), gpuIds: [...(current.selected?.gpuIds ?? [])] },
+    recommendedBuild: current.recommendedBuild
+      ? { ...current.recommendedBuild, gpuIds: [...(current.recommendedBuild.gpuIds ?? [])] }
+      : undefined,
+    dirty: Boolean(current.dirty),
+  };
+}
+
+export function saveState(current = state, storage = globalThis.localStorage) {
+  if (!storage) return null;
+  const value = safeState(current);
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(value));
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+function restoreState(storage = globalThis.localStorage) {
+  if (!storage) return initialState();
+  try {
+    const saved = JSON.parse(storage.getItem(STORAGE_KEY));
+    return saved ? { ...initialState(), ...safeState(saved) } : initialState();
+  } catch {
+    return initialState();
+  }
+}
+
+export function downloadJson(config) {
+  const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const anchor = Object.assign(document.createElement('a'), { href: url, download: `${config.id}.json` });
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
+export function buildTextSummary(config = resultConfig(state, currentModel(), catalog)) {
+  if (!config) return '配置尚未完成。';
+  const lines = [
+    `配置编号：${config.id}`,
+    `场景：${config.scenario}`,
+    `模型：${config.model}`,
+    `档位：${config.tier}`,
+    `模型显存：${config.modelVram}`,
+    `插座功耗：${config.wallPower}`,
+    `整机价格：${config.price}`,
+    '',
+    '完整 SKU：',
+    ...config.skuItems.map((item) => `- ${item.category}：${item.sku} × ${item.quantity} | ${item.price}`),
+    '',
+    `人工复核项：${config.reviewItems.length ? config.reviewItems.join('；') : '无'}`,
+  ];
+  return lines.join('\n');
 }
 
 function updateProgress() {
@@ -282,9 +361,97 @@ function renderComponents() {
   return componentView(state, currentModel(), catalog);
 }
 
+function selectedSkuItems(build, components, fx) {
+  const byId = new Map(components.map((item) => [item.id, item]));
+  const gpuCounts = build.gpuIds.reduce((counts, id) => counts.set(id, (counts.get(id) ?? 0) + 1), new Map());
+  const rows = [...gpuCounts].map(([id, quantity]) => ({ category: 'GPU', item: byId.get(id), quantity }));
+  for (const [type, category] of componentCategories.slice(1)) {
+    rows.push({ category, item: byId.get(build[buildFieldByType[type]]), quantity: 1 });
+  }
+  return rows.filter(({ item }) => item).map(({ category, item, quantity }) => ({
+    category,
+    id: item.id,
+    sku: fullSku(item),
+    specification: coreSpec(item),
+    quantity,
+    priceRange: {
+      minUsd: (item.price?.minUsd ?? 0) * quantity,
+      maxUsd: (item.price?.maxUsd ?? 0) * quantity,
+    },
+    price: formatDualPrice({
+      minUsd: (item.price?.minUsd ?? 0) * quantity,
+      maxUsd: (item.price?.maxUsd ?? 0) * quantity,
+    }, fx),
+  }));
+}
+
+function resultConfig(current, model, loaded) {
+  if (!loaded || !model || !current.selected.gpuIds?.length) return null;
+  const build = completeBuild(current, loaded);
+  const byId = new Map(loaded.components.map((item) => [item.id, item]));
+  const compatibility = evaluateCompatibility(build, byId, loaded.rules);
+  const profile = profileFromScenario(current.scenarioId ?? 'creator', current.answers);
+  const fx = displayFx(loaded.exchangeRates, loaded.rules);
+  const skuItems = selectedSkuItems(build, loaded.components, fx);
+  const totalPriceRange = skuItems.reduce((total, item) => ({
+    minUsd: total.minUsd + item.priceRange.minUsd,
+    maxUsd: total.maxUsd + item.priceRange.maxUsd,
+  }), { minUsd: 0, maxUsd: 0 });
+  const configuredVram = build.gpuIds.reduce((total, id) => total + (byId.get(id)?.vramGb ?? 0), 0);
+  const requiredVram = estimateRequiredVram(model, profile);
+  const referenceImage = selectReferenceImage(build, profile, loaded.referenceImages);
+  const idState = {
+    scenarioId: current.scenarioId,
+    answers: current.answers,
+    modelPresetId: current.modelPresetId,
+    tierId: current.tierId,
+    selected: build,
+  };
+  return {
+    id: stableConfigId(idState, loaded.version),
+    scenario: scenarioName(current.scenarioId),
+    scenarioId: current.scenarioId,
+    model: model.name,
+    modelPresetId: model.id,
+    tier: tierCopy[current.tierId]?.[0] ?? '未选择',
+    tierId: current.tierId,
+    modelVram: `${moneyNumber(requiredVram)} GB 需求 / ${moneyNumber(configuredVram)} GB 配置`,
+    wallPower: `${compatibility.power.wallPowerMinW}–${compatibility.power.wallPowerMaxW} W`,
+    price: formatDualPrice(totalPriceRange, fx),
+    totalPriceRange,
+    build,
+    skuItems,
+    compatibilityStatus: compatibility.status,
+    reviewItems: compatibility.checks.filter((check) => check.status === 'review').map((check) => check.message),
+    conflictItems: compatibility.checks.filter((check) => check.status === 'blocked').map((check) => check.message),
+    referenceImage,
+    disclaimer: resultDisclaimer,
+  };
+}
+
+export function resultView(current, model, loaded) {
+  const config = resultConfig(current, model, loaded);
+  if (!config) return '<p class="eyebrow">第 5 步</p><h2>配置尚未完成</h2><p>请先选择模型、显卡档位与完整配件。</p><button type="button" data-action="go-step" data-step="components">返回配件预览</button>';
+  if (config.compatibilityStatus === 'blocked') {
+    return `<p class="eyebrow">第 5 步</p><h2>当前配置不适合生成配置单</h2><p>仍有冲突：${config.conflictItems.map(html).join('；')}。请返回修复后再生成。</p><button type="button" data-action="go-step" data-step="components">返回修复冲突</button>`;
+  }
+  const summary = buildTextSummary(config);
+  const mailto = `mailto:hi@topstier.com?subject=${encodeURIComponent(`工作站配置咨询 ${config.id}`)}&body=${encodeURIComponent(summary)}`;
+  const suitableHeading = config.compatibilityStatus === 'review' ? '适合当前场景，但需人工复核' : '适合当前场景，可以生成配置单';
+  const reviewNotice = config.reviewItems.length
+    ? `<section class="result-review" aria-label="人工复核项"><h3>生成前请人工复核</h3><ul>${config.reviewItems.map((item) => `<li>${html(item)}</li>`).join('')}</ul></section>`
+    : '';
+  return `<p class="eyebrow">第 5 步 · ${html(config.id)}</p><h2>${suitableHeading}</h2><p>这套方案与“${html(config.scenario)}”的模型容量和整机负载相匹配。</p>
+    <div class="result-hero"><figure class="reference-build"><img src="${html(config.referenceImage.src)}" alt="${html(config.referenceImage.alt)}"><figcaption>${resultDisclaimer}</figcaption></figure>
+    <section class="result-facts" aria-label="配置结论"><dl><div><dt>场景</dt><dd>${html(config.scenario)}</dd></div><div><dt>模型</dt><dd>${html(config.model)}</dd></div><div><dt>档位</dt><dd>${html(config.tier)}</dd></div><div><dt>模型适配</dt><dd>${statusName[config.compatibilityStatus]}</dd></div><div><dt>模型显存</dt><dd>${html(config.modelVram)}</dd></div><div><dt>插座功耗</dt><dd>${html(config.wallPower)}</dd></div><div><dt>参考价格</dt><dd>${html(config.price)}</dd></div></dl></section></div>
+    ${reviewNotice}<section class="result-skus" aria-labelledby="sku-title"><h3 id="sku-title">完整配置单</h3><div class="sku-table" role="table" aria-label="完整 SKU 与价格">${config.skuItems.map((item) => `<div class="sku-row" role="row"><span role="cell">${html(item.category)}</span><strong role="cell">${html(item.sku)} × ${item.quantity}</strong><span role="cell">${html(item.specification)}</span><span role="cell">${html(item.price)}</span></div>`).join('')}</div></section>
+    <section class="result-actions" aria-label="导出和咨询"><h3>导出与咨询</h3><div><button type="button" data-action="copy-summary">复制摘要</button><button type="button" data-action="print-result">打印配置单</button><button type="button" data-action="download-json">下载 JSON</button><button type="button" data-action="save-local">保存到本机</button><button type="button" data-action="clear-local">清除本机配置</button><a class="button-link" href="${html(mailto)}">邮件咨询</a><button type="button" data-action="open-wechat">微信咨询</button></div><textarea id="copy-fallback" class="copy-fallback" hidden readonly aria-label="可手动复制的配置摘要">${html(summary)}</textarea><p class="privacy-note">邮件仅打开草稿；微信二维码不会上传配置数据。</p></section>
+    <dialog id="wechat-dialog" class="wechat-dialog"><button type="button" class="dialog-close" data-action="close-wechat" aria-label="关闭">×</button><h3>微信咨询</h3><img src="../assets/topstier-wechat-qr.jpg" alt="极屿星智微信咨询二维码"><p>请使用微信扫码。此页面不会上传你的配置数据。</p></dialog>
+    <p><button type="button" data-action="go-step" data-step="components">返回配件预览</button> <button type="button" data-action="reset-build">开始新的方案</button></p>`;
+}
+
 function renderResult() {
-  const model = currentModel();
-  return `<p class="eyebrow">第 5 步</p><h2>本地推理工作站草案</h2><p>模型：${html(model?.name ?? '未选择')}<br>场景：${html(state.scenarioId ?? '专家模式')}<br>显卡档位：${html(tierCopy[state.tierId]?.[0] ?? '未选择')}</p><p>这是可继续编辑的状态接口；导出、下单与咨询流程尚未启用。</p><p><button type="button" data-action="go-step" data-step="components">返回配件预览</button> <button type="button" data-action="reset-build">开始新的方案</button></p>`;
+  return resultView(state, currentModel(), catalog);
 }
 
 function renderMain() {
@@ -322,7 +489,9 @@ function render() {
 }
 
 function persist() {
-  if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  const saved = saveState(state);
+  if (!saved) announce('浏览器未允许保存本机配置');
+  return Boolean(saved);
 }
 
 function compatibilityForState(current = state) {
@@ -334,6 +503,35 @@ function compatibilityForState(current = state) {
 function announce(message) {
   const { live } = appElements();
   if (live) live.textContent = message;
+}
+
+function currentResultConfig() {
+  return resultConfig(state, currentModel(), catalog);
+}
+
+async function copyCurrentSummary() {
+  const text = buildTextSummary();
+  try {
+    if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+    await navigator.clipboard.writeText(text);
+    announce('配置摘要已复制');
+  } catch {
+    const fallback = document.querySelector('#copy-fallback');
+    if (fallback) {
+      fallback.hidden = false;
+      fallback.value = text;
+      fallback.focus();
+      fallback.select();
+    }
+    announce('自动复制不可用，已显示可选择的摘要文本');
+  }
+}
+
+function openWechatDialog() {
+  const dialog = document.querySelector('#wechat-dialog');
+  if (!dialog) return;
+  if (typeof dialog.showModal === 'function') dialog.showModal();
+  else dialog.setAttribute('open', '');
 }
 
 function dispatch(action) {
@@ -350,8 +548,54 @@ function dispatch(action) {
   }
   if (action.type === 'generate-config') {
     const { app } = appElements();
+    const compatibility = compatibilityForState();
+    if (!compatibility || compatibility.status === 'blocked') {
+      announce('当前配置仍有冲突，不能生成配置单');
+      return;
+    }
     app?.dispatchEvent(new CustomEvent('workstation:generate-config', { detail: state }));
-    announce('配置单生成接口将在后续步骤接入。');
+    state = reduceState(state, { type: 'go-step', step: 'result' });
+    persist();
+    render();
+    announce(compatibility.status === 'review' ? '配置单已生成，请留意人工复核项' : '配置单已生成');
+    return;
+  }
+  if (action.type === 'copy-summary') {
+    copyCurrentSummary();
+    return;
+  }
+  if (action.type === 'print-result') {
+    window.print();
+    return;
+  }
+  if (action.type === 'download-json') {
+    const config = currentResultConfig();
+    if (config?.compatibilityStatus !== 'blocked') downloadJson(config);
+    return;
+  }
+  if (action.type === 'save-local') {
+    if (persist()) announce('配置已保存到这台设备');
+    return;
+  }
+  if (action.type === 'clear-local') {
+    try {
+      globalThis.localStorage?.removeItem(STORAGE_KEY);
+    } catch {
+      // Storage can be disabled; the in-memory reset still succeeds.
+    }
+    state = initialState();
+    render();
+    announce('已清除本机配置');
+    return;
+  }
+  if (action.type === 'open-wechat') {
+    openWechatDialog();
+    return;
+  }
+  if (action.type === 'close-wechat') {
+    const dialog = document.querySelector('#wechat-dialog');
+    if (typeof dialog?.close === 'function') dialog.close();
+    else dialog?.removeAttribute('open');
     return;
   }
   const previousStatus = compatibilityForState()?.status;
@@ -425,6 +669,7 @@ export function bindEvents(app, { onAction = dispatch, onRetry = refreshCatalog 
 async function bootstrap() {
   const { app } = appElements();
   if (!app) return;
+  state = restoreState();
   bindEvents(app);
   await refreshCatalog();
 }
