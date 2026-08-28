@@ -192,7 +192,7 @@ export function evaluateCompatibility(build, byId, rules) {
   if (chassis.maxGpuLengthMm == null || gpus.some((gpu) => gpu.lengthMm == null)) add('review', 'gpu-length', '显卡长度或机箱限长缺失');
   else add(gpus.every((gpu) => gpu.lengthMm <= chassis.maxGpuLengthMm) ? 'valid' : 'blocked', 'gpu-length', '显卡长度');
   if (chassis.maxGpuSlots == null || gpus.some((gpu) => gpu.slots == null)) add('review', 'gpu-slots', '显卡厚度或机箱槽位缺失');
-  else add(gpus.every((gpu) => gpu.slots <= chassis.maxGpuSlots) ? 'valid' : 'blocked', 'gpu-slots', '显卡厚度');
+  else add(gpus.reduce((total, gpu) => total + gpu.slots, 0) <= chassis.maxGpuSlots ? 'valid' : 'blocked', 'gpu-slots', '显卡总厚度');
   add(cooler.sockets.includes(cpu.socket) ? 'valid' : 'blocked', 'cooler-socket', '散热器插槽');
   if (cooler.thermalCapacityW == null || cpu.peakW == null) add('review', 'cooler-capacity', '散热器或 CPU 功耗数据缺失');
   else add(cooler.thermalCapacityW >= cpu.peakW ? 'valid' : 'blocked', 'cooler-capacity', '散热器散热能力');

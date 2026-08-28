@@ -206,6 +206,16 @@ test('reviews missing GPU and case dimensions instead of coercing them', () => {
   assert.equal(compatibilityCheck(evaluateCompatibility(compatibilityBuild, missingCaseSlots, compatibilityRules), 'gpu-slots').status, 'review');
 });
 
+test('blocks two GPUs whose combined slot width exceeds the case capacity', () => {
+  const constrained = new Map(compatibilityById);
+  constrained.set('gpu', { ...compatibilityById.get('gpu'), slots: 2 });
+  constrained.set('mb', { ...compatibilityById.get('mb'), pcieSlots: 2 });
+  constrained.set('psu', { ...compatibilityById.get('psu'), ratedW: 2000, connectors: { '12V-2x6': 2 } });
+  constrained.set('case', { ...compatibilityById.get('case'), maxGpuSlots: 3 });
+  const dual = evaluateCompatibility({ ...compatibilityBuild, gpuIds: ['gpu', 'gpu'] }, constrained, compatibilityRules);
+  assert.equal(compatibilityCheck(dual, 'gpu-slots').status, 'blocked');
+});
+
 test('validates each GPU connector type and reviews missing connector data', () => {
   const missingEightPin = new Map(compatibilityById);
   missingEightPin.set('gpu', { ...compatibilityById.get('gpu'), powerConnector: '8-pin' });

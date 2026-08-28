@@ -264,6 +264,7 @@ export function componentView(current, model, loaded) {
   const action = compatibility.status === 'blocked'
     ? '<button type="button" disabled>生成配置单</button>'
     : `<button type="button" data-action="generate-config">${compatibility.status === 'review' ? '带人工复核项生成配置单' : '生成配置单'}</button>`;
+  const restoreLabel = compatibility.status === 'blocked' ? '恢复推荐配置并修复冲突' : '恢复推荐配置';
   return `<p class="eyebrow">第 4 步</p><h2>调整配件，实时查看整机健康状态</h2><p>已为 ${html(model?.name ?? '当前模型')} 保留 ${html(tierCopy[current.tierId]?.[0] ?? '推荐')} 显卡档位。选择任一候选后会立即重新检查冲突。</p>
     <section class="compatibility-summary" aria-label="整机健康状态"><h3>当前状态：${statusName[compatibility.status]}</h3><p>${checkReasons(compatibility.checks)}</p>
     <dl><div><dt>模型显存需求</dt><dd>${vramNeed == null ? '待选择模型' : `${moneyNumber(vramNeed)} GB`}</dd></div><div><dt>部件 DC 负载</dt><dd>${compatibility.power.sustainedDcW} W</dd></div><div><dt>插座功耗范围</dt><dd>${compatibility.power.wallPowerMinW}–${compatibility.power.wallPowerMaxW} W</dd></div><div><dt>建议电源</dt><dd>${compatibility.power.recommendedPsuW} W</dd></div><div><dt>实际电源余量</dt><dd>${(byId.get(build.psuId)?.ratedW ?? 0) - compatibility.power.recommendedPsuW} W</dd></div></dl></section>
@@ -274,7 +275,7 @@ export function componentView(current, model, loaded) {
         return `<article class="component-card ${item.id === selectedId ? 'is-selected' : ''} status-${result.status}"><p class="status-label">${statusName[result.status]}</p><h4>${html(fullSku(item))}</h4><p>${html(coreSpec(item))}</p><p>${formatDualPrice(item.price, fx)}</p><p class="status-reason">${checkReasons(result.checks)}</p><button type="button" data-action="choose-component" data-category="${type}" data-id="${html(item.id)}">${item.id === selectedId ? '当前选择' : '选择此配件'}</button></article>`;
       }).join('')}</div></section>`;
     }).join('')}</div>
-    <p class="component-actions">${action} <button type="button" data-action="restore-recommended">恢复推荐配置</button>${alternative ? ` <button type="button" data-action="use-alternative" data-category="${alternativeType}" data-id="${html(alternative.id)}">使用推荐替代项</button>` : ''} <button type="button" data-action="go-step" data-step="tier">更改显卡档位</button></p>`;
+    <p class="component-actions">${action} <button type="button" data-action="restore-recommended">${restoreLabel}</button>${alternative ? ` <button type="button" data-action="use-alternative" data-category="${alternativeType}" data-id="${html(alternative.id)}">使用推荐替代项</button>` : ''} <button type="button" data-action="go-step" data-step="tier">更改显卡档位</button></p>`;
 }
 
 function renderComponents() {

@@ -92,6 +92,25 @@ test('componentView shows every fixed category and blocks the handoff for an inc
   assert.match(view, /disabled[^>]*>生成配置单/);
 });
 
+test('componentView keeps an explicit recommended-build repair action for multiple conflicts', () => {
+  const components = data['components.json'].items;
+  const recommendedBuild = {
+    gpuIds: ['gpu-rtx-5070-ti-16'], cpuId: 'cpu-ryzen-9-9950x', motherboardId: 'mb-proart-x870e-creator',
+    memoryId: 'ram-fury-renegade-64', storageId: 'ssd-samsung-9100-pro-2tb', psuId: 'psu-prime-tx-1600',
+    caseId: 'case-define-7-xl', coolerId: 'cooler-nh-d15-g2',
+  };
+  const state = {
+    ...initialState(), modelPresetId: 'qwen-32b-int4', recommendedBuild,
+    selected: { ...recommendedBuild, gpuIds: ['gpu-rtx-5090-32'], cpuId: 'cpu-threadripper-7980x', psuId: 'psu-rm850x' },
+  };
+  const model = data['models.json'].items.find((item) => item.id === state.modelPresetId);
+  const view = componentView(state, model, {
+    components, rules: data['compatibility-rules.json'], exchangeRates: data['exchange-rates.json'],
+  });
+  assert.match(view, /当前状态：存在冲突/);
+  assert.match(view, /data-action="restore-recommended">恢复推荐配置并修复冲突/);
+});
+
 test('reducer restores the saved recommended build over edited selections', () => {
   const recommendedBuild = { gpuIds: ['gpu-a'], cpuId: 'cpu-a' };
   const changed = { ...initialState(), step: 'components', selected: { gpuIds: ['gpu-b'], cpuId: 'cpu-b' }, recommendedBuild };
