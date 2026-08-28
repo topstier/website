@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>工作站配置器 | 极屿星智</title>
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="返回极屿星智首页">
+      <img src="../assets/topstier-t-symbol.png" alt="极屿星智">
+      <span>极屿星智 <small>WORKSTATION BUILDER</small></span>
+    </a>
+    <a class="back-link" href="../index.html">返回官网</a>
+  </header>
+
+  <main id="app" class="builder-shell">
+    <section class="intro" aria-labelledby="builder-title">
+      <p class="eyebrow">从需求开始，逐步找到合适的配置</p>
+      <h1 id="builder-title">一起配一台，恰好适合你的 AI 工作站</h1>
+      <p>每一步都会解释选择的原因，并持续检查整机兼容性。</p>
+    </section>
+
+    <ol id="stepper" class="stepper" aria-label="配置进度">
+      <li class="is-current"><span>01</span>选择模型</li>
+      <li><span>02</span>描述需求</li>
+      <li><span>03</span>推荐显卡</li>
+      <li><span>04</span>完成装机</li>
+      <li><span>05</span>确认方案</li>
+    </ol>
+
+    <div class="builder-layout">
+      <section id="main-panel" class="panel main-panel" tabindex="-1" aria-label="配置步骤"></section>
+      <aside id="summary-panel" class="panel summary-panel" aria-label="当前配置摘要"></aside>
+    </div>
+    <p id="live-region" class="sr-only" aria-live="polite"></p>
+  </main>
+
+  <noscript>
+    <p class="noscript-message">工作站配置器需要启用 JavaScript 才能计算兼容性与推荐方案。</p>
+  </noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
