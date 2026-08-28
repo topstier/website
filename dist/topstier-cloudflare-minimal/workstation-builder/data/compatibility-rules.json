@@ -1,0 +1,10 @@
+{
+  "version": "2026.08.28",
+  "maxGpuCount": 2,
+  "tierHeadroom": { "minimum": 0.10, "balanced": 0.25, "performance": 0.40 },
+  "otherBaseW": 60,
+  "sustainedPsuUtilization": 0.80,
+  "wallRangePct": 0.05,
+  "priceStaleAfterDays": 90,
+  "fxStaleAfterDays": 30
+}

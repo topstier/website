@@ -1,0 +1,41 @@
+{
+  "version": "2026.08.28",
+  "items": [
+    {
+      "id": "quiet-single-gpu",
+      "src": "assets/reference-builds/quiet-single-gpu.jpg",
+      "alt": "Quiet single-GPU workstation reference configuration",
+      "sceneTags": ["quiet", "single-gpu", "office"],
+      "minGpuCount": 1,
+      "maxGpuCount": 1,
+      "disclaimer": "Reference scene only; final parts, cable routing, and acoustics depend on the selected SKU."
+    },
+    {
+      "id": "dual-gpu-pro",
+      "src": "assets/reference-builds/dual-gpu-pro.jpg",
+      "alt": "Professional dual-GPU workstation reference configuration",
+      "sceneTags": ["dual-gpu", "professional", "rack-adjacent"],
+      "minGpuCount": 2,
+      "maxGpuCount": 2,
+      "disclaimer": "Reference scene only; dual-GPU spacing, power delivery, and cooling require final compatibility review."
+    },
+    {
+      "id": "creator-studio",
+      "src": "assets/reference-builds/creator-studio.jpg",
+      "alt": "Creator studio workstation reference configuration",
+      "sceneTags": ["creator", "studio", "video"],
+      "minGpuCount": 1,
+      "maxGpuCount": 2,
+      "disclaimer": "Reference scene only; displays and peripherals are not included in the hardware estimate."
+    },
+    {
+      "id": "edge-compact",
+      "src": "assets/reference-builds/edge-compact.jpg",
+      "alt": "Compact edge workstation reference configuration",
+      "sceneTags": ["compact", "edge", "single-gpu"],
+      "minGpuCount": 1,
+      "maxGpuCount": 1,
+      "disclaimer": "Reference scene only; compact enclosures need a final physical-clearance review."
+    }
+  ]
+}
