@@ -69,7 +69,7 @@ export function estimateRequiredVram(model, demand) {
 }
 
 function chooseGpu(required, headroom, gpus, allowDual) {
-  const target = Math.floor(required * (1 + headroom));
+  const target = required * (1 + headroom);
   const single = gpus
     .filter((gpu) => gpu.vramGb >= target)
     .sort((a, b) => a.vramGb - b.vramGb)[0];

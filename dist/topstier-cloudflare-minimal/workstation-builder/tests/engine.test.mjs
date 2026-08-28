@@ -70,9 +70,9 @@ test('uses two GPUs only when the model declares verified parallelism', () => {
   assert.deepEqual(tiers.minimum, { gpuIds: ['gpu-48', 'gpu-48'], totalVramGb: 96 });
 });
 
-test('does not sum dual GPU memory when model lacks verified parallelism', () => {
+test('marks a no-parallelism model out of scope when 48 GB misses 10% headroom', () => {
   const noParallel = { ...qwen32bInt4, modelBaseVramGb: 40, parallelism: ['single'] };
   const tiers = recommendGpuTiers(noParallel, { contextTokens: 8000, concurrency: 1 }, testGpus);
-  assert.equal(tiers.minimum.gpuIds.length, 1);
-  assert.equal(tiers.minimum.gpuIds[0], 'gpu-48');
+  assert.equal(tiers.minimum, null);
+  assert.equal(tiers.outOfScope, true);
 });
