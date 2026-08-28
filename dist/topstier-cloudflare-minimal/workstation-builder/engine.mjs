@@ -40,3 +40,24 @@ export function stableConfigId(state, dataVersion) {
   }
   return `TS-WK-${(hash >>> 0).toString(36).toUpperCase().padStart(6, '0').slice(-6)}`;
 }
+
+const round100 = (value) => Math.round(value / 100) * 100;
+const money = (value) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value);
+
+export function convertUsdRangeToCny(price, fx) {
+  if (!fx?.rate) return null;
+  return {
+    minCny: round100(price.minUsd * fx.rate),
+    maxCny: round100(price.maxUsd * fx.rate),
+  };
+}
+
+export function formatDualPrice(price, fx) {
+  const usd = `$${money(price.minUsd)}–${money(price.maxUsd)}`;
+  const cny = convertUsdRangeToCny(price, fx);
+  return cny ? `${usd} / ¥${money(cny.minCny)}–${money(cny.maxCny)}` : `${usd} / 汇率待更新`;
+}
+
+export function isStaleDate(date, maxAgeDays, now = new Date()) {
+  return now.getTime() - new Date(`${date}T00:00:00Z`).getTime() > maxAgeDays * 86400000;
+}
