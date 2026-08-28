@@ -61,3 +61,36 @@ export function formatDualPrice(price, fx) {
 export function isStaleDate(date, maxAgeDays, now = new Date()) {
   return now.getTime() - new Date(`${date}T00:00:00Z`).getTime() > maxAgeDays * 86400000;
 }
+
+export function estimateRequiredVram(model, demand) {
+  return model.modelBaseVramGb
+    + model.frameworkOverheadGb
+    + model.kvCacheGbPer1k * (demand.contextTokens / 1000) * demand.concurrency;
+}
+
+function chooseGpu(required, headroom, gpus, allowDual) {
+  const target = Math.floor(required * (1 + headroom));
+  const single = gpus
+    .filter((gpu) => gpu.vramGb >= target)
+    .sort((a, b) => a.vramGb - b.vramGb)[0];
+  if (single) return { gpuIds: [single.id], totalVramGb: single.vramGb };
+  if (!allowDual) return null;
+  const dual = gpus
+    .filter((gpu) => gpu.maxCount >= 2 && gpu.vramGb * 2 >= target)
+    .sort((a, b) => a.vramGb - b.vramGb)[0];
+  return dual ? { gpuIds: [dual.id, dual.id], totalVramGb: dual.vramGb * 2 } : null;
+}
+
+export function recommendGpuTiers(model, demand, gpus) {
+  const required = estimateRequiredVram(model, demand);
+  const allowDual = model.parallelism.includes('tensor') || model.parallelism.includes('offload');
+  const result = {
+    minimum: chooseGpu(required, 0.10, gpus, allowDual),
+    balanced: chooseGpu(required, 0.25, gpus, allowDual),
+    performance: chooseGpu(required, 0.40, gpus, allowDual),
+  };
+  if (Object.values(result).some((tier) => tier === null)) {
+    return { ...result, outOfScope: true };
+  }
+  return result;
+}
