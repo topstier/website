@@ -1,10 +1,85 @@
 {
   "version": "2026.08.28",
   "maxGpuCount": 2,
-  "tierHeadroom": { "minimum": 0.10, "balanced": 0.25, "performance": 0.40 },
+  "tierHeadroom": {
+    "minimum": 0.1,
+    "balanced": 0.25,
+    "performance": 0.4
+  },
   "otherBaseW": 60,
-  "sustainedPsuUtilization": 0.80,
+  "sustainedPsuUtilization": 0.8,
   "wallRangePct": 0.05,
   "priceStaleAfterDays": 90,
-  "fxStaleAfterDays": 30
+  "fxStaleAfterDays": 30,
+  "minimumAtxVersionByConnector": {
+    "12V-2x6": "3.1",
+    "12VHPWR": "3.0",
+    "8-pin": "2.4"
+  },
+  "profileRecipeOverrides": {
+    "performance": {
+      "minimum": {
+        "caseId": "case-7000d-airflow",
+        "coolerId": "cooler-liquid-freezer-iii-360"
+      },
+      "balanced": {
+        "caseId": "case-v3000-plus",
+        "coolerId": "cooler-icue-link-titan-360-rx"
+      }
+    },
+    "quiet": {
+      "minimum": {
+        "caseId": "case-define-7-xl",
+        "coolerId": "cooler-nh-d15-g2"
+      }
+    },
+    "alwaysOn": {
+      "minimum": {
+        "storageId": "ssd-samsung-990-pro-4tb"
+      }
+    },
+    "latency-high": {
+      "minimum": {
+        "cpuId": "cpu-core-ultra-9-285k",
+        "motherboardId": "mb-proart-z890-creator",
+        "memoryId": "ram-vengeance-96",
+        "coolerId": "cooler-nh-d15-g2"
+      }
+    }
+  },
+  "recipes": {
+    "minimum": {
+      "cpuId": "cpu-ryzen-9-9950x",
+      "motherboardId": "mb-proart-x870e-creator",
+      "memoryId": "ram-fury-renegade-64",
+      "storageId": "ssd-samsung-9100-pro-2tb",
+      "psuId": "psu-prime-tx-1600",
+      "caseId": "case-define-7-xl",
+      "coolerId": "cooler-nh-d15-g2",
+      "performanceGrade": "稳健入门",
+      "tradeoff": "以较低整机价和单卡部署为先，内存与存储扩展空间较小。"
+    },
+    "balanced": {
+      "cpuId": "cpu-core-ultra-9-285k",
+      "motherboardId": "mb-proart-z890-creator",
+      "memoryId": "ram-vengeance-96",
+      "storageId": "ssd-samsung-990-pro-4tb",
+      "psuId": "psu-prime-tx-1600",
+      "caseId": "case-dark-base-pro-901",
+      "coolerId": "cooler-icue-link-titan-360-rx",
+      "performanceGrade": "均衡生产力",
+      "tradeoff": "提高上下文、素材与并发余量，同时保留安静机箱和单卡易维护性。"
+    },
+    "performance": {
+      "cpuId": "cpu-threadripper-7980x",
+      "motherboardId": "mb-pro-ws-trx50-sage",
+      "memoryId": "ram-fury-renegade-pro-128",
+      "storageId": "ssd-wd-black-sn850x-4tb",
+      "psuId": "psu-prime-tx-1600",
+      "caseId": "case-v3000-plus",
+      "coolerId": "cooler-nh-u14s-tr5-sp6",
+      "performanceGrade": "专业吞吐",
+      "tradeoff": "以 PCIe、RDIMM 与持续负载能力为先；成本、体积和噪声更高。"
+    }
+  }
 }

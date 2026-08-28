@@ -215,6 +215,61 @@ h1 {
 .component-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.5rem 0 0; }
 button:disabled { cursor: not-allowed; color: var(--muted); background: rgb(255 255 255 / 10%); }
 
+.choice-grid,
+.model-list,
+.tier-list,
+.expert-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: .8rem;
+  margin-top: 1rem;
+}
+
+.choice-card,
+.model-card,
+.tier-card,
+.demand-question,
+.expert-controls label {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 3%);
+}
+
+.choice-card,
+.model-card,
+.tier-card { color: var(--text); text-align: left; }
+.choice-card:hover,
+.model-card:hover,
+.tier-card:hover { background: rgb(142 159 255 / 10%); }
+.choice-card h3,
+.model-card h3,
+.tier-card h3,
+.demand-question h3 { margin: 0 0 .45rem; }
+.choice-card p,
+.model-card p,
+.tier-card p,
+.demand-question p { margin: .35rem 0; color: var(--muted); }
+.demand-questions { display: grid; gap: 1rem; margin-top: 1.25rem; }
+.demand-question .choice-grid { margin-top: .65rem; }
+.expert-controls label { display: grid; gap: .45rem; color: var(--muted); }
+.expert-controls select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: .55rem .7rem;
+  color: var(--text);
+  background: var(--panel);
+}
+.tier-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tier-card { display: flex; flex-direction: column; }
+.tier-card button { margin-top: auto; }
+.source-note,
+.sku-row small { display: block; color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
+.source-note a,
+.sku-row small a { color: var(--blue); }
+
 .result-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr);
@@ -343,6 +398,7 @@ button:disabled { cursor: not-allowed; color: var(--muted); background: rgb(255 
   .compatibility-summary dl,
   .summary-health dl { grid-template-columns: 1fr; }
   .result-hero { grid-template-columns: 1fr; }
+  .tier-list { grid-template-columns: 1fr; }
   .sku-row { grid-template-columns: 1fr; gap: .25rem; }
 }
 

@@ -9,6 +9,7 @@ import {
   estimatePower,
   evaluateCompatibility,
   recommendGpuTiers,
+  recommendWorkstationTiers,
   profileFromScenario,
   rankModels,
   stableConfigId,
@@ -47,10 +48,7 @@ test('rankModels changes order and reasons for matching scenario tags', () => {
 
 test('reducer advances a selected scenario through model and tier choices', () => {
   const scenario = reduceState(initialState(), { type: 'select-scenario', id: 'office' });
-  assert.deepEqual(scenario, {
-    step: 'scenario', scenarioId: 'office', answers: [], modelPresetId: null,
-    tierId: 'balanced', selected: {}, dirty: false,
-  });
+  assert.deepEqual(scenario, { ...initialState(), scenarioId: 'office' });
   const model = reduceState(scenario, { type: 'select-model', id: 'qwen-32b-int4' });
   assert.equal(model.step, 'tier');
   const build = { gpuIds: ['gpu-rtx-5090-32'] };
@@ -84,6 +82,36 @@ test('validateCatalog reports duplicate ids and missing required fields', () => 
   });
   assert.ok(errors.some((error) => error.includes('duplicate id: m1')));
   assert.ok(errors.some((error) => error.includes('modelBaseVramGb')));
+});
+
+test('validateCatalog rejects unsafe runtime data and broken recipe references', () => {
+  const model = {
+    id: 'm1', family: 'Qwen', name: 'Model', version: '1.0', parameterCountB: 7,
+    releaseDate: '2025-01-01', quantization: 'Q4_K_M', engine: 'llama.cpp', tasks: ['text'],
+    modelBaseVramGb: 5, frameworkOverheadGb: 1, kvCacheGbPer1k: .01, sceneTags: ['office'],
+    maxContextTokens: 8192, maxConcurrency: 4, parallelism: ['single'], sourceUrl: 'https://example.com/model',
+    updatedAt: '2026-08-28', artifact: { url: 'https://example.com/model-q4.gguf', format: 'GGUF', bits: 4, verifiedAt: '2026-08-28' },
+    evidence: {
+      vram: { sourceUrl: 'https://example.com/vram', method: 'measured', verifiedAt: '2026-08-28' },
+      kvCache: { sourceUrl: 'https://example.com/kv', method: 'derived from architecture', verifiedAt: '2026-08-28' },
+      engine: { sourceUrl: 'https://example.com/engine', method: 'compatibility matrix', verifiedAt: '2026-08-28' },
+      parallelism: { sourceUrl: 'https://example.com/parallel', method: 'single GPU only', verifiedAt: '2026-08-28', verifiedModes: ['single'] },
+    },
+  };
+  const component = {
+    id: 'gpu-a', type: 'gpu', vendor: 'NVIDIA', model: 'GPU', sourceUrl: 'https://example.com/gpu',
+    vramGb: 16, tgpW: 100, transientFactor: 1.2, maxCount: 2, lengthMm: 200, heightMm: 100,
+    heightClass: 'full-height', slots: 2, minPcieLanes: 8, powerConnector: '12V-2x6',
+    price: { minUsd: 200, maxUsd: 100, region: 'US', sourceName: 'snapshot', sourceUrl: null, updatedAt: 'not-a-date' },
+  };
+  const errors = validateCatalog({
+    models: [model], components: [component], referenceImages: [],
+    exchangeRates: { base: 'USD', quote: 'CNY', rate: Infinity, sourceName: 'FX', sourceUrl: 'bad', updatedAt: '2026-08-28' },
+    rules: { tierHeadroom: { minimum: .1, balanced: .25, performance: .4 }, recipes: { minimum: { cpuId: 'missing' } } },
+  });
+  for (const fragment of ['finite positive rate', 'invalid price range', 'invalid price updatedAt', 'missing component reference']) {
+    assert.ok(errors.some((error) => error.includes(fragment)), fragment);
+  }
 });
 
 test('stableConfigId is deterministic and user-facing', () => {
@@ -130,9 +158,22 @@ test('creates minimum, balanced and performance tiers with headroom', () => {
 });
 
 test('uses two GPUs only when the model declares verified parallelism', () => {
-  const tensorParallel = { ...qwen32bInt4, modelBaseVramGb: 60 };
+  const tensorParallel = {
+    ...qwen32bInt4, modelBaseVramGb: 60,
+    evidence: { parallelism: { verifiedModes: ['tensor'], sourceUrl: 'https://example.com/tensor', method: 'two GPU test', verifiedAt: '2026-08-28' } },
+  };
   const tiers = recommendGpuTiers(tensorParallel, { contextTokens: 8000, concurrency: 1 }, testGpus);
-  assert.deepEqual(tiers.minimum, { gpuIds: ['gpu-48', 'gpu-48'], totalVramGb: 96 });
+  assert.equal(tiers.minimum.gpuCount, 2);
+  assert.equal(tiers.minimum.perGpuVramGb, 48);
+  assert.equal(tiers.minimum.executionMode, 'tensor');
+  assert.match(tiers.minimum.memoryLimitation, /不构成统一显存池/);
+});
+
+test('does not recommend two GPUs without field-level parallel execution evidence', () => {
+  const unverified = { ...qwen32bInt4, modelBaseVramGb: 60, parallelism: ['single', 'tensor'] };
+  const tiers = recommendGpuTiers(unverified, { contextTokens: 8000, concurrency: 1 }, testGpus);
+  assert.equal(tiers.minimum, null);
+  assert.equal(tiers.outOfScope, true);
 });
 
 test('marks a no-parallelism model out of scope when 48 GB misses 10% headroom', () => {
@@ -143,14 +184,14 @@ test('marks a no-parallelism model out of scope when 48 GB misses 10% headroom',
 });
 
 const compatibilityById = new Map([
-  ['gpu', { id: 'gpu', type: 'gpu', family: 'NVIDIA GeForce RTX', tgpW: 575, transientFactor: 1.25, slots: 3.5, lengthMm: 340, powerConnector: '12V-2x6' }],
-  ['cpu', { id: 'cpu', type: 'cpu', socket: 'AM5', peakW: 230 }],
-  ['mb', { id: 'mb', type: 'motherboard', socket: 'AM5', pcieSlots: 1, memoryType: 'DDR5', formFactor: 'ATX' }],
-  ['ram', { id: 'ram', type: 'memory', memoryType: 'DDR5', watts: 24 }],
+  ['gpu', { id: 'gpu', type: 'gpu', family: 'NVIDIA GeForce RTX', vramGb: 48, maxCount: 2, tgpW: 575, transientFactor: 1.25, slots: 2, lengthMm: 304, heightMm: 137, heightClass: 'full-height', minPcieLanes: 8, powerConnector: '12V-2x6' }],
+  ['cpu', { id: 'cpu', type: 'cpu', socket: 'AM5', peakW: 230, memoryChannels: 2 }],
+  ['mb', { id: 'mb', type: 'motherboard', socket: 'AM5', pcieSlots: 1, gpuSlots: [{ position: 1, electricalLanes: 16 }], availableCpuPcieLanes: 16, memoryType: 'DDR5', memorySlots: 4, memoryChannels: 2, maxMemoryGb: 192, supportedMemoryBuffering: ['UDIMM'], supportedEcc: [false, true], formFactor: 'ATX' }],
+  ['ram', { id: 'ram', type: 'memory', memoryType: 'DDR5', buffering: 'UDIMM', ecc: false, capacityGb: 64, moduleCount: 2, channelCount: 2, watts: 24 }],
   ['ssd', { id: 'ssd', type: 'storage', watts: 10 }],
   ['psu', { id: 'psu', type: 'psu', ratedW: 1200, efficiency: 0.92, connectors: { '12V-2x6': 1 }, atxVersion: 3.1 }],
-  ['case', { id: 'case', type: 'case', maxGpuLengthMm: 360, maxGpuSlots: 4, motherboardForms: ['ATX'] }],
-  ['cooler', { id: 'cooler', type: 'cooler', sockets: ['AM5'], thermalCapacityW: 280, watts: 12 }],
+  ['case', { id: 'case', type: 'case', maxGpuLengthMm: 360, maxGpuHeightMm: null, supportedGpuHeightClasses: ['full-height'], maxGpuSlots: 4, motherboardForms: ['ATX'], maxCpuCoolerHeightMm: 180, radiatorMounts: { front: 420, top: 360 } }],
+  ['cooler', { id: 'cooler', type: 'cooler', sockets: ['AM5'], coolerType: 'air', heightMm: 168, thermalCapacityW: 280, watts: 12 }],
 ]);
 const compatibilityBuild = { gpuIds: ['gpu'], cpuId: 'cpu', motherboardId: 'mb', memoryId: 'ram', storageId: 'ssd', psuId: 'psu', caseId: 'case', coolerId: 'cooler' };
 const compatibilityRules = { otherBaseW: 60, sustainedPsuUtilization: 0.8, wallRangePct: 0.05 };
@@ -161,6 +202,89 @@ test('separates DC load, wall power and recommended PSU', () => {
   assert.equal(power.sustainedDcW, 911);
   assert.equal(power.recommendedPsuW, 1200);
   assert.ok(power.wallPowerMinW < power.wallPowerMaxW);
+  assert.equal(power.ratedHeadroomW, 289);
+  assert.equal(power.peakHeadroomW, 145);
+  assert.equal(power.ratedHeadroomPct, 31.7);
+});
+
+test('blocks RDIMM, ECC, capacity, channel and module conflicts independently', () => {
+  const cases = [
+    ['memory-buffering', { buffering: 'RDIMM' }],
+    ['memory-ecc', { ecc: 'unsupported' }],
+    ['memory-capacity', { capacityGb: 256 }],
+    ['memory-channels', { channelCount: 4 }],
+    ['memory-modules', { moduleCount: 8 }],
+  ];
+  for (const [code, change] of cases) {
+    const byId = new Map(compatibilityById);
+    byId.set('ram', { ...byId.get('ram'), ...change });
+    assert.equal(compatibilityCheck(evaluateCompatibility(compatibilityBuild, byId, compatibilityRules), code).status, 'blocked', code);
+  }
+});
+
+test('checks GPU height, PCIe lanes and obstruction as separate physical constraints', () => {
+  const cases = [
+    ['gpu-height', 'case', { maxGpuHeightMm: 120 }],
+    ['pcie-electrical-width', 'mb', { gpuSlots: [{ position: 1, electricalLanes: 4 }] }],
+    ['pcie-lanes', 'mb', { availableCpuPcieLanes: 4 }],
+  ];
+  for (const [code, id, change] of cases) {
+    const byId = new Map(compatibilityById);
+    byId.set(id, { ...byId.get(id), ...change });
+    assert.equal(compatibilityCheck(evaluateCompatibility(compatibilityBuild, byId, compatibilityRules), code).status, 'blocked', code);
+  }
+  const dual = new Map(compatibilityById);
+  dual.set('mb', { ...dual.get('mb'), pcieSlots: 2, gpuSlots: [{ position: 1, electricalLanes: 8 }, { position: 2, electricalLanes: 8 }], availableCpuPcieLanes: 16 });
+  dual.set('psu', { ...dual.get('psu'), ratedW: 2000, connectors: { '12V-2x6': 2 } });
+  dual.set('case', { ...dual.get('case'), maxGpuSlots: 8 });
+  const obstruction = evaluateCompatibility({ ...compatibilityBuild, gpuIds: ['gpu', 'gpu'] }, dual, compatibilityRules);
+  assert.equal(compatibilityCheck(obstruction, 'pcie-slot-obstruction').status, 'blocked');
+});
+
+test('checks PSU ATX generation, radiator placement and air-cooler height independently', () => {
+  const oldPsu = new Map(compatibilityById);
+  oldPsu.set('psu', { ...oldPsu.get('psu'), atxVersion: '2.4' });
+  assert.equal(compatibilityCheck(evaluateCompatibility(compatibilityBuild, oldPsu, compatibilityRules), 'psu-atx-version').status, 'blocked');
+  const tallAir = new Map(compatibilityById);
+  tallAir.set('cooler', { ...tallAir.get('cooler'), heightMm: 190 });
+  assert.equal(compatibilityCheck(evaluateCompatibility(compatibilityBuild, tallAir, compatibilityRules), 'air-cooler-height').status, 'blocked');
+  const aio = new Map(compatibilityById);
+  aio.set('cooler', { ...aio.get('cooler'), coolerType: 'aio', radiatorSizeMm: 480, allowedRadiatorPositions: ['top'], heightMm: null });
+  assert.equal(compatibilityCheck(evaluateCompatibility(compatibilityBuild, aio, compatibilityRules), 'radiator-position').status, 'blocked');
+});
+
+test('missing compatibility metadata consistently downgrades the corresponding check to review', () => {
+  for (const [code, id, field] of [
+    ['memory-buffering', 'mb', 'supportedMemoryBuffering'], ['gpu-height', 'case', 'supportedGpuHeightClasses'],
+    ['pcie-electrical-width', 'mb', 'gpuSlots'], ['psu-atx-version', 'psu', 'atxVersion'],
+    ['air-cooler-height', 'case', 'maxCpuCoolerHeightMm'],
+  ]) {
+    const byId = new Map(compatibilityById);
+    byId.set(id, { ...byId.get(id), [field]: null });
+    assert.equal(compatibilityCheck(evaluateCompatibility(compatibilityBuild, byId, compatibilityRules), code).status, 'review', code);
+  }
+});
+
+test('full workstation tiers use distinct recipes and evaluate price, power and compatibility', () => {
+  const components = [...compatibilityById.values(),
+    { ...compatibilityById.get('cpu'), id: 'cpu-pro', socket: 'sTR5', peakW: 350 },
+    { ...compatibilityById.get('mb'), id: 'mb-pro', socket: 'sTR5', formFactor: 'CEB' },
+    { ...compatibilityById.get('ram'), id: 'ram-pro', buffering: 'RDIMM', ecc: true },
+  ].map((item) => ({ ...item, vendor: item.vendor ?? 'Vendor', model: item.model ?? item.id, sourceUrl: 'https://example.com/item', price: item.price ?? { minUsd: 100, maxUsd: 120, region: 'US', sourceName: 'price', sourceUrl: 'https://example.com/price', updatedAt: '2026-08-28' } }));
+  const rules = {
+    ...compatibilityRules,
+    recipes: {
+      minimum: { cpuId: 'cpu', motherboardId: 'mb', memoryId: 'ram', storageId: 'ssd', psuId: 'psu', caseId: 'case', coolerId: 'cooler', performanceGrade: '入门', tradeoff: '预算优先' },
+      balanced: { cpuId: 'cpu', motherboardId: 'mb', memoryId: 'ram', storageId: 'ssd', psuId: 'psu', caseId: 'case', coolerId: 'cooler', performanceGrade: '均衡', tradeoff: '静音与扩展平衡' },
+      performance: { cpuId: 'cpu-pro', motherboardId: 'mb-pro', memoryId: 'ram-pro', storageId: 'ssd', psuId: 'psu', caseId: 'case', coolerId: 'cooler', performanceGrade: '专业', tradeoff: '吞吐优先' },
+    },
+  };
+  const tiers = recommendWorkstationTiers(qwen32bInt4, { contextTokens: 8000, concurrency: 1 }, components, rules);
+  assert.equal(tiers.outOfScope, false);
+  assert.equal(tiers.performance.build.cpuId, 'cpu-pro');
+  assert.equal(tiers.minimum.performanceGrade, '入门');
+  assert.ok(tiers.minimum.totalPrice.minUsd > 0);
+  assert.ok(Number.isFinite(tiers.minimum.compatibility.power.wallPowerMaxW));
 });
 
 test('blocks connector or slot conflicts and reviews missing dimensions', () => {

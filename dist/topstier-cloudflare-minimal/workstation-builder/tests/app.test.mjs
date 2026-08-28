@@ -13,7 +13,9 @@ import {
   resultView,
   refreshCatalog,
   renderTierView,
+  sanitizeRestoredState,
   summaryView,
+  tierViewModel,
 } from '../app.js';
 
 const names = ['models.json', 'components.json', 'compatibility-rules.json', 'exchange-rates.json', 'reference-images.json'];
@@ -63,6 +65,20 @@ test('refreshCatalog renders the retry view after a load failure', async () => {
   assert.equal(result, null);
   assert.match(errorMarkup, /配置数据暂时无法加载/);
   assert.match(errorMarkup, /data-action="retry-load"/);
+  assert.match(errorMarkup, /data-action="clear-local-and-retry"/);
+});
+
+test('demand controls update quantization, context, concurrency, latency and noise state', () => {
+  let state = initialState();
+  for (const [field, value] of [
+    ['quantization', 'Q4_K_M'], ['contextTokens', 64000], ['concurrency', 4],
+    ['latencyPriority', 'high'], ['noisePriority', 'quiet'],
+  ]) state = reduceState(state, { type: 'set-demand', field, value });
+  assert.equal(state.quantization, 'Q4_K_M');
+  assert.equal(state.contextTokens, 64000);
+  assert.equal(state.concurrency, 4);
+  assert.equal(state.latencyPriority, 'high');
+  assert.equal(state.noisePriority, 'quiet');
 });
 
 test('summaryView keeps its toggle state and controlled content in sync', () => {
@@ -86,7 +102,7 @@ test('summaryView keeps its toggle state and controlled content in sync', () => 
   const closed = summaryView(state, model, false, loaded);
   assert.match(open, /aria-expanded="true"/);
   assert.doesNotMatch(open, /id="summary-details" hidden/);
-  assert.match(open, /兼容/);
+  assert.match(open, /需人工确认/);
   assert.match(closed, /aria-expanded="false"/);
   assert.match(closed, /id="summary-details" hidden/);
 });
@@ -159,6 +175,50 @@ test('renderTierView keeps USD and marks CNY pending when FX is stale', () => {
   const components = [{ id: 'gpu-16', type: 'gpu', family: 'NVIDIA GeForce RTX', model: 'RTX', vramGb: 16, maxCount: 2, tgpW: 100, price: { minUsd: 1000, maxUsd: 1200 } }];
   const view = renderTierView(model, profile, components, { rate: 7.2, updatedAt: '2020-01-01' }, { fxStaleAfterDays: 30 });
   assert.match(view, /\$1,000–1,200 \/ 汇率待更新/);
+});
+
+test('tier view uses three full recipes and shows total price, wall power, PSU, grade and tradeoff', () => {
+  const model = data['models.json'].items.find((item) => item.id === 'qwen-32b-int4');
+  const profile = { contextTokens: 16000, concurrency: 1 };
+  const components = data['components.json'].items;
+  const rules = data['compatibility-rules.json'];
+  const detail = tierViewModel(model, profile, components, rules);
+  assert.equal(new Set(detail.tiers.map((tier) => tier.build.memoryId)).size, 3);
+  assert.deepEqual(detail.tiers.map((tier) => tier.compatibility.status), ['valid', 'valid', 'valid']);
+  const view = renderTierView(model, profile, components, data['exchange-rates.json'], rules);
+  for (const value of ['整机总价', '插座功耗', '建议电源', '性能等级', '稳健入门', '均衡生产力', '专业吞吐', '价格来源', '汇率来源']) {
+    assert.match(view, new RegExp(value));
+  }
+});
+
+test('component selector hides blocked alternatives but retains a blocked current selection with recovery', () => {
+  const components = data['components.json'].items;
+  const rules = data['compatibility-rules.json'];
+  const model = data['models.json'].items.find((item) => item.id === 'qwen-32b-int4');
+  const selected = { ...rules.recipes.minimum, gpuIds: ['gpu-rtx-5090-32'] };
+  const loaded = { components, rules, exchangeRates: data['exchange-rates.json'] };
+  const validView = componentView({ ...initialState(), scenarioId: 'creator', modelPresetId: model.id, selected, recommendedBuild: selected }, model, loaded);
+  assert.doesNotMatch(validView, /ram-fury-renegade-pro-128/);
+  const blocked = { ...selected, memoryId: 'ram-fury-renegade-pro-128' };
+  const blockedView = componentView({ ...initialState(), scenarioId: 'creator', modelPresetId: model.id, selected: blocked, recommendedBuild: selected }, model, loaded);
+  assert.match(blockedView, /ram-fury-renegade-pro-128/);
+  assert.match(blockedView, /恢复推荐配置并修复冲突/);
+});
+
+test('restored state is repaired against current version and ID allowlists', () => {
+  const loaded = {
+    models: data['models.json'].items, components: data['components.json'].items,
+    rules: data['compatibility-rules.json'], version: data['models.json'].version,
+  };
+  const repaired = sanitizeRestoredState({
+    step: 'result', scenarioId: 'creator', modelPresetId: 'removed-model', tierId: 'balanced', catalogVersion: 'old',
+    selected: { gpuIds: ['removed-gpu'], cpuId: 'removed-cpu' }, recommendedBuild: { gpuIds: ['removed-gpu'] },
+  }, loaded);
+  assert.equal(repaired.scenarioId, 'creator');
+  assert.equal(repaired.modelPresetId, null);
+  assert.deepEqual(repaired.selected, {});
+  assert.equal(repaired.step, 'model');
+  assert.equal(repaired.catalogVersion, loaded.version);
 });
 
 test('delegated click and change actions drive reducer state and a redraw callback', () => {
@@ -237,23 +297,38 @@ test('result view exposes recommendation facts, timestamps, review limits and sa
     referenceImages: data['reference-images.json'].items, version: data['models.json'].version,
   };
   const model = loaded.models.find((item) => item.id === 'qwen-32b-int4');
-  const selected = {
-    gpuIds: ['gpu-rtx-5070-ti-16'], cpuId: 'cpu-ryzen-9-9950x', motherboardId: 'mb-proart-x870e-creator',
-    memoryId: 'ram-fury-renegade-64', storageId: 'ssd-samsung-9100-pro-2tb', psuId: 'psu-prime-tx-1600',
-    caseId: 'case-define-7-xl', coolerId: 'cooler-nh-d15-g2',
-  };
+  const selected = { ...loaded.rules.recipes.minimum, gpuIds: ['gpu-rtx-5090-32'] };
   const state = { ...initialState(), scenarioId: 'creator', modelPresetId: model.id, tierId: 'balanced', selected };
   const view = resultView(state, model, loaded);
-  for (const value of ['建议电源', '价格更新时间：2026-08-28', '汇率更新时间：2026-08-28', '推荐原因', '限制与复核', '适合当前场景，但需人工复核', 'mailto:hi@topstier.com']) assert.match(view, new RegExp(value));
+  for (const value of ['建议电源', '价格更新时间：2026-08-28', '汇率更新时间：2026-08-28', '推荐原因', '限制与复核', '适合当前场景，可以生成配置单', '自动保存在此浏览器', 'mailto:hi@topstier.com']) assert.match(view, new RegExp(value));
   assert.match(view, /assets\/reference-builds\/creator-studio\.jpg/);
   const mailHref = view.match(/href="(mailto:[^"]+)"/)?.[1].replaceAll('&amp;', '&');
   const mail = new URL(mailHref);
   assert.match(decodeURIComponent(mail.searchParams.get('subject')), /TS-WK-/);
   const mailBody = decodeURIComponent(mail.searchParams.get('body'));
-  for (const value of ['NVIDIA GeForce RTX 5070 Ti', '¥5,100–6,800', '607–671 W', '人工复核']) assert.match(mailBody, new RegExp(value));
+  for (const value of ['NVIDIA GeForce RTX 5090', '¥13,600–20,300', '902–997 W', '人工复核项：无']) assert.match(mailBody, new RegExp(value));
   assert.doesNotMatch(resultView(state, model, { ...loaded, referenceImages: [{ ...loaded.referenceImages[0], src: 'https://evil.example/x.jpg' }] }), /evil\.example/);
   const blocked = resultView(state, model, { ...loaded, components: loaded.components.map((item) => item.id === 'psu-prime-tx-1600' ? { ...item, ratedW: 1 } : item) });
   assert.match(blocked, /当前配置不适合生成配置单/);
+});
+
+test('result and export preserve per-SKU price sources, FX source and dual-GPU limits', () => {
+  const loaded = {
+    models: data['models.json'].items, components: data['components.json'].items,
+    rules: data['compatibility-rules.json'], exchangeRates: data['exchange-rates.json'],
+    referenceImages: data['reference-images.json'].items, version: data['models.json'].version,
+  };
+  const model = loaded.models.find((item) => item.id === 'qwen-32b-int4');
+  const selected = {
+    gpuIds: ['gpu-rtx-6000-ada-48', 'gpu-rtx-6000-ada-48'], cpuId: 'cpu-threadripper-7980x', motherboardId: 'mb-pro-ws-trx50-sage',
+    memoryId: 'ram-fury-renegade-pro-128', storageId: 'ssd-samsung-990-pro-4tb', psuId: 'psu-dark-power-pro-13-1600',
+    caseId: 'case-v3000-plus', coolerId: 'cooler-nh-u14s-tr5-sp6',
+  };
+  const view = resultView({ ...initialState(), scenarioId: 'lab', modelPresetId: model.id, tierId: 'performance', selected }, model, loaded);
+  for (const value of ['每卡 48 GB × 2', '不构成统一显存池', '已验证执行方式', '价格来源', 'US', '汇率来源', '中国外汇交易中心人民币汇率中间价', '逐项日期']) {
+    assert.match(view, new RegExp(value));
+  }
+  assert.match(view, /href="https:\/\/.+"/);
 });
 
 test('downloadJson uses config ID filename and Blob payload', () => {
@@ -266,6 +341,22 @@ test('downloadJson uses config ID filename and Blob payload', () => {
   assert.equal(anchor.download, 'TS-WK-ABC123.json');
   assert.equal(blobArgs.options.type, 'application/json');
   assert.match(blobArgs.args[0], /"value": 1/);
+});
+
+test('downloadJson revokes its Blob URL on a later task', () => {
+  const original = { Blob: globalThis.Blob, URL: globalThis.URL, document: globalThis.document, setTimeout: globalThis.setTimeout };
+  let revoked = false; let scheduled;
+  globalThis.Blob = class {};
+  globalThis.URL = { createObjectURL: () => 'blob:test', revokeObjectURL: () => { revoked = true; } };
+  globalThis.document = { createElement: () => ({ click: () => { assert.equal(revoked, false); } }) };
+  globalThis.setTimeout = (fn, delay) => { scheduled = { fn, delay }; };
+  try {
+    downloadJson({ id: 'TS-WK-ABC123' });
+    assert.equal(revoked, false);
+    assert.equal(scheduled.delay, 0);
+    scheduled.fn();
+    assert.equal(revoked, true);
+  } finally { Object.assign(globalThis, original); }
 });
 
 test('result actions cover clipboard fallback, print, storage, and WeChat dialog routing', async () => {

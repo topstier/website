@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { validateCatalog, isStaleDate, profileFromScenario, rankModels } from '../engine.mjs';
+import {
+  evaluateCompatibility, isStaleDate, profileFromScenario, rankModels,
+  recommendWorkstationTiers, validateCatalog,
+} from '../engine.mjs';
 
 const json = async (name) => JSON.parse(await readFile(new URL(`../data/${name}`, import.meta.url), 'utf8'));
 
@@ -25,8 +28,76 @@ test('catalog has approved scope and valid references', async () => {
   assert.ok(referenceImages.items.every((image) => /^assets\/reference-builds\/.+\.jpg$/.test(image.src)));
   assert.deepEqual(validateCatalog({
     models: models.items, components: components.items,
-    referenceImages: referenceImages.items, exchangeRates,
+    referenceImages: referenceImages.items, exchangeRates, rules: compatibilityRules,
   }), []);
+});
+
+test('every model has exact artifact and field-level deployment evidence', async () => {
+  const models = await json('models.json');
+  for (const model of models.items) {
+    assert.match(model.artifact.url, /^https:\/\/.+(Q4|Q5|INT4|4bit)/i, `${model.id} artifact`);
+    assert.ok(model.version && model.parameterCountB > 0 && /^\d{4}-\d{2}-\d{2}$/.test(model.releaseDate));
+    for (const field of ['vram', 'kvCache', 'engine', 'parallelism']) {
+      assert.match(model.evidence[field].sourceUrl, /^https:\/\//, `${model.id} ${field} source`);
+      assert.ok(model.evidence[field].method && model.evidence[field].verifiedAt === '2026-08-28');
+    }
+  }
+});
+
+test('component catalog carries compatibility and traceable price metadata', async () => {
+  const components = await json('components.json');
+  const required = {
+    gpu: ['heightMm', 'minPcieLanes'],
+    motherboard: ['gpuSlots', 'availableCpuPcieLanes', 'supportedMemoryBuffering', 'supportedEcc', 'maxMemoryGb', 'memoryChannels', 'memorySlots'],
+    memory: ['buffering', 'ecc', 'capacityGb', 'moduleCount', 'channelCount'],
+    case: ['maxGpuSlots', 'supportedGpuHeightClasses', 'maxCpuCoolerHeightMm', 'radiatorMounts'],
+    cooler: ['coolerType', 'thermalCapacityW', 'supportedCpuIds'],
+  };
+  for (const item of components.items) {
+    for (const field of required[item.type] ?? []) assert.ok(Object.hasOwn(item, field), `${item.id}.${field}`);
+    assert.ok(item.price.region && item.price.sourceName && item.price.updatedAt);
+    if (item.price.sourceUrl == null) assert.match(item.price.sourceName, /snapshot|快照|no specific public official price page/i);
+  }
+  assert.ok(components.items.filter((item) => item.type === 'case').some((item) => Number.isFinite(item.maxGpuSlots)));
+  assert.ok(components.items.filter((item) => item.type === 'cooler').some((item) => Number.isFinite(item.thermalCapacityW) || item.supportedCpuIds?.length));
+});
+
+test('real catalog blocks RDIMM on a consumer board and has valid single and dual builds', async () => {
+  const [models, components, rules] = await Promise.all([json('models.json'), json('components.json'), json('compatibility-rules.json')]);
+  const byId = new Map(components.items.map((item) => [item.id, item]));
+  const consumerWithRdimm = {
+    gpuIds: ['gpu-rtx-5090-32'], cpuId: 'cpu-ryzen-9-9950x', motherboardId: 'mb-proart-x870e-creator',
+    memoryId: 'ram-fury-renegade-pro-128', storageId: 'ssd-samsung-9100-pro-2tb', psuId: 'psu-prime-tx-1600',
+    caseId: 'case-define-7-xl', coolerId: 'cooler-nh-d15-g2',
+  };
+  const mismatch = evaluateCompatibility(consumerWithRdimm, byId, rules);
+  assert.equal(mismatch.checks.find((check) => check.code === 'memory-buffering').status, 'blocked');
+
+  const tiers = recommendWorkstationTiers(
+    models.items.find((item) => item.id === 'qwen-32b-int4'),
+    profileFromScenario('creator'), components.items, rules,
+  );
+  assert.deepEqual(['minimum', 'balanced', 'performance'].map((tier) => tiers[tier].compatibility.status), ['valid', 'valid', 'valid']);
+  assert.equal(new Set(['minimum', 'balanced', 'performance'].map((tier) => tiers[tier].build.memoryId)).size, 3);
+
+  const dual = {
+    gpuIds: ['gpu-rtx-6000-ada-48', 'gpu-rtx-6000-ada-48'], cpuId: 'cpu-threadripper-7980x', motherboardId: 'mb-pro-ws-trx50-sage',
+    memoryId: 'ram-fury-renegade-pro-128', storageId: 'ssd-samsung-990-pro-4tb', psuId: 'psu-dark-power-pro-13-1600',
+    caseId: 'case-v3000-plus', coolerId: 'cooler-nh-u14s-tr5-sp6',
+  };
+  assert.equal(evaluateCompatibility(dual, byId, rules).status, 'valid');
+});
+
+test('context, concurrency, latency and noise signals change model or hardware recommendations', async () => {
+  const [models, components, rules] = await Promise.all([json('models.json'), json('components.json'), json('compatibility-rules.json')]);
+  const model = models.items.find((item) => item.id === 'qwen-32b-int4');
+  const quiet = recommendWorkstationTiers(model, profileFromScenario('creator', { contextTokens: 8000, concurrency: 1, noisePriority: 'quiet' }), components.items, rules);
+  const performance = recommendWorkstationTiers(model, profileFromScenario('creator', { contextTokens: 64000, concurrency: 4, noisePriority: 'performance' }), components.items, rules);
+  assert.notEqual(quiet.minimum.build.coolerId, performance.minimum.build.coolerId);
+  assert.notDeepEqual(quiet.balanced.build.gpuIds, performance.balanced.build.gpuIds);
+  const wearable = rankModels(models.items, profileFromScenario('wearable', { latencyPriority: 'high' }));
+  const datacenter = rankModels(models.items, profileFromScenario('datacenter', { concurrency: 8, latencyPriority: 'throughput' }));
+  assert.notEqual(wearable[0].id, datacenter[0].id);
 });
 
 test('catalog uses PSU-compatible GPU connector terms and the published TRX50 board form', async () => {
