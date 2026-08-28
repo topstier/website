@@ -13,7 +13,7 @@ import {
   stableConfigId,
   validateCatalog,
 } from '../engine.mjs';
-import { initialState, reduceState } from '../app.js';
+import { activeStepIndex, initialState, reduceState } from '../app.js';
 
 test('home assistant profile favors local multimodal and quiet operation', () => {
   const profile = profileFromScenario('home-assistant', ['privacy', 'always-on', 'vision']);
@@ -29,6 +29,19 @@ test('rankModels excludes unsupported tasks', () => {
     { id: 'vision', tasks: ['text', 'vision'], maxContextTokens: 32768, modelBaseVramGb: 12 },
   ];
   assert.equal(rankModels(models, { tasks: ['text', 'vision'], contextTokens: 16000 })[0].id, 'vision');
+});
+
+test('rankModels changes order and reasons for matching scenario tags', () => {
+  const models = [
+    { id: 'home-fit', tasks: ['text'], maxContextTokens: 32768, modelBaseVramGb: 12, sceneTags: ['home-assistant'] },
+    { id: 'office-fit', tasks: ['text'], maxContextTokens: 32768, modelBaseVramGb: 8, sceneTags: ['office'] },
+  ];
+  const home = rankModels(models, profileFromScenario('home-assistant'));
+  const office = rankModels(models, profileFromScenario('office'));
+  assert.deepEqual(home.map((model) => model.id), ['home-fit', 'office-fit']);
+  assert.deepEqual(office.map((model) => model.id), ['office-fit', 'home-fit']);
+  assert.ok(home[0].reasons.includes('匹配场景：home-assistant'));
+  assert.ok(office[0].reasons.includes('匹配场景：office'));
 });
 
 test('reducer advances a selected scenario through model and tier choices', () => {
@@ -49,6 +62,16 @@ test('reducer preserves state for an unavailable step and resets a build', () =>
   const state = { ...initialState(), scenarioId: 'creator', modelPresetId: 'qwen-14b-int4', dirty: true };
   assert.deepEqual(reduceState(state, { type: 'go-step', step: 'nope' }), state);
   assert.deepEqual(reduceState(state, { type: 'reset-build' }), initialState());
+});
+
+test('five-step progress keeps scenario questions at the first step', () => {
+  assert.equal(activeStepIndex(initialState()), 0);
+  const scenario = reduceState(initialState(), { type: 'select-scenario', id: 'office' });
+  assert.equal(activeStepIndex(scenario), 0);
+  assert.equal(activeStepIndex({ ...scenario, step: 'model' }), 1);
+  assert.equal(activeStepIndex({ ...scenario, step: 'tier' }), 2);
+  assert.equal(activeStepIndex({ ...scenario, step: 'components' }), 3);
+  assert.equal(activeStepIndex({ ...scenario, step: 'result' }), 4);
 });
 
 test('validateCatalog reports duplicate ids and missing required fields', () => {

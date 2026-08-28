@@ -11,6 +11,9 @@ test('builder contains required landmarks and local assets', async () => {
   assert.match(html, /id="main-panel"/);
   assert.match(html, /id="summary-panel"/);
   assert.match(html, /id="live-region"[^>]*aria-live="polite"/);
+  assert.match(html, /<span>01<\/span>选择场景/);
+  assert.match(html, /<span>02<\/span>选择模型/);
+  assert.match(html, /<span>05<\/span>方案预览/);
   assert.match(html, /topstier-t-symbol\.png/);
   assert.doesNotMatch(html, /cdn\.tailwindcss|unpkg|jsdelivr/);
 });

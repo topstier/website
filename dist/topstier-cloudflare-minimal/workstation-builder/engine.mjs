@@ -1,6 +1,6 @@
 const requiredModelFields = [
   'id', 'family', 'name', 'quantization', 'engine', 'tasks',
-  'modelBaseVramGb', 'frameworkOverheadGb', 'kvCacheGbPer1k',
+  'modelBaseVramGb', 'frameworkOverheadGb', 'kvCacheGbPer1k', 'sceneTags',
   'maxContextTokens', 'parallelism', 'sourceUrl', 'updatedAt',
 ];
 
@@ -128,10 +128,13 @@ export function rankModels(models, profile) {
     .filter((model) => tasks.every((task) => model.tasks.includes(task)))
     .map((model) => {
       const contextFit = model.maxContextTokens >= requestedContext ? 2 : -100;
-      const sceneFit = (model.sceneTags ?? []).filter((tag) => tag === profile.latencyPriority).length;
+      const matchedSceneTags = (model.sceneTags ?? [])
+        .filter((tag) => (profile.sceneTags ?? []).includes(tag));
+      const sceneFit = matchedSceneTags.length * 3;
       const reasons = [
         ...tasks.map((task) => `支持${task}`),
         ...(contextFit > 0 ? [`支持 ${requestedContext.toLocaleString()} token 上下文`] : []),
+        ...matchedSceneTags.map((tag) => `匹配场景：${tag}`),
       ];
       return {
         ...model,
