@@ -94,3 +94,50 @@ export function recommendGpuTiers(model, demand, gpus) {
   }
   return result;
 }
+
+const round50 = (value) => Math.ceil(value / 50) * 50;
+
+export function estimatePower(build, byId, rules) {
+  const gpus = build.gpuIds.map((id) => byId.get(id));
+  const cpu = byId.get(build.cpuId);
+  const psu = byId.get(build.psuId);
+  const accessoryW = [build.memoryId, build.storageId, build.coolerId]
+    .map((id) => byId.get(id)?.watts ?? 0).reduce((sum, value) => sum + value, 0);
+  const sustainedDcW = gpus.reduce((sum, gpu) => sum + gpu.tgpW, 0) + cpu.peakW + accessoryW + rules.otherBaseW;
+  const peakDcW = gpus.reduce((sum, gpu) => sum + gpu.tgpW * gpu.transientFactor, 0) + cpu.peakW + accessoryW + rules.otherBaseW;
+  const minimumPsuW = Math.max(sustainedDcW / rules.sustainedPsuUtilization, peakDcW);
+  const recommendedPsuW = [850, 1000, 1200, 1350, 1500, 1600, 2000].find((w) => w >= round50(minimumPsuW)) ?? 2000;
+  const wallMidW = sustainedDcW / psu.efficiency;
+  return {
+    sustainedDcW,
+    peakDcW: Math.round(peakDcW),
+    recommendedPsuW,
+    wallPowerMinW: Math.round(wallMidW * (1 - rules.wallRangePct)),
+    wallPowerMaxW: Math.round(wallMidW * (1 + rules.wallRangePct)),
+  };
+}
+
+export function evaluateCompatibility(build, byId, rules) {
+  const checks = [];
+  const gpus = build.gpuIds.map((id) => byId.get(id));
+  const cpu = byId.get(build.cpuId);
+  const mb = byId.get(build.motherboardId);
+  const memory = byId.get(build.memoryId);
+  const psu = byId.get(build.psuId);
+  const chassis = byId.get(build.caseId);
+  const cooler = byId.get(build.coolerId);
+  const add = (status, code, message) => checks.push({ status, code, message });
+  add(cpu.socket === mb.socket ? 'valid' : 'blocked', 'cpu-socket', 'CPU 与主板插槽');
+  add(memory.memoryType === mb.memoryType ? 'valid' : 'blocked', 'memory-type', '内存类型');
+  add(gpus.length <= mb.pcieSlots ? 'valid' : 'blocked', 'pcie-slots', 'PCIe 插槽数量');
+  if (chassis.maxGpuLengthMm == null) add('review', 'gpu-length', '机箱显卡限长缺失');
+  else add(gpus.every((gpu) => gpu.lengthMm <= chassis.maxGpuLengthMm) ? 'valid' : 'blocked', 'gpu-length', '显卡长度');
+  add(gpus.every((gpu) => gpu.slots <= chassis.maxGpuSlots) ? 'valid' : 'blocked', 'gpu-slots', '显卡厚度');
+  add(cooler.sockets.includes(cpu.socket) ? 'valid' : 'blocked', 'cooler-socket', '散热器插槽');
+  const connectorNeed = gpus.reduce((sum, gpu) => sum + (gpu.powerConnector === '12V-2x6' ? 1 : 0), 0);
+  add((psu.connectors['12V-2x6'] ?? 0) >= connectorNeed ? 'valid' : 'blocked', 'psu-connectors', '显卡供电接口');
+  const power = estimatePower(build, byId, rules);
+  add(psu.ratedW >= power.recommendedPsuW ? 'valid' : 'blocked', 'psu-capacity', '电源容量');
+  const status = checks.some((check) => check.status === 'blocked') ? 'blocked' : checks.some((check) => check.status === 'review') ? 'review' : 'valid';
+  return { status, checks, power };
+}

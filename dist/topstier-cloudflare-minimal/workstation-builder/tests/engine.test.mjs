@@ -5,6 +5,8 @@ import {
   formatDualPrice,
   isStaleDate,
   estimateRequiredVram,
+  estimatePower,
+  evaluateCompatibility,
   recommendGpuTiers,
   stableConfigId,
   validateCatalog,
@@ -75,4 +77,33 @@ test('marks a no-parallelism model out of scope when 48 GB misses 10% headroom',
   const tiers = recommendGpuTiers(noParallel, { contextTokens: 8000, concurrency: 1 }, testGpus);
   assert.equal(tiers.minimum, null);
   assert.equal(tiers.outOfScope, true);
+});
+
+const compatibilityById = new Map([
+  ['gpu', { id: 'gpu', type: 'gpu', tgpW: 575, transientFactor: 1.25, slots: 3.5, lengthMm: 340, powerConnector: '12V-2x6' }],
+  ['cpu', { id: 'cpu', type: 'cpu', socket: 'AM5', peakW: 230 }],
+  ['mb', { id: 'mb', type: 'motherboard', socket: 'AM5', pcieSlots: 1, memoryType: 'DDR5' }],
+  ['ram', { id: 'ram', type: 'memory', memoryType: 'DDR5', watts: 24 }],
+  ['ssd', { id: 'ssd', type: 'storage', watts: 10 }],
+  ['psu', { id: 'psu', type: 'psu', ratedW: 1200, efficiency: 0.92, connectors: { '12V-2x6': 1 }, atxVersion: 3.1 }],
+  ['case', { id: 'case', type: 'case', maxGpuLengthMm: 360, maxGpuSlots: 4, motherboardForms: ['ATX'] }],
+  ['cooler', { id: 'cooler', type: 'cooler', sockets: ['AM5'], thermalCapacityW: 280, watts: 12 }],
+]);
+const compatibilityBuild = { gpuIds: ['gpu'], cpuId: 'cpu', motherboardId: 'mb', memoryId: 'ram', storageId: 'ssd', psuId: 'psu', caseId: 'case', coolerId: 'cooler' };
+const compatibilityRules = { otherBaseW: 60, sustainedPsuUtilization: 0.8, wallRangePct: 0.05 };
+
+test('separates DC load, wall power and recommended PSU', () => {
+  const power = estimatePower(compatibilityBuild, compatibilityById, compatibilityRules);
+  assert.equal(power.sustainedDcW, 911);
+  assert.equal(power.recommendedPsuW, 1200);
+  assert.ok(power.wallPowerMinW < power.wallPowerMaxW);
+});
+
+test('blocks connector or slot conflicts and reviews missing dimensions', () => {
+  assert.equal(evaluateCompatibility(compatibilityBuild, compatibilityById, compatibilityRules).status, 'valid');
+  const dual = { ...compatibilityBuild, gpuIds: ['gpu', 'gpu'] };
+  assert.equal(evaluateCompatibility(dual, compatibilityById, compatibilityRules).status, 'blocked');
+  const missingLength = new Map(compatibilityById);
+  missingLength.set('case', { ...compatibilityById.get('case'), maxGpuLengthMm: null });
+  assert.equal(evaluateCompatibility(compatibilityBuild, missingLength, compatibilityRules).status, 'review');
 });
