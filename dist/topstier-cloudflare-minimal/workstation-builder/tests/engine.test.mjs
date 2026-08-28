@@ -8,9 +8,48 @@ import {
   estimatePower,
   evaluateCompatibility,
   recommendGpuTiers,
+  profileFromScenario,
+  rankModels,
   stableConfigId,
   validateCatalog,
 } from '../engine.mjs';
+import { initialState, reduceState } from '../app.js';
+
+test('home assistant profile favors local multimodal and quiet operation', () => {
+  const profile = profileFromScenario('home-assistant', ['privacy', 'always-on', 'vision']);
+  assert.deepEqual(profile.tasks.sort(), ['text', 'vision']);
+  assert.equal(profile.localOnly, true);
+  assert.equal(profile.alwaysOn, true);
+  assert.equal(profile.quietPriority, true);
+});
+
+test('rankModels excludes unsupported tasks', () => {
+  const models = [
+    { id: 'text', tasks: ['text'], maxContextTokens: 32768, modelBaseVramGb: 8 },
+    { id: 'vision', tasks: ['text', 'vision'], maxContextTokens: 32768, modelBaseVramGb: 12 },
+  ];
+  assert.equal(rankModels(models, { tasks: ['text', 'vision'], contextTokens: 16000 })[0].id, 'vision');
+});
+
+test('reducer advances a selected scenario through model and tier choices', () => {
+  const scenario = reduceState(initialState(), { type: 'select-scenario', id: 'office' });
+  assert.deepEqual(scenario, {
+    step: 'scenario', scenarioId: 'office', answers: [], modelPresetId: null,
+    tierId: 'balanced', selected: {}, dirty: false,
+  });
+  const model = reduceState(scenario, { type: 'select-model', id: 'qwen-32b-int4' });
+  assert.equal(model.step, 'tier');
+  const build = { gpuIds: ['gpu-rtx-5090-32'] };
+  const tier = reduceState(model, { type: 'select-tier', id: 'performance', build });
+  assert.deepEqual(tier.selected, build);
+  assert.equal(tier.step, 'components');
+});
+
+test('reducer preserves state for an unavailable step and resets a build', () => {
+  const state = { ...initialState(), scenarioId: 'creator', modelPresetId: 'qwen-14b-int4', dirty: true };
+  assert.deepEqual(reduceState(state, { type: 'go-step', step: 'nope' }), state);
+  assert.deepEqual(reduceState(state, { type: 'reset-build' }), initialState());
+});
 
 test('validateCatalog reports duplicate ids and missing required fields', () => {
   const errors = validateCatalog({

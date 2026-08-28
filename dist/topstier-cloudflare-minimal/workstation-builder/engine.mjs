@@ -95,6 +95,55 @@ export function recommendGpuTiers(model, demand, gpus) {
   return result;
 }
 
+const scenarioProfiles = {
+  'home-assistant': { tasks: ['text'], localOnly: true, alwaysOn: false, quietPriority: true, latencyPriority: 'balanced', concurrency: 1, contextTokens: 16000 },
+  wearable: { tasks: ['text'], localOnly: true, alwaysOn: false, quietPriority: false, latencyPriority: 'high', concurrency: 1, contextTokens: 8000 },
+  creator: { tasks: ['text'], localOnly: true, alwaysOn: false, quietPriority: false, latencyPriority: 'balanced', concurrency: 1, contextTokens: 16000 },
+  office: { tasks: ['text'], localOnly: true, alwaysOn: true, quietPriority: true, latencyPriority: 'balanced', concurrency: 4, contextTokens: 32000 },
+  lab: { tasks: ['text', 'code'], localOnly: true, alwaysOn: false, quietPriority: false, latencyPriority: 'throughput', concurrency: 2, contextTokens: 32000 },
+  robotics: { tasks: ['text', 'vision'], localOnly: true, alwaysOn: true, quietPriority: false, latencyPriority: 'high', concurrency: 1, contextTokens: 8000 },
+  edge: { tasks: ['text', 'vision'], localOnly: true, alwaysOn: true, quietPriority: false, latencyPriority: 'high', concurrency: 2, contextTokens: 8000 },
+  datacenter: { tasks: ['text'], localOnly: true, alwaysOn: true, quietPriority: false, latencyPriority: 'throughput', concurrency: 8, contextTokens: 32000 },
+};
+
+export function profileFromScenario(id, answers = []) {
+  const base = scenarioProfiles[id];
+  if (!base) throw new Error(`unknown scenario: ${id}`);
+  const tasks = new Set(base.tasks);
+  if (answers.includes('vision')) tasks.add('vision');
+  if (answers.includes('code')) tasks.add('code');
+  return {
+    ...base,
+    tasks: [...tasks],
+    sceneTags: [id],
+    alwaysOn: base.alwaysOn || answers.includes('always-on'),
+    localOnly: base.localOnly || answers.includes('privacy'),
+  };
+}
+
+export function rankModels(models, profile) {
+  const tasks = profile.tasks ?? [];
+  const requestedContext = profile.contextTokens ?? 0;
+  return models
+    .filter((model) => tasks.every((task) => model.tasks.includes(task)))
+    .map((model) => {
+      const contextFit = model.maxContextTokens >= requestedContext ? 2 : -100;
+      const sceneFit = (model.sceneTags ?? []).filter((tag) => tag === profile.latencyPriority).length;
+      const reasons = [
+        ...tasks.map((task) => `支持${task}`),
+        ...(contextFit > 0 ? [`支持 ${requestedContext.toLocaleString()} token 上下文`] : []),
+      ];
+      return {
+        ...model,
+        reasons,
+        score: tasks.length * 10 + contextFit + sceneFit,
+      };
+    })
+    .filter((model) => model.score >= 0)
+    .sort((a, b) => b.score - a.score || a.modelBaseVramGb - b.modelBaseVramGb)
+    .slice(0, 3);
+}
+
 const round50 = (value) => Math.ceil(value / 50) * 50;
 
 export function estimatePower(build, byId, rules) {
