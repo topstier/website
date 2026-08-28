@@ -153,6 +153,65 @@ h1 {
 
 .summary-panel.is-collapsed { min-height: 0; }
 
+.compatibility-summary,
+.summary-health {
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgb(9 11 20 / 42%);
+}
+
+.compatibility-summary h3,
+.summary-health h3,
+.component-category h3,
+.component-card h4 { margin: 0; }
+
+.compatibility-summary dl,
+.summary-health dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  margin: 1rem 0 0;
+}
+
+.compatibility-summary dl div,
+.summary-health dl div { min-width: 0; }
+.compatibility-summary dt,
+.summary-health dt { color: var(--muted); font-size: .78rem; }
+.compatibility-summary dd,
+.summary-health dd { margin: .1rem 0 0; font-weight: 700; }
+
+.component-groups { display: grid; gap: 1.5rem; }
+.component-category { scroll-margin-top: 1rem; }
+.component-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+  gap: .75rem;
+  margin-top: .65rem;
+}
+
+.component-card {
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 3%);
+}
+
+.component-card.is-selected { border-color: rgb(142 159 255 / 76%); box-shadow: inset 0 0 0 1px rgb(142 159 255 / 20%); }
+.component-card.status-blocked { border-color: rgb(255 159 201 / 55%); }
+.component-card.status-review { border-color: rgb(255 214 125 / 45%); }
+.component-card p { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+.component-card .status-label { color: var(--text); font-weight: 700; }
+.component-card .status-reason { min-height: 2.7em; }
+.component-card button { margin-top: auto; }
+.component-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.5rem 0 0; }
+button:disabled { cursor: not-allowed; color: var(--muted); background: rgb(255 255 255 / 10%); }
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -187,6 +246,8 @@ h1 {
     min-height: 0;
   }
   .summary-panel.is-collapsed { max-height: 4.5rem; overflow: hidden; }
+  .compatibility-summary dl,
+  .summary-health dl { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

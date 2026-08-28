@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   convertUsdRangeToCny,
+  compatibleAlternatives,
   formatDualPrice,
   isStaleDate,
   estimateRequiredVram,
@@ -144,7 +145,7 @@ test('marks a no-parallelism model out of scope when 48 GB misses 10% headroom',
 const compatibilityById = new Map([
   ['gpu', { id: 'gpu', type: 'gpu', family: 'NVIDIA GeForce RTX', tgpW: 575, transientFactor: 1.25, slots: 3.5, lengthMm: 340, powerConnector: '12V-2x6' }],
   ['cpu', { id: 'cpu', type: 'cpu', socket: 'AM5', peakW: 230 }],
-  ['mb', { id: 'mb', type: 'motherboard', socket: 'AM5', pcieSlots: 1, memoryType: 'DDR5' }],
+  ['mb', { id: 'mb', type: 'motherboard', socket: 'AM5', pcieSlots: 1, memoryType: 'DDR5', formFactor: 'ATX' }],
   ['ram', { id: 'ram', type: 'memory', memoryType: 'DDR5', watts: 24 }],
   ['ssd', { id: 'ssd', type: 'storage', watts: 10 }],
   ['psu', { id: 'psu', type: 'psu', ratedW: 1200, efficiency: 0.92, connectors: { '12V-2x6': 1 }, atxVersion: 3.1 }],
@@ -218,4 +219,28 @@ test('validates each GPU connector type and reviews missing connector data', () 
   missingPsuConnectors.set('psu', { ...compatibilityById.get('psu'), connectors: null });
   const missingPsuConnectorsResult = evaluateCompatibility(compatibilityBuild, missingPsuConnectors, compatibilityRules);
   assert.equal(compatibilityCheck(missingPsuConnectorsResult, 'psu-connectors').status, 'review');
+});
+
+test('compatibleAlternatives removes blocked choices and retains valid choices by price', () => {
+  const alternativesById = new Map(compatibilityById);
+  alternativesById.set('psu-850', {
+    ...compatibilityById.get('psu'), id: 'psu-850', ratedW: 850, price: { minUsd: 150, maxUsd: 190 },
+  });
+  alternativesById.set('psu-1200', {
+    ...compatibilityById.get('psu'), id: 'psu-1200', ratedW: 1200, price: { minUsd: 250, maxUsd: 320 },
+  });
+  const alternatives = compatibleAlternatives(
+    'psu', ['psu-850', 'psu-1200'], { ...compatibilityBuild, psuId: 'psu-850' }, alternativesById, compatibilityRules,
+  );
+  assert.deepEqual(alternatives.map((item) => item.id), ['psu-1200']);
+  assert.equal(alternatives[0].status, 'valid');
+});
+
+test('checks motherboard form factor against case support without assuming missing data', () => {
+  const mismatch = new Map(compatibilityById);
+  mismatch.set('mb', { ...compatibilityById.get('mb'), formFactor: 'CEB' });
+  assert.equal(compatibilityCheck(evaluateCompatibility(compatibilityBuild, mismatch, compatibilityRules), 'motherboard-form').status, 'blocked');
+  const missing = new Map(compatibilityById);
+  missing.set('case', { ...compatibilityById.get('case'), motherboardForms: null });
+  assert.equal(compatibilityCheck(evaluateCompatibility(compatibilityBuild, missing, compatibilityRules), 'motherboard-form').status, 'review');
 });

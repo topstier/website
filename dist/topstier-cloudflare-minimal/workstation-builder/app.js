@@ -1,5 +1,7 @@
 import {
+  compatibleAlternatives,
   estimateRequiredVram,
+  evaluateCompatibility,
   formatDualPrice,
   isStaleDate,
   profileFromScenario,
@@ -39,6 +41,16 @@ const tierCopy = {
   performance: ['性能优先', '更大的显存余量，适合更高负载。'],
 };
 
+const componentCategories = [
+  ['gpu', 'GPU'], ['cpu', 'CPU'], ['motherboard', '主板'], ['memory', '内存'],
+  ['storage', '存储'], ['psu', '电源'], ['case', '机箱'], ['cooler', '散热'],
+];
+const buildFieldByType = {
+  cpu: 'cpuId', motherboard: 'motherboardId', memory: 'memoryId', storage: 'storageId',
+  psu: 'psuId', case: 'caseId', cooler: 'coolerId',
+};
+const statusName = { valid: '可生成', review: '需人工复核', blocked: '存在冲突' };
+
 let state = initialState();
 let catalog = null;
 let summaryOpen = true;
@@ -56,7 +68,18 @@ export function reduceState(current, action) {
     return { ...current, answers, dirty: true };
   }
   if (action.type === 'select-model') return { ...current, modelPresetId: action.id, step: 'tier' };
-  if (action.type === 'select-tier') return { ...current, tierId: action.id, selected: action.build, step: 'components' };
+  if (action.type === 'select-tier') return {
+    ...current, tierId: action.id, selected: action.build, recommendedBuild: action.recommendedBuild ?? action.build, step: 'components',
+  };
+  if (action.type === 'choose-component') {
+    const selected = action.category === 'gpu'
+      ? { ...current.selected, gpuIds: Array((current.selected.gpuIds ?? []).length || 1).fill(action.id) }
+      : { ...current.selected, [buildFieldByType[action.category]]: action.id };
+    return { ...current, selected, dirty: true };
+  }
+  if (action.type === 'restore-recommended' && current.recommendedBuild) {
+    return { ...current, selected: { ...current.recommendedBuild }, dirty: false, step: 'components' };
+  }
   if (action.type === 'go-step' && steps.includes(action.step)) return { ...current, step: action.step };
   if (action.type === 'reset-build') return initialState();
   return current;
@@ -177,10 +200,85 @@ function renderTiers() {
   return renderTierView(model, profileForState(), catalog.components, catalog.exchangeRates, catalog.rules);
 }
 
+function fullSku(item) {
+  return [item.vendor, item.model].filter(Boolean).join(' ') || item.id;
+}
+
+function coreSpec(item) {
+  if (item.type === 'gpu') return `${item.vramGb ?? '显存待标注'} GB 显存 · ${item.tgpW ?? '功耗待标注'} W`;
+  if (item.type === 'cpu') return `${item.socket ?? '插槽待标注'} · 峰值 ${item.peakW ?? '待标注'} W`;
+  if (item.type === 'motherboard') return `${item.socket ?? '插槽待标注'} · ${item.formFactor ?? '尺寸待标注'} · ${item.pcieSlots ?? '?'} 条 PCIe`;
+  if (item.type === 'memory') return `${item.memoryType ?? '类型待标注'} · ${item.capacityGb ?? item.specs?.capacityGb ?? '容量待标注'} GB`;
+  if (item.type === 'storage') return `${item.capacityTb ?? '容量待标注'} TB · ${item.interface ?? '接口待标注'}`;
+  if (item.type === 'psu') return `${item.ratedW ?? '容量待标注'} W · ATX ${item.atxVersion ?? '待标注'}`;
+  if (item.type === 'case') return `最长显卡 ${item.maxGpuLengthMm ?? '待核对'} mm · ${item.motherboardForms?.join(' / ') ?? '主板尺寸待核对'}`;
+  return `支持 ${item.sockets?.join(' / ') ?? '插槽待核对'} · ${item.thermalCapacityW ?? '散热能力待核对'} W`;
+}
+
+function candidateBuild(type, id, build) {
+  return type === 'gpu'
+    ? { ...build, gpuIds: Array((build.gpuIds ?? []).length || 1).fill(id) }
+    : { ...build, [buildFieldByType[type]]: id };
+}
+
+function recommendationFor(gpuIds, components, rules) {
+  const byType = (type) => components.filter((item) => item.type === type);
+  const cpu = byType('cpu')[0];
+  const motherboard = byType('motherboard').find((item) => item.socket === cpu?.socket) ?? byType('motherboard')[0];
+  const memory = byType('memory').find((item) => item.memoryType === motherboard?.memoryType) ?? byType('memory')[0];
+  const storage = byType('storage')[0];
+  const chassis = byType('case').find((item) => item.motherboardForms?.includes(motherboard?.formFactor)) ?? byType('case')[0];
+  const cooler = byType('cooler').find((item) => item.sockets?.includes(cpu?.socket)) ?? byType('cooler')[0];
+  const baseline = {
+    gpuIds: gpuIds ?? [], cpuId: cpu?.id, motherboardId: motherboard?.id, memoryId: memory?.id,
+    storageId: storage?.id, psuId: byType('psu')[0]?.id, caseId: chassis?.id, coolerId: cooler?.id,
+  };
+  const byId = new Map(components.map((item) => [item.id, item]));
+  const psu = compatibleAlternatives('psu', byType('psu').map((item) => item.id), baseline, byId, rules)[0];
+  return { ...baseline, psuId: psu?.id ?? baseline.psuId };
+}
+
+function completeBuild(current, loaded) {
+  const recommended = current.recommendedBuild ?? recommendationFor(current.selected.gpuIds, loaded.components, loaded.rules);
+  return { ...recommended, ...current.selected, gpuIds: current.selected.gpuIds ?? recommended.gpuIds };
+}
+
+function checkReasons(checks) {
+  const concerns = checks.filter((check) => check.status !== 'valid');
+  return concerns.length ? concerns.map((check) => html(check.message)).join('；') : '未发现已知冲突';
+}
+
+export function componentView(current, model, loaded) {
+  const build = completeBuild(current, loaded);
+  const byId = new Map(loaded.components.map((item) => [item.id, item]));
+  const compatibility = evaluateCompatibility(build, byId, loaded.rules);
+  const fx = displayFx(loaded.exchangeRates, loaded.rules);
+  const vramNeed = model ? estimateRequiredVram(model, profileFromScenario(current.scenarioId ?? 'creator', current.answers)) : null;
+  const alternative = compatibility.status === 'blocked' && componentCategories
+    .map(([type]) => {
+      const selectedId = type === 'gpu' ? build.gpuIds[0] : build[buildFieldByType[type]];
+      return compatibleAlternatives(type, loaded.components.filter((item) => item.type === type).map((item) => item.id), build, byId, loaded.rules)
+        .find((item) => item.id !== selectedId);
+    }).find(Boolean);
+  const alternativeType = alternative && componentCategories.find(([type]) => loaded.components.find((item) => item.id === alternative.id)?.type === type)?.[0];
+  const action = compatibility.status === 'blocked'
+    ? '<button type="button" disabled>生成配置单</button>'
+    : `<button type="button" data-action="generate-config">${compatibility.status === 'review' ? '带人工复核项生成配置单' : '生成配置单'}</button>`;
+  return `<p class="eyebrow">第 4 步</p><h2>调整配件，实时查看整机健康状态</h2><p>已为 ${html(model?.name ?? '当前模型')} 保留 ${html(tierCopy[current.tierId]?.[0] ?? '推荐')} 显卡档位。选择任一候选后会立即重新检查冲突。</p>
+    <section class="compatibility-summary" aria-label="整机健康状态"><h3>当前状态：${statusName[compatibility.status]}</h3><p>${checkReasons(compatibility.checks)}</p>
+    <dl><div><dt>模型显存需求</dt><dd>${vramNeed == null ? '待选择模型' : `${moneyNumber(vramNeed)} GB`}</dd></div><div><dt>部件 DC 负载</dt><dd>${compatibility.power.sustainedDcW} W</dd></div><div><dt>插座功耗范围</dt><dd>${compatibility.power.wallPowerMinW}–${compatibility.power.wallPowerMaxW} W</dd></div><div><dt>建议电源</dt><dd>${compatibility.power.recommendedPsuW} W</dd></div><div><dt>实际电源余量</dt><dd>${(byId.get(build.psuId)?.ratedW ?? 0) - compatibility.power.recommendedPsuW} W</dd></div></dl></section>
+    <div class="component-groups">${componentCategories.map(([type, label]) => {
+      const selectedId = type === 'gpu' ? build.gpuIds[0] : build[buildFieldByType[type]];
+      return `<section class="component-category"><h3>${label}</h3><div class="component-options">${loaded.components.filter((item) => item.type === type).map((item) => {
+        const result = evaluateCompatibility(candidateBuild(type, item.id, build), byId, loaded.rules);
+        return `<article class="component-card ${item.id === selectedId ? 'is-selected' : ''} status-${result.status}"><p class="status-label">${statusName[result.status]}</p><h4>${html(fullSku(item))}</h4><p>${html(coreSpec(item))}</p><p>${formatDualPrice(item.price, fx)}</p><p class="status-reason">${checkReasons(result.checks)}</p><button type="button" data-action="choose-component" data-category="${type}" data-id="${html(item.id)}">${item.id === selectedId ? '当前选择' : '选择此配件'}</button></article>`;
+      }).join('')}</div></section>`;
+    }).join('')}</div>
+    <p class="component-actions">${action} <button type="button" data-action="restore-recommended">恢复推荐配置</button>${alternative ? ` <button type="button" data-action="use-alternative" data-category="${alternativeType}" data-id="${html(alternative.id)}">使用推荐替代项</button>` : ''} <button type="button" data-action="go-step" data-step="tier">更改显卡档位</button></p>`;
+}
+
 function renderComponents() {
-  const model = currentModel();
-  const selectedGpus = (state.selected.gpuIds ?? []).map((id) => catalog.components.find((item) => item.id === id)).filter(Boolean);
-  return `<p class="eyebrow">第 4 步</p><h2>配件预览</h2><p>已为 ${html(model?.name ?? '当前模型')} 保留 ${html(tierCopy[state.tierId]?.[0] ?? '推荐')} 显卡选择。</p><ul>${selectedGpus.map((gpu) => `<li>${html(gpu.model)} · ${gpu.vramGb} GB</li>`).join('')}</ul><p>CPU、主板、内存、存储、电源、机箱与散热器将在下一步开放编辑。当前目录包含部分缺失的物理尺寸、散热和供电数据，因此不会将整机标记为完全兼容。</p><p><strong>状态：需人工复核</strong></p><button type="button" data-action="go-step" data-step="result">查看方案预览</button> <button type="button" data-action="go-step" data-step="tier">更改显卡档位</button>`;
+  return componentView(state, currentModel(), catalog);
 }
 
 function renderResult() {
@@ -197,8 +295,16 @@ function renderMain() {
   main.focus({ preventScroll: true });
 }
 
-export function summaryView(current, model, open) {
-  return `<button type="button" class="summary-toggle" data-action="toggle-summary" aria-expanded="${open}" aria-controls="summary-details">当前配置摘要</button><div id="summary-details" ${open ? '' : 'hidden'}><p>${current.scenarioId ? `场景：${html(current.scenarioId)}` : '场景：未选择（专家模式可直接选模型）'}</p><p>模型：${html(model?.name ?? '未选择')}</p><p>档位：${html(tierCopy[current.tierId]?.[0] ?? '均衡推荐')}</p>${current.selected.gpuIds ? `<p>显卡：${current.selected.gpuIds.length} 张</p>` : ''}<button type="button" data-action="reset-build">重置方案</button></div>`;
+export function summaryView(current, model, open, loaded = null) {
+  let health = '';
+  if (loaded && current.selected.gpuIds?.length) {
+    const build = completeBuild(current, loaded);
+    const result = evaluateCompatibility(build, new Map(loaded.components.map((item) => [item.id, item])), loaded.rules);
+    const psu = loaded.components.find((item) => item.id === build.psuId);
+    const vramNeed = model ? estimateRequiredVram(model, profileFromScenario(current.scenarioId ?? 'creator', current.answers)) : null;
+    health = `<section class="summary-health"><h3>整机健康</h3><p><strong>${statusName[result.status]}</strong></p><dl><div><dt>模型显存需求</dt><dd>${vramNeed == null ? '待选择模型' : `${moneyNumber(vramNeed)} GB`}</dd></div><div><dt>部件 DC 负载</dt><dd>${result.power.sustainedDcW} W</dd></div><div><dt>插座功耗范围</dt><dd>${result.power.wallPowerMinW}–${result.power.wallPowerMaxW} W</dd></div><div><dt>建议电源</dt><dd>${result.power.recommendedPsuW} W</dd></div><div><dt>实际电源余量</dt><dd>${(psu?.ratedW ?? 0) - result.power.recommendedPsuW} W</dd></div></dl></section>`;
+  }
+  return `<button type="button" class="summary-toggle" data-action="toggle-summary" aria-expanded="${open}" aria-controls="summary-details">当前配置摘要</button><div id="summary-details" ${open ? '' : 'hidden'}><p>${current.scenarioId ? `场景：${html(current.scenarioId)}` : '场景：未选择（专家模式可直接选模型）'}</p><p>模型：${html(model?.name ?? '未选择')}</p><p>档位：${html(tierCopy[current.tierId]?.[0] ?? '均衡推荐')}</p>${current.selected.gpuIds ? `<p>显卡：${current.selected.gpuIds.length} 张</p>` : ''}${health}<button type="button" data-action="reset-build">重置方案</button></div>`;
 }
 
 function renderSummary() {
@@ -206,7 +312,7 @@ function renderSummary() {
   if (!summary) return;
   const model = currentModel();
   summary.classList.toggle('is-collapsed', !summaryOpen);
-  summary.innerHTML = summaryView(state, model, summaryOpen);
+  summary.innerHTML = summaryView(state, model, summaryOpen, catalog);
 }
 
 function render() {
@@ -216,6 +322,17 @@ function render() {
 
 function persist() {
   if (typeof localStorage !== 'undefined') localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function compatibilityForState(current = state) {
+  if (!catalog || !current.selected.gpuIds?.length) return null;
+  const build = completeBuild(current, catalog);
+  return evaluateCompatibility(build, new Map(catalog.components.map((item) => [item.id, item])), catalog.rules);
+}
+
+function announce(message) {
+  const { live } = appElements();
+  if (live) live.textContent = message;
 }
 
 function dispatch(action) {
@@ -230,9 +347,21 @@ function dispatch(action) {
     if (live) live.textContent = '当前需求已准备好，咨询入口将在后续步骤接入。';
     return;
   }
+  if (action.type === 'generate-config') {
+    const { app } = appElements();
+    app?.dispatchEvent(new CustomEvent('workstation:generate-config', { detail: state }));
+    announce('配置单生成接口将在后续步骤接入。');
+    return;
+  }
+  const previousStatus = compatibilityForState()?.status;
   state = reduceState(state, action);
   persist();
   render();
+  if (action.type === 'restore-recommended') announce('已恢复均衡推荐配置');
+  else if (action.type === 'choose-component' || action.type === 'use-alternative') {
+    const nextStatus = compatibilityForState()?.status;
+    if (nextStatus && nextStatus !== previousStatus) announce(`兼容状态已更新：${statusName[nextStatus]}`);
+  }
 }
 
 function actionFromElement(element) {
@@ -243,8 +372,11 @@ function actionFromElement(element) {
   if (type === 'select-tier') {
     const detail = tierViewModel(currentModel(), profileForState(), catalog.components);
     const tier = detail.tiers.find((item) => item.id === element.dataset.id);
-    return { type, id: tier.id, build: { gpuIds: tier.gpuIds } };
+    const recommendedBuild = recommendationFor(tier.gpuIds, catalog.components, catalog.rules);
+    return { type, id: tier.id, build: recommendedBuild, recommendedBuild };
   }
+  if (type === 'choose-component' || type === 'use-alternative') return { type: 'choose-component', category: element.dataset.category, id: element.dataset.id };
+  if (type === 'restore-recommended' || type === 'generate-config') return { type };
   if (type === 'go-step') return { type, step: element.dataset.step };
   return { type };
 }

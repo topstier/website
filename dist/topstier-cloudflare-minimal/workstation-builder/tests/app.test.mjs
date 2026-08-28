@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   bindEvents,
+  componentView,
   initialState,
   loadCatalog,
   loadErrorView,
@@ -68,6 +69,33 @@ test('summaryView keeps its toggle state and controlled content in sync', () => 
   assert.doesNotMatch(open, /id="summary-details" hidden/);
   assert.match(closed, /aria-expanded="false"/);
   assert.match(closed, /id="summary-details" hidden/);
+});
+
+test('componentView shows every fixed category and blocks the handoff for an incompatible build', () => {
+  const components = data['components.json'].items;
+  const state = {
+    ...initialState(), step: 'components', modelPresetId: 'qwen-32b-int4', tierId: 'balanced',
+    selected: {
+      gpuIds: ['gpu-rtx-5090-32'], cpuId: 'cpu-ryzen-9-9950x', motherboardId: 'mb-proart-x870e-creator',
+      memoryId: 'ram-fury-renegade-64', storageId: 'ssd-samsung-9100-pro-2tb', psuId: 'psu-rm850x',
+      caseId: 'case-define-7-xl', coolerId: 'cooler-nh-d15-g2',
+    },
+  };
+  const model = data['models.json'].items.find((item) => item.id === state.modelPresetId);
+  const view = componentView(state, model, {
+    components, rules: data['compatibility-rules.json'], exchangeRates: data['exchange-rates.json'],
+  });
+  for (const label of ['GPU', 'CPU', '主板', '内存', '存储', '电源', '机箱', '散热']) assert.match(view, new RegExp(label));
+  assert.match(view, /\$149–189 \/ ¥1,000–1,300/);
+  assert.match(view, /模型显存需求/);
+  assert.match(view, /使用推荐替代项/);
+  assert.match(view, /disabled[^>]*>生成配置单/);
+});
+
+test('reducer restores the saved recommended build over edited selections', () => {
+  const recommendedBuild = { gpuIds: ['gpu-a'], cpuId: 'cpu-a' };
+  const changed = { ...initialState(), step: 'components', selected: { gpuIds: ['gpu-b'], cpuId: 'cpu-b' }, recommendedBuild };
+  assert.deepEqual(reduceState(changed, { type: 'restore-recommended' }).selected, recommendedBuild);
 });
 
 test('renderTierView replaces incomplete tiers with the out-of-scope view', () => {

@@ -181,6 +181,11 @@ export function evaluateCompatibility(build, byId, rules) {
   const add = (status, code, message) => checks.push({ status, code, message });
   add(cpu.socket === mb.socket ? 'valid' : 'blocked', 'cpu-socket', 'CPU 与主板插槽');
   add(memory.memoryType === mb.memoryType ? 'valid' : 'blocked', 'memory-type', '内存类型');
+  if (!mb.formFactor || !Array.isArray(chassis.motherboardForms)) {
+    add('review', 'motherboard-form', '主板尺寸或机箱支持尺寸缺失');
+  } else {
+    add(chassis.motherboardForms.includes(mb.formFactor) ? 'valid' : 'blocked', 'motherboard-form', '主板与机箱尺寸');
+  }
   add(gpus.length <= 2 ? 'valid' : 'blocked', 'gpu-count', '显卡数量上限');
   add(gpus.every((gpu) => gpu.family === 'NVIDIA GeForce RTX' || gpu.family === 'NVIDIA RTX PRO') ? 'valid' : 'blocked', 'gpu-family', '支持的显卡系列');
   add(gpus.length <= mb.pcieSlots ? 'valid' : 'blocked', 'pcie-slots', 'PCIe 插槽数量');
@@ -206,4 +211,22 @@ export function evaluateCompatibility(build, byId, rules) {
   add(psu.ratedW >= power.recommendedPsuW ? 'valid' : 'blocked', 'psu-capacity', '电源容量');
   const status = checks.some((check) => check.status === 'blocked') ? 'blocked' : checks.some((check) => check.status === 'review') ? 'review' : 'valid';
   return { status, checks, power };
+}
+
+const buildFieldByType = {
+  cpu: 'cpuId', motherboard: 'motherboardId', memory: 'memoryId',
+  storage: 'storageId', psu: 'psuId', case: 'caseId', cooler: 'coolerId',
+};
+
+export function compatibleAlternatives(type, ids, build, byId, rules) {
+  return ids.map((id) => {
+    const candidateBuild = type === 'gpu'
+      ? { ...build, gpuIds: Array(build.gpuIds.length).fill(id) }
+      : { ...build, [buildFieldByType[type]]: id };
+    const result = evaluateCompatibility(candidateBuild, byId, rules);
+    const item = byId.get(id);
+    const priceMid = ((item.price?.minUsd ?? 0) + (item.price?.maxUsd ?? 0)) / 2;
+    return { id, status: result.status, checks: result.checks, priceMid };
+  }).filter((item) => item.status !== 'blocked')
+    .sort((a, b) => (a.status === b.status ? a.priceMid - b.priceMid : a.status === 'valid' ? -1 : 1));
 }
