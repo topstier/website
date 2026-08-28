@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
   bindEvents,
+  downloadJson,
   componentView,
   initialState,
   loadCatalog,
   loadErrorView,
   reduceState,
+  resultView,
   refreshCatalog,
   renderTierView,
   summaryView,
@@ -205,4 +207,37 @@ test('result helpers select scene imagery, build a complete consultation summary
   assert.equal(appModule.saveState(initialState(), {
     setItem: () => { throw new Error('storage disabled'); },
   }), null);
+});
+
+test('result view exposes recommendation facts, timestamps, review limits and safe image paths', () => {
+  const loaded = {
+    models: data['models.json'].items, components: data['components.json'].items,
+    rules: data['compatibility-rules.json'], exchangeRates: data['exchange-rates.json'],
+    referenceImages: data['reference-images.json'].items, version: data['models.json'].version,
+  };
+  const model = loaded.models.find((item) => item.id === 'qwen-32b-int4');
+  const selected = {
+    gpuIds: ['gpu-rtx-5070-ti-16'], cpuId: 'cpu-ryzen-9-9950x', motherboardId: 'mb-proart-x870e-creator',
+    memoryId: 'ram-fury-renegade-64', storageId: 'ssd-samsung-9100-pro-2tb', psuId: 'psu-prime-tx-1600',
+    caseId: 'case-define-7-xl', coolerId: 'cooler-nh-d15-g2',
+  };
+  const state = { ...initialState(), scenarioId: 'creator', modelPresetId: model.id, tierId: 'balanced', selected };
+  const view = resultView(state, model, loaded);
+  for (const value of ['建议电源', '价格更新时间：2026-08-28', '汇率更新时间：2026-08-28', '推荐原因', '限制与复核', '适合当前场景，但需人工复核', 'mailto:hi@topstier.com']) assert.match(view, new RegExp(value));
+  assert.match(view, /assets\/reference-builds\/creator-studio\.jpg/);
+  assert.doesNotMatch(resultView(state, model, { ...loaded, referenceImages: [{ ...loaded.referenceImages[0], src: 'https://evil.example/x.jpg' }] }), /evil\.example/);
+  const blocked = resultView(state, model, { ...loaded, components: loaded.components.map((item) => item.id === 'psu-prime-tx-1600' ? { ...item, ratedW: 1 } : item) });
+  assert.match(blocked, /当前配置不适合生成配置单/);
+});
+
+test('downloadJson uses config ID filename and Blob payload', () => {
+  const original = { Blob: globalThis.Blob, URL: globalThis.URL, document: globalThis.document };
+  let blobArgs; let anchor;
+  globalThis.Blob = class { constructor(args, options) { blobArgs = { args, options }; } };
+  globalThis.URL = { createObjectURL: () => 'blob:test', revokeObjectURL: () => {} };
+  globalThis.document = { createElement: () => (anchor = { click: () => {} }) };
+  try { downloadJson({ id: 'TS-WK-ABC123', value: 1 }); } finally { Object.assign(globalThis, original); }
+  assert.equal(anchor.download, 'TS-WK-ABC123.json');
+  assert.equal(blobArgs.options.type, 'application/json');
+  assert.match(blobArgs.args[0], /"value": 1/);
 });

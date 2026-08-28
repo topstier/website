@@ -144,12 +144,16 @@ function scenarioName(id) {
 
 export function selectReferenceImage(build, profile, mappings) {
   const gpuCount = build.gpuIds.length;
-  const candidates = mappings.filter((item) => gpuCount >= item.minGpuCount && gpuCount <= item.maxGpuCount);
+  const local = (item) => /^assets\/reference-builds\/[^/]+\.jpg$/i.test(item?.src ?? '');
+  const safeMappings = mappings.filter(local);
+  const candidates = safeMappings.filter((item) => gpuCount >= item.minGpuCount && gpuCount <= item.maxGpuCount);
   const scored = candidates.map((item) => ({
     item,
     score: item.sceneTags.filter((tag) => profile.sceneTags.includes(tag)).length,
   })).sort((a, b) => b.score - a.score);
-  return scored[0]?.item ?? mappings.find((item) => item.id === 'quiet-single-gpu');
+  return scored[0]?.item ?? safeMappings.find((item) => item.id === 'quiet-single-gpu') ?? {
+    id: 'quiet-single-gpu', src: 'assets/reference-builds/quiet-single-gpu.jpg', alt: 'Quiet single-GPU workstation reference configuration',
+  };
 }
 
 function safeState(current) {
@@ -205,7 +209,16 @@ export function buildTextSummary(config = resultConfig(state, currentModel(), ca
     `档位：${config.tier}`,
     `模型显存：${config.modelVram}`,
     `插座功耗：${config.wallPower}`,
+    `建议电源：${config.recommendedPsuW} W`,
     `整机价格：${config.price}`,
+    `价格更新时间：${config.priceUpdatedAt}`,
+    `汇率更新时间：${config.exchangeUpdatedAt}`,
+    '',
+    '推荐原因：',
+    ...(config.recommendationReasons ?? []).map((reason) => `- ${reason}`),
+    '',
+    '限制与复核：',
+    ...(config.limitations ?? []).map((item) => `- ${item}`),
     '',
     '完整 SKU：',
     ...config.skuItems.map((item) => `- ${item.category}：${item.sku} × ${item.quantity} | ${item.price}`),
@@ -374,6 +387,7 @@ function selectedSkuItems(build, components, fx) {
     sku: fullSku(item),
     specification: coreSpec(item),
     quantity,
+    updatedAt: item.price?.updatedAt,
     priceRange: {
       minUsd: (item.price?.minUsd ?? 0) * quantity,
       maxUsd: (item.price?.maxUsd ?? 0) * quantity,
@@ -418,6 +432,20 @@ function resultConfig(current, model, loaded) {
     modelVram: `${moneyNumber(requiredVram)} GB 需求 / ${moneyNumber(configuredVram)} GB 配置`,
     wallPower: `${compatibility.power.wallPowerMinW}–${compatibility.power.wallPowerMaxW} W`,
     price: formatDualPrice(totalPriceRange, fx),
+    priceUpdatedAt: skuItems.map((item) => item.updatedAt).filter(Boolean).sort().at(-1) ?? '待更新',
+    exchangeUpdatedAt: loaded.exchangeRates?.updatedAt ?? '待更新',
+    recommendedPsuW: compatibility.power.recommendedPsuW,
+    recommendationReasons: [
+      `场景匹配：${scenarioName(current.scenarioId)}`,
+      `档位策略：${tierCopy[current.tierId]?.[1] ?? '按显存余量进行配置'}`,
+      `显存容量：${moneyNumber(configuredVram)} GB，满足约 ${moneyNumber(requiredVram)} GB 需求`,
+      compatibility.status === 'review' ? '兼容性检查通过，但仍有项目需要人工确认' : '已通过已知兼容性检查',
+    ],
+    limitations: [
+      '价格为区间估算，最终以购买时的具体 SKU 与渠道报价为准',
+      '参考图仅表达整机布局，不代表精确 SKU 渲染',
+      ...compatibility.checks.filter((check) => check.status === 'review').map((check) => `人工复核：${check.message}`),
+    ],
     totalPriceRange,
     build,
     skuItems,
@@ -443,7 +471,8 @@ export function resultView(current, model, loaded) {
     : '';
   return `<p class="eyebrow">第 5 步 · ${html(config.id)}</p><h2>${suitableHeading}</h2><p>这套方案与“${html(config.scenario)}”的模型容量和整机负载相匹配。</p>
     <div class="result-hero"><figure class="reference-build"><img src="${html(config.referenceImage.src)}" alt="${html(config.referenceImage.alt)}"><figcaption>${resultDisclaimer}</figcaption></figure>
-    <section class="result-facts" aria-label="配置结论"><dl><div><dt>场景</dt><dd>${html(config.scenario)}</dd></div><div><dt>模型</dt><dd>${html(config.model)}</dd></div><div><dt>档位</dt><dd>${html(config.tier)}</dd></div><div><dt>模型适配</dt><dd>${statusName[config.compatibilityStatus]}</dd></div><div><dt>模型显存</dt><dd>${html(config.modelVram)}</dd></div><div><dt>插座功耗</dt><dd>${html(config.wallPower)}</dd></div><div><dt>参考价格</dt><dd>${html(config.price)}</dd></div></dl></section></div>
+    <section class="result-facts" aria-label="配置结论"><dl><div><dt>场景</dt><dd>${html(config.scenario)}</dd></div><div><dt>模型</dt><dd>${html(config.model)}</dd></div><div><dt>档位</dt><dd>${html(config.tier)}</dd></div><div><dt>模型适配</dt><dd>${statusName[config.compatibilityStatus]}</dd></div><div><dt>模型显存</dt><dd>${html(config.modelVram)}</dd></div><div><dt>插座功耗范围</dt><dd>${html(config.wallPower)}</dd></div><div><dt>建议电源</dt><dd>${config.recommendedPsuW} W</dd></div><div><dt>参考价格</dt><dd>${html(config.price)}<small>（更新于 ${html(config.priceUpdatedAt)}）</small></dd></div><div><dt>汇率更新时间</dt><dd>${html(config.exchangeUpdatedAt)}</dd></div></dl></section></div>
+    <section class="result-recommendation" aria-label="推荐原因与限制"><h3>推荐原因</h3><ul>${config.recommendationReasons.map((reason) => `<li>${html(reason)}</li>`).join('')}</ul><h3>限制与复核</h3><ul>${config.limitations.map((item) => `<li>${html(item)}</li>`).join('')}</ul></section>
     ${reviewNotice}<section class="result-skus" aria-labelledby="sku-title"><h3 id="sku-title">完整配置单</h3><div class="sku-table" role="table" aria-label="完整 SKU 与价格">${config.skuItems.map((item) => `<div class="sku-row" role="row"><span role="cell">${html(item.category)}</span><strong role="cell">${html(item.sku)} × ${item.quantity}</strong><span role="cell">${html(item.specification)}</span><span role="cell">${html(item.price)}</span></div>`).join('')}</div></section>
     <section class="result-actions" aria-label="导出和咨询"><h3>导出与咨询</h3><div><button type="button" data-action="copy-summary">复制摘要</button><button type="button" data-action="print-result">打印配置单</button><button type="button" data-action="download-json">下载 JSON</button><button type="button" data-action="save-local">保存到本机</button><button type="button" data-action="clear-local">清除本机配置</button><a class="button-link" href="${html(mailto)}">邮件咨询</a><button type="button" data-action="open-wechat">微信咨询</button></div><textarea id="copy-fallback" class="copy-fallback" hidden readonly aria-label="可手动复制的配置摘要">${html(summary)}</textarea><p class="privacy-note">邮件仅打开草稿；微信二维码不会上传配置数据。</p></section>
     <dialog id="wechat-dialog" class="wechat-dialog"><button type="button" class="dialog-close" data-action="close-wechat" aria-label="关闭">×</button><h3>微信咨询</h3><img src="../assets/topstier-wechat-qr.jpg" alt="极屿星智微信咨询二维码"><p>请使用微信扫码。此页面不会上传你的配置数据。</p></dialog>
