@@ -268,7 +268,7 @@ export function evaluateCompatibility(build, byId, rules) {
   const ids = [...(build?.gpuIds ?? []), ...recipeFields.map((field) => build?.[field])];
   const missingIds = ids.filter((id) => !id || !byId.get(id));
   if (missingIds.length) {
-    add('blocked', 'build-reference', `配置引用了不存在的配件：${missingIds.filter(Boolean).join('、') || '配件 ID 缺失'}`);
+    add('blocked', 'build-reference', `配置引用了不存在的组件：${missingIds.filter(Boolean).join('、') || '组件 ID 缺失'}`);
     return { status: 'blocked', checks, power: estimatePower(build ?? {}, byId, rules ?? {}) };
   }
 

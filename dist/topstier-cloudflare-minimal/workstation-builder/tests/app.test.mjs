@@ -128,7 +128,7 @@ test('componentView shows every fixed category and blocks the handoff for an inc
   assert.match(view, /href="#component-category-cpu"/);
   assert.match(view, /id="component-category-psu"/);
   assert.match(view, /恢复推荐配置并修复冲突/);
-  assert.match(view, /disabled[^>]*>生成配置单/);
+  assert.match(view, /disabled[^>]*>生成工作站方案/);
 });
 
 test('componentView keeps an explicit recommended-build repair action for multiple conflicts', () => {
@@ -181,7 +181,7 @@ test('tier view uses three full recipes and shows total price, wall power, PSU, 
   assert.equal(new Set(detail.tiers.map((tier) => tier.build.memoryId)).size, 3);
   assert.deepEqual(detail.tiers.map((tier) => tier.compatibility.status), ['valid', 'valid', 'valid']);
   const view = renderTierView(model, profile, components, data['exchange-rates.json'], rules);
-  for (const value of ['整机总价', '插座功耗', '建议电源', '稳健入门', '均衡生产力', '专业吞吐', '价格来源', '汇率来源']) {
+  for (const value of ['工作站方案总价', '插座功耗', '建议电源', '稳健入门', '均衡生产力', '专业吞吐', '价格来源', '汇率来源']) {
     assert.match(view, new RegExp(value));
   }
 });
@@ -295,7 +295,7 @@ test('result view exposes recommendation facts, timestamps, review limits and sa
   const selected = { ...loaded.rules.recipes.minimum, gpuIds: ['gpu-rtx-pro-5000-blackwell-48'] };
   const state = { ...initialState(), scenarioId: 'creator', modelPresetId: model.id, tierId: 'balanced', selected };
   const view = resultView(state, model, loaded);
-  for (const value of ['建议电源', '价格更新时间：2026-08-28', '汇率更新时间：2026-08-28', '推荐原因', '限制与复核', '适合当前场景，可以生成配置单', '自动保存在此浏览器', 'mailto:hi@topstier.com']) assert.match(view, new RegExp(value));
+  for (const value of ['建议电源', '价格更新时间：2026-08-28', '汇率更新时间：2026-08-28', '推荐原因', '限制与复核', '适合当前场景，可以生成工作站方案', '自动保存在此浏览器', 'mailto:hi@topstier.com']) assert.match(view, new RegExp(value));
   assert.match(view, /assets\/reference-builds\/creator-studio\.jpg/);
   const mailHref = view.match(/href="(mailto:[^"]+)"/)?.[1].replaceAll('&amp;', '&');
   const mail = new URL(mailHref);
@@ -304,7 +304,7 @@ test('result view exposes recommendation facts, timestamps, review limits and sa
   for (const value of ['RTX PRO 5000 Blackwell 48GB', '¥75,200–96,900', '790–873 W', '人工复核项：无']) assert.match(mailBody, new RegExp(value));
   assert.doesNotMatch(resultView(state, model, { ...loaded, referenceImages: [{ ...loaded.referenceImages[0], src: 'https://evil.example/x.jpg' }] }), /evil\.example/);
   const blocked = resultView(state, model, { ...loaded, components: loaded.components.map((item) => item.id === 'psu-lenovo-thinkstation-p8-1400' ? { ...item, ratedW: 1 } : item) });
-  assert.match(blocked, /当前配置不适合生成配置单/);
+  assert.match(blocked, /当前工作站方案需要调整/);
 });
 
 test('result and export preserve per-SKU price sources, FX source and dual-GPU limits', () => {

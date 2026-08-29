@@ -57,7 +57,7 @@
       "caseId": "case-lenovo-thinkstation-p8",
       "coolerId": "cooler-lenovo-p8-thermal-module",
       "performanceGrade": "稳健入门",
-      "tradeoff": "以较低整机价和单卡部署为先，内存与存储扩展空间较小。"
+      "tradeoff": "以较低方案价格和单卡部署为先，内存与存储扩展空间较小。"
     },
     "balanced": {
       "cpuId": "cpu-threadripper-pro-9985wx",

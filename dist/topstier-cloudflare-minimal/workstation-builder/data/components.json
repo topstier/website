@@ -7,7 +7,7 @@
       "kind": "一体式 AI 节点",
       "image": "assets/reference-builds/edge-compact.jpg",
       "summary": "GB10 Grace Blackwell · 128 GB 统一内存 · 240 W 外置电源",
-      "note": "作为小型边缘节点参考：CPU、GPU、内存与散热是整机一体化设计，不拆成消费级 PC 配件。",
+      "note": "作为小型边缘节点参考：CPU、GPU、内存与散热按一体化工作站思路设计，不拆成个人装机组件。",
       "sourceUrl": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"
     },
     {
