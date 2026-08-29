@@ -54,3 +54,17 @@ test('page uses concise title and clickable stepper buttons', async () => {
   assert.match(html, /<span>04<\/span>组件/);
   assert.doesNotMatch(html, /不只是配硬件，而是设计你的个性化 AI 工作站/);
 });
+
+test('builder defines the light product-flow visual contract', async () => {
+  const [html, css] = await Promise.all([read('../index.html'), read('../styles.css')]);
+  assert.match(html, /name="color-scheme" content="light"/);
+  assert.match(html, /topstier-t-symbol\.png/);
+  assert.match(css, /--surface:\s*#(?:f[0-9a-f]{5}|fff)/i);
+  assert.match(css, /\.currency-toggle\s*\{/);
+  assert.match(css, /\.currency-toggle button\.is-selected/);
+  assert.match(css, /\.product-card(?:\s|,|\{)/);
+  assert.match(css, /\.selection-check\s*\{/);
+  assert.match(css, /\.summary-panel\s*\{[\s\S]*?position:\s*sticky/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(css, /@media\s+print/);
+});
