@@ -45,9 +45,11 @@ textarea { font: inherit; }
 button {
   border: 0;
   border-radius: 16px;
-  padding: .75rem 1rem;
+  min-height: 46px;
+  padding: .78rem 1.2rem;
   color: #090b14;
   background: var(--blue);
+  font-weight: 750;
   cursor: pointer;
 }
 
@@ -197,9 +199,9 @@ h1 {
 .component-card {
   display: flex;
   flex-direction: column;
-  gap: .55rem;
+  gap: .7rem;
   min-width: 0;
-  padding: 1rem;
+  padding: .85rem;
   border: 1px solid var(--line);
   border-radius: 16px;
   background: rgb(255 255 255 / 3%);
@@ -208,12 +210,74 @@ h1 {
 .component-card.is-selected { border-color: rgb(142 159 255 / 76%); box-shadow: inset 0 0 0 1px rgb(142 159 255 / 20%); }
 .component-card.status-blocked { border-color: rgb(255 159 201 / 55%); }
 .component-card.status-review { border-color: rgb(255 214 125 / 45%); }
-.component-card p { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.45; }
+.component-card p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.45; }
 .component-card .status-label { color: var(--text); font-weight: 700; }
-.component-card .status-reason { min-height: 2.7em; }
-.component-card button { margin-top: auto; }
+.component-card .status-reason { min-height: 0; color: var(--pink); font-size: .78rem; }
+.component-card button { width: 100%; margin-top: auto; }
 .component-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.5rem 0 0; }
+.component-actions > button { flex: 1 1 170px; }
 button:disabled { cursor: not-allowed; color: var(--muted); background: rgb(255 255 255 / 10%); }
+
+.component-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 8;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #0a1023;
+}
+
+.component-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.component-card h4 { font-size: 1rem; line-height: 1.25; }
+.component-class,
+.platform-kind,
+.tier-kicker {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.4rem;
+  padding: .18rem .45rem;
+  border-radius: 999px;
+  color: var(--mint);
+  background: rgb(113 219 191 / 12%);
+  font-size: .67rem;
+  font-weight: 750;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+.component-card .status-label { margin-top: .4rem; }
+.component-summary { color: var(--text) !important; font-weight: 650; }
+.price-emphasis,
+.tier-price,
+.result-price,
+.sku-price {
+  color: var(--pink) !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 850;
+  letter-spacing: -.02em;
+}
+.price-emphasis { font-size: 1.12rem !important; }
+.option-details { margin-top: .05rem; color: var(--muted); font-size: .78rem; }
+.option-details summary { color: var(--blue); cursor: pointer; font-weight: 650; }
+.option-details p { margin-top: .45rem; font-size: .76rem; }
+
+.commercial-baseline {
+  margin: 1.25rem 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid rgb(142 159 255 / 30%);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgb(142 159 255 / 9%), rgb(255 159 201 / 6%));
+}
+.commercial-baseline-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.commercial-baseline-heading h3 { margin: 0; font-size: 1.1rem; }
+.commercial-baseline-heading .eyebrow { margin-bottom: .25rem; }
+.commercial-badge { flex: 0 0 auto; padding: .35rem .6rem; border: 1px solid rgb(113 219 191 / 30%); border-radius: 999px; color: var(--mint); font-size: .72rem; white-space: nowrap; }
+.platform-reference-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: .9rem; }
+.platform-reference { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: .8rem; align-items: center; padding: .7rem; border: 1px solid var(--line); border-radius: 14px; background: rgb(9 11 20 / 38%); }
+.platform-reference img { width: 112px; aspect-ratio: 1.25; object-fit: cover; border-radius: 10px; }
+.platform-reference h4 { margin: .25rem 0 .2rem; }
+.platform-reference p { margin: .25rem 0; color: var(--muted); font-size: .76rem; line-height: 1.4; }
+.platform-reference a { color: var(--blue); font-size: .76rem; text-underline-offset: .2em; }
+.platform-summary { color: var(--text) !important; font-weight: 650; }
 
 .choice-grid,
 .model-list,
@@ -265,6 +329,22 @@ button:disabled { cursor: not-allowed; color: var(--muted); background: rgb(255 
 .tier-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tier-card { display: flex; flex-direction: column; }
 .tier-card button { margin-top: auto; }
+.tier-card-top { display: flex; align-items: center; gap: .7rem; }
+.tier-thumb { width: 76px; height: 54px; object-fit: cover; border-radius: 10px; }
+.tier-card h3 { margin: .25rem 0 0; }
+.tier-gpu-label { margin: .65rem 0 .1rem !important; color: var(--text) !important; font-weight: 700; }
+.tier-meta { margin: .25rem 0; color: var(--muted); font-size: .82rem; line-height: 1.45; }
+.tier-price-block { display: grid; gap: .12rem; margin: .65rem 0 .3rem; padding: .65rem .75rem; border: 1px solid rgb(255 159 201 / 22%); border-radius: 12px; background: rgb(255 159 201 / 7%); }
+.tier-price-label { color: var(--muted); font-size: .74rem; }
+.tier-price { font-size: clamp(1.25rem, 2vw, 1.7rem); line-height: 1.1; }
+.tier-tradeoff { min-height: 2.6em; margin: .75rem 0 !important; color: var(--muted); font-size: .8rem !important; }
+.model-card { display: flex; flex-direction: column; gap: .65rem; }
+.model-card button { width: 100%; margin-top: auto; }
+.model-card-head { display: flex; align-items: center; gap: .7rem; }
+.model-mark { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 auto; border-radius: 12px; color: #090b14; background: linear-gradient(135deg, var(--blue), var(--pink)); font-size: .72rem; font-weight: 900; letter-spacing: .08em; }
+.model-card h3 { margin: 0; }
+.model-meta { margin: .15rem 0 0 !important; font-size: .76rem !important; }
+.model-summary { color: var(--text) !important; font-weight: 650; }
 .source-note,
 .sku-row small { display: block; color: var(--muted); font-size: .76rem; overflow-wrap: anywhere; }
 .source-note a,
@@ -314,6 +394,9 @@ button:disabled { cursor: not-allowed; color: var(--muted); background: rgb(255 
 .result-facts dl div:last-child { padding-bottom: 0; border-bottom: 0; }
 .result-facts dt { color: var(--muted); font-size: .78rem; }
 .result-facts dd { margin: .1rem 0 0; font-weight: 700; }
+.result-price-row { padding: .65rem .75rem !important; border: 1px solid rgb(255 159 201 / 22%); border-radius: 12px; background: rgb(255 159 201 / 7%); }
+.result-price { display: block; margin: .15rem 0 .25rem; font-size: clamp(1.4rem, 2.6vw, 2.1rem); line-height: 1.05; }
+.result-price-row small { display: block; color: var(--muted); font-weight: 400; }
 .result-review { margin: 0 0 1.25rem; border-color: rgb(255 214 125 / 45%); }
 .result-review h3,
 .result-skus h3,
@@ -334,13 +417,17 @@ button:disabled { cursor: not-allowed; color: var(--muted); background: rgb(255 
 .sku-row strong { color: var(--text); }
 
 .result-actions > div { display: flex; flex-wrap: wrap; gap: .65rem; }
+.result-actions > div > button,
+.result-actions > div > .button-link { min-width: 132px; flex: 1 1 132px; text-align: center; justify-content: center; }
 .button-link {
   display: inline-flex;
   align-items: center;
+  min-height: 46px;
   border-radius: 16px;
-  padding: .75rem 1rem;
+  padding: .78rem 1.2rem;
   color: #090b14;
   background: var(--blue);
+  font-weight: 750;
   text-decoration: none;
 }
 .button-link:hover { background: #b3bdff; }
@@ -399,6 +486,12 @@ button:disabled { cursor: not-allowed; color: var(--muted); background: rgb(255 
   .summary-health dl { grid-template-columns: 1fr; }
   .result-hero { grid-template-columns: 1fr; }
   .tier-list { grid-template-columns: 1fr; }
+  .commercial-baseline-heading { display: grid; grid-template-columns: 1fr; }
+  .commercial-badge { justify-self: start; }
+  .platform-reference-grid { grid-template-columns: 1fr; }
+  .platform-reference { grid-template-columns: 88px minmax(0, 1fr); }
+  .platform-reference img { width: 88px; height: 88px; }
+  .tier-thumb { width: 64px; height: 48px; }
   .sku-row { grid-template-columns: 1fr; gap: .25rem; }
 }
 

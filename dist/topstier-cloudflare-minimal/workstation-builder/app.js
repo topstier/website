@@ -120,6 +120,7 @@ export async function loadCatalog() {
   const data = {
     models: models.items,
     components: components.items,
+    platformReferences: components.platformReferences ?? [],
     rules: compatibilityRules,
     exchangeRates,
     referenceImages: referenceImages.items,
@@ -316,7 +317,7 @@ function renderModels() {
   if (!models.length) return `<h2>没有匹配的模型</h2><p>请返回修改场景或追问条件。</p><button type="button" data-action="go-step" data-step="scenario">返回需求</button>`;
   return `<p class="eyebrow">第 2 步</p><h2>${heading}</h2><p>${state.scenarioId ? '已按任务、量化、上下文、并发、延迟与场景匹配排序，仅显示前三项。' : '专家模式可调量化、上下文与并发，再选择模型。'}</p>
     <fieldset class="expert-controls"><legend>专家调节</legend><label>量化 <select data-action="set-demand" data-field="quantization"><option value="Q4_K_M" selected>Q4_K_M（4-bit）</option></select></label><label>上下文 <select data-action="set-demand" data-field="contextTokens">${[8000, 16000, 32000, 64000].map((value) => `<option value="${value}" ${profile.contextTokens === value ? 'selected' : ''}>${moneyNumber(value)}</option>`).join('')}</select></label><label>并发 <select data-action="set-demand" data-field="concurrency">${[1, 2, 4, 8].map((value) => `<option value="${value}" ${profile.concurrency === value ? 'selected' : ''}>${value}</option>`).join('')}</select></label></fieldset>
-    <div class="model-list">${models.map((model) => `<article class="model-card"><h3>${html(model.name)}</h3><p>${html(model.family)} · ${html(model.quantization)} · ${html(model.engine)}</p><p>任务：${model.tasks.map(html).join('、')}<br>上下文：${moneyNumber(model.maxContextTokens)} tokens<br>基础显存：${model.modelBaseVramGb} GB</p>${model.reasons ? `<ul>${model.reasons.map((reason) => `<li>${html(reason)}</li>`).join('')}</ul>` : ''}<button type="button" data-action="select-model" data-id="${html(model.id)}">选择此模型</button></article>`).join('')}</div>`;
+    <div class="model-list">${models.map((model) => `<article class="model-card"><div class="model-card-head"><span class="model-mark" aria-hidden="true">AI</span><div><h3>${html(model.name)}</h3><p class="model-meta">${html(model.family)} · ${html(model.quantization)}</p></div></div><p class="model-summary">${moneyNumber(model.modelBaseVramGb)} GB 基础显存 · ${moneyNumber(model.maxContextTokens)} token 上下文</p><details class="option-details"><summary>查看模型详情</summary><p>任务：${model.tasks.map(html).join('、')}<br>推理引擎：${html(model.engine)}<br>最大并发：${moneyNumber(model.maxConcurrency)}</p>${model.reasons ? `<ul>${model.reasons.map((reason) => `<li>${html(reason)}</li>`).join('')}</ul>` : ''}</details><button type="button" data-action="select-model" data-id="${html(model.id)}">选择此模型</button></article>`).join('')}</div>`;
 }
 
 export function tierViewModel(model, profile, components, rules = {}) {
@@ -338,7 +339,7 @@ export function tierViewModel(model, profile, components, rules = {}) {
 }
 
 export function outOfScopeView() {
-  return '<p class="eyebrow">显卡范围评估</p><h2>当前需求超出双卡工作站范围</h2><p>在已验证的 NVIDIA GeForce RTX / RTX PRO 单卡或双卡组合中，无法为该模型保留所有档位所需的显存余量。</p><p><button type="button" data-action="go-step" data-step="model">返回修改模型</button> <button type="button" data-action="consult">携需求咨询</button></p>';
+  return '<p class="eyebrow">显卡范围评估</p><h2>当前需求超出商用 RTX PRO 范围</h2><p>在已验证的 NVIDIA RTX PRO 单卡或双卡组合中，无法为该模型保留所有档位所需的显存余量。</p><p><button type="button" data-action="go-step" data-step="model">返回修改模型</button> <button type="button" data-action="consult">携需求咨询</button></p>';
 }
 
 export function renderTierView(model, profile, components, exchangeRates, rules) {
@@ -354,7 +355,8 @@ export function renderTierView(model, profile, components, exchangeRates, rules)
       ? `<a href="${html(price.sourceUrl)}" target="_blank" rel="noreferrer">${html(price.sourceName)}</a>（${html(price.region)}，${html(price.updatedAt)}）`
       : `${html(price.sourceName)}（${html(price.region)}，${html(price.updatedAt)}；渠道快照）`).join('；');
     const gpuLabel = tier.gpu.gpuCount === 2 ? `${html(tier.gpuParts[0]?.model)}：每卡 ${tier.gpu.perGpuVramGb} GB × 2` : `${html(tier.gpuParts[0]?.model)}：${tier.gpu.perGpuVramGb} GB`;
-    return `<article class="tier-card status-${tier.compatibility.status}"><h3>${name}</h3><p><strong>性能等级：${html(tier.performanceGrade)}</strong></p><p>${gpuLabel}<br>显存余量：${moneyNumber(tier.gpu.effectiveCapacityGb - detail.required)} GB<br>执行方式：${html(tier.gpu.executionMode)}${tier.gpu.gpuCount === 2 ? `；${html(tier.gpu.memoryLimitation)}` : ''}</p><p>整机总价：${formatDualPrice(tier.totalPrice, fx)}<br>插座功耗：${tier.compatibility.power.wallPowerMinW ?? '待核对'}–${tier.compatibility.power.wallPowerMaxW ?? '待核对'} W<br>建议电源：${tier.compatibility.power.recommendedPsuW ?? '待核对'} W；所选 PSU：${html(psu?.model ?? '待选择')}<br>兼容状态：${statusName[tier.compatibility.status]}</p><details><summary>完整 recipe</summary><ul>${tier.parts.map((item) => `<li>${html(fullSku(item))}</li>`).join('')}</ul></details><p>${html(tier.tradeoff || tradeoff)}</p><p class="source-note">价格来源：${sourceText}</p><button type="button" data-action="select-tier" data-id="${tier.id}" ${tier.compatibility.status === 'blocked' ? 'disabled' : ''}>选择${name}</button></article>`;
+    const gpuImage = componentImagePath(tier.gpuParts[0]);
+    return `<article class="tier-card status-${tier.compatibility.status}"><div class="tier-card-top"><img class="tier-thumb" src="${html(gpuImage)}" alt="${html(tier.gpuParts[0]?.model ?? '商用 GPU')}参考图" loading="lazy"><div><span class="tier-kicker">${html(tier.performanceGrade)}</span><h3>${name}</h3></div></div><p class="tier-gpu-label">${gpuLabel}</p><p class="tier-meta">显存余量 ${moneyNumber(tier.gpu.effectiveCapacityGb - detail.required)} GB · ${html(tier.gpu.executionMode)}${tier.gpu.gpuCount === 2 ? ` · ${html(tier.gpu.memoryLimitation)}` : ''}</p><div class="tier-price-block"><span class="tier-price-label">整机总价</span><strong class="tier-price">${formatDualPrice(tier.totalPrice, fx)}</strong></div><p class="tier-meta">插座功耗 ${tier.compatibility.power.wallPowerMinW ?? '待核对'}–${tier.compatibility.power.wallPowerMaxW ?? '待核对'} W · 建议电源 ${tier.compatibility.power.recommendedPsuW ?? '待核对'} W<br>所选 PSU：${html(psu?.model ?? '待选择')} · ${statusName[tier.compatibility.status]}</p><details class="option-details"><summary>查看完整 recipe 与来源</summary><ul>${tier.parts.map((item) => `<li>${html(item.shortLabel || fullSku(item))}</li>`).join('')}</ul><p class="source-note">价格来源：${sourceText}</p></details><p class="tier-tradeoff">${html(tier.tradeoff || tradeoff)}</p><button type="button" data-action="select-tier" data-id="${tier.id}" ${tier.compatibility.status === 'blocked' ? 'disabled' : ''}>选择${name}</button></article>`;
   }).join('')}</div>`;
 }
 
@@ -377,6 +379,29 @@ function coreSpec(item) {
   if (item.type === 'psu') return `${item.ratedW ?? '容量待标注'} W · ATX ${item.atxVersion ?? '待标注'}`;
   if (item.type === 'case') return `最长显卡 ${item.maxGpuLengthMm ?? '待核对'} mm · ${item.motherboardForms?.join(' / ') ?? '主板尺寸待核对'}`;
   return `支持 ${item.sockets?.join(' / ') ?? '插槽待核对'} · ${item.thermalCapacityW ?? '散热能力待核对'} W`;
+}
+
+function componentImagePath(item) {
+  const source = item?.image;
+  return /^assets\/component-thumbs\/[a-z-]+\.svg$/i.test(source ?? '')
+    ? source
+    : `assets/component-thumbs/${item?.type ?? 'case'}.svg`;
+}
+
+function platformImagePath(item) {
+  return /^assets\/(?:component-thumbs|reference-builds)\/[a-z0-9-]+\.(?:svg|jpg)$/i.test(item?.image ?? '')
+    ? item.image
+    : 'assets/reference-builds/edge-compact.jpg';
+}
+
+function commercialClassLabel(item) {
+  return item?.commercialClass === 'server' ? '服务器级' : '工作站级';
+}
+
+function renderPlatformReferences(loaded) {
+  const references = (loaded?.platformReferences ?? []).filter((item) => item?.name && item?.sourceUrl);
+  if (!references.length) return '';
+  return `<section class="commercial-baseline" aria-labelledby="commercial-baseline-title"><div class="commercial-baseline-heading"><div><p class="eyebrow">商用硬件路线</p><h3 id="commercial-baseline-title">不按个人 PC 采购，按商用节点思路搭建</h3></div><span class="commercial-badge">ECC · 可维护 · 功耗可核对</span></div><div class="platform-reference-grid">${references.map((item) => `<article class="platform-reference"><img src="${html(platformImagePath(item))}" alt="${html(item.name)}参考图" loading="lazy"><div><span class="platform-kind">${html(item.kind)}</span><h4>${html(item.name)}</h4><p class="platform-summary">${html(item.summary)}</p><p>${html(item.note)}</p><a href="${html(item.sourceUrl)}" target="_blank" rel="noreferrer">查看官方规格</a></div></article>`).join('')}</div></section>`;
 }
 
 function candidateBuild(type, id, build) {
@@ -452,9 +477,10 @@ export function componentView(current, model, loaded) {
     ? '<button type="button" disabled>生成配置单</button>'
     : `<button type="button" data-action="generate-config">${effectiveStatus === 'review' ? '带人工复核项生成配置单' : '生成配置单'}</button>`;
   const restoreLabel = effectiveStatus === 'blocked' ? '恢复推荐配置并修复冲突' : '恢复推荐配置';
-  return `<p class="eyebrow">第 4 步</p><h2>调整配件，实时查看整机健康状态</h2><p>已为 ${html(model?.name ?? '当前模型')} 保留 ${html(tierCopy[current.tierId]?.[0] ?? '推荐')} 显卡档位。选择任一候选后会立即重新检查冲突。</p>
+  return `<p class="eyebrow">第 4 步</p><h2>选择商用配件，实时核对功耗与兼容</h2><p>只展示工作站级与服务器级配件；每张卡先看价格和关键规格，详细来源收进展开项。</p>
     <section class="compatibility-summary" aria-label="整机健康状态"><h3>当前状态：${statusName[effectiveStatus]}</h3>${compatibilityErrorSummary(effectiveChecks)}
     <dl><div><dt>模型显存需求</dt><dd>${vramNeed == null ? '待选择模型' : `${moneyNumber(vramNeed)} GB`}</dd></div><div><dt>部件 DC 负载</dt><dd>${compatibility.power.sustainedDcW} W</dd></div><div><dt>插座功耗范围</dt><dd>${compatibility.power.wallPowerMinW ?? '待核对'}–${compatibility.power.wallPowerMaxW ?? '待核对'} W</dd></div><div><dt>建议电源</dt><dd>${compatibility.power.recommendedPsuW ?? '待核对'} W</dd></div><div><dt>持续负载余量</dt><dd>${compatibility.power.ratedHeadroomW ?? '待核对'} W（${compatibility.power.ratedHeadroomPct ?? '待核对'}%）</dd></div><div><dt>峰值余量</dt><dd>${compatibility.power.peakHeadroomW ?? '待核对'} W</dd></div><div><dt>相对建议容量差</dt><dd>${compatibility.power.recommendedCapacityDeltaW ?? '待核对'} W</dd></div></dl></section>
+    ${renderPlatformReferences(loaded)}
     <div class="component-groups">${componentCategories.map(([type, label]) => {
       const selectedId = type === 'gpu' ? build.gpuIds[0] : build[buildFieldByType[type]];
       const ids = loaded.components.filter((item) => item.type === type).map((item) => item.id);
@@ -466,7 +492,8 @@ export function componentView(current, model, loaded) {
       }).map((item) => {
         let result = allowed.get(item.id) ?? { ...evaluateCompatibility(candidateBuild(type, item.id, build), byId, loaded.rules), status: 'blocked' };
         if (type === 'gpu' && vramNeed != null && item.vramGb * build.gpuIds.length < vramNeed) result = { ...result, status: 'blocked', checks: [...result.checks, { status: 'blocked', message: '模型显存不足' }] };
-        return `<article class="component-card ${item.id === selectedId ? 'is-selected' : ''} status-${result.status}"><p class="status-label">${statusName[result.status]}</p><h4>${html(fullSku(item))}</h4><p>${html(coreSpec(item))}</p><p>${formatDualPrice(item.price, fx)}</p><p class="source-note">价格来源：${priceSourceMarkup(item.price)}</p><p class="status-reason">${checkReasons(result.checks)}</p><button type="button" data-action="choose-component" data-category="${type}" data-id="${html(item.id)}" ${result.status === 'blocked' ? 'disabled' : ''}>${item.id === selectedId ? '当前选择（请恢复或替换）' : '选择此配件'}</button></article>`;
+        const reason = result.status === 'valid' ? '' : `<p class="status-reason">${checkReasons(result.checks)}</p>`;
+        return `<article class="component-card ${item.id === selectedId ? 'is-selected' : ''} status-${result.status}"><img class="component-thumb" src="${html(componentImagePath(item))}" alt="${html(fullSku(item))}参考图" loading="lazy"><div class="component-card-head"><div><span class="component-class">${commercialClassLabel(item)}</span><p class="status-label">${statusName[result.status]}</p><h4>${html(item.shortLabel || fullSku(item))}</h4></div></div><p class="component-summary">${html(item.shortSpec || coreSpec(item))}</p><p class="price-emphasis">${formatDualPrice(item.price, fx)}</p>${reason}<details class="option-details"><summary>查看详细规格</summary><p>${html(fullSku(item))}</p><p>${html(coreSpec(item))}</p><p class="source-note">价格来源：${priceSourceMarkup(item.price)}</p></details><button type="button" data-action="choose-component" data-category="${type}" data-id="${html(item.id)}" ${result.status === 'blocked' ? 'disabled' : ''}>${item.id === selectedId ? '当前选择' : '选择'}</button></article>`;
       }).join('')}</div></section>`;
     }).join('')}</div>
     <p class="component-actions">${action} <button type="button" data-action="restore-recommended">${restoreLabel}</button>${alternative ? ` <button type="button" data-action="use-alternative" data-category="${alternativeType}" data-id="${html(alternative.id)}">使用推荐替代项</button>` : ''} <button type="button" data-action="go-step" data-step="tier">更改显卡档位</button></p>`;
@@ -596,9 +623,9 @@ export function resultView(current, model, loaded) {
     : '';
   return `<p class="eyebrow">第 5 步 · ${html(config.id)}</p><h2>${suitableHeading}</h2><p>这套方案与“${html(config.scenario)}”的模型容量和整机负载相匹配。</p>
     <div class="result-hero"><figure class="reference-build"><img src="${html(config.referenceImage.src)}" alt="${html(config.referenceImage.alt)}" loading="lazy"><figcaption>${resultDisclaimer}</figcaption></figure>
-    <section class="result-facts" aria-label="配置结论"><dl><div><dt>场景</dt><dd>${html(config.scenario)}</dd></div><div><dt>模型</dt><dd>${html(config.model)}</dd></div><div><dt>档位</dt><dd>${html(config.tier)}</dd></div><div><dt>模型适配</dt><dd>${statusName[config.compatibilityStatus]}</dd></div><div><dt>模型显存</dt><dd>${html(config.modelVram)}</dd></div><div><dt>已验证执行方式</dt><dd>${html(config.executionMode)}${config.gpuMemory.count === 2 ? '；两卡不会组成统一显存池' : ''}</dd></div><div><dt>插座功耗范围</dt><dd>${html(config.wallPower)}</dd></div><div><dt>建议电源</dt><dd>${config.recommendedPsuW} W</dd></div><div><dt>参考价格</dt><dd>${html(config.price)}<small>（配置内价格日期范围：${html(config.priceUpdatedAt)}；逐项日期见配置单）</small></dd></div><div><dt>汇率来源</dt><dd>${config.exchangeSourceUrl ? `<a href="${html(config.exchangeSourceUrl)}" target="_blank" rel="noreferrer">${html(config.exchangeSourceName)}</a>` : html(config.exchangeSourceName)} · ${html(config.exchangeUpdatedAt)}</dd></div></dl></section></div>
+    <section class="result-facts" aria-label="配置结论"><dl><div><dt>场景</dt><dd>${html(config.scenario)}</dd></div><div><dt>模型</dt><dd>${html(config.model)}</dd></div><div><dt>档位</dt><dd>${html(config.tier)}</dd></div><div><dt>模型适配</dt><dd>${statusName[config.compatibilityStatus]}</dd></div><div><dt>模型显存</dt><dd>${html(config.modelVram)}</dd></div><div><dt>已验证执行方式</dt><dd>${html(config.executionMode)}${config.gpuMemory.count === 2 ? '；两卡不会组成统一显存池' : ''}</dd></div><div><dt>插座功耗范围</dt><dd>${html(config.wallPower)}</dd></div><div><dt>建议电源</dt><dd>${config.recommendedPsuW} W</dd></div><div class="result-price-row"><dt>参考价格</dt><dd><strong class="result-price">${html(config.price)}</strong><small>（配置内价格日期范围：${html(config.priceUpdatedAt)}；逐项日期见配置单）</small></dd></div><div><dt>汇率来源</dt><dd>${config.exchangeSourceUrl ? `<a href="${html(config.exchangeSourceUrl)}" target="_blank" rel="noreferrer">${html(config.exchangeSourceName)}</a>` : html(config.exchangeSourceName)} · ${html(config.exchangeUpdatedAt)}</dd></div></dl></section></div>
     <section class="result-recommendation" aria-label="推荐原因与限制"><h3>推荐原因</h3><ul>${config.recommendationReasons.map((reason) => `<li>${html(reason)}</li>`).join('')}</ul><h3>限制与复核</h3><ul>${config.limitations.map((item) => `<li>${html(item)}</li>`).join('')}</ul></section>
-    ${reviewNotice}<section class="result-skus" aria-labelledby="sku-title"><h3 id="sku-title">完整配置单（价格来源与逐项日期）</h3><div class="sku-table" role="table" aria-label="完整 SKU 与价格">${config.skuItems.map((item) => `<div class="sku-row" role="row"><span role="cell">${html(item.category)}</span><strong role="cell">${html(item.sku)} × ${item.quantity}</strong><span role="cell">${html(item.specification)}</span><span role="cell">${html(item.price)}<small>价格来源：${priceSourceMarkup(item)}</small></span></div>`).join('')}</div></section>
+    ${reviewNotice}<section class="result-skus" aria-labelledby="sku-title"><h3 id="sku-title">完整配置单（价格来源与逐项日期）</h3><div class="sku-table" role="table" aria-label="完整 SKU 与价格">${config.skuItems.map((item) => `<div class="sku-row" role="row"><span role="cell">${html(item.category)}</span><strong role="cell">${html(item.sku)} × ${item.quantity}</strong><span role="cell">${html(item.specification)}</span><span role="cell"><strong class="sku-price">${html(item.price)}</strong><small>价格来源：${priceSourceMarkup(item)}</small></span></div>`).join('')}</div></section>
     <section class="result-actions" aria-label="导出和咨询"><h3>导出与咨询</h3><div><button type="button" data-action="copy-summary">复制摘要</button><button type="button" data-action="print-result">打印配置单</button><button type="button" data-action="download-json">下载 JSON</button><button type="button" data-action="save-local">再次保存到此浏览器</button><button type="button" data-action="clear-local">清除本机配置</button><a class="button-link" href="${html(mailto)}">邮件咨询</a><button type="button" data-action="open-wechat">微信咨询</button></div><textarea id="copy-fallback" class="copy-fallback" hidden readonly aria-label="可手动复制的配置摘要">${html(summary)}</textarea><p class="privacy-note">配置进度已自动保存在此浏览器；邮件仅打开草稿，微信二维码不会上传配置数据。</p></section>
     <dialog id="wechat-dialog" class="wechat-dialog"><button type="button" class="dialog-close" data-action="close-wechat" aria-label="关闭">×</button><h3>微信咨询</h3><img src="../assets/topstier-wechat-qr.jpg" alt="极屿星智微信咨询二维码"><p>请使用微信扫码。此页面不会上传你的配置数据。</p></dialog>
     <p><button type="button" data-action="go-step" data-step="components">返回配件预览</button> <button type="button" data-action="reset-build">开始新的方案</button></p>`;

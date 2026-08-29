@@ -62,16 +62,16 @@ test('component catalog carries compatibility and traceable price metadata', asy
   assert.ok(components.items.filter((item) => item.type === 'cooler').some((item) => Number.isFinite(item.thermalCapacityW) || item.supportedCpuIds?.length));
 });
 
-test('real catalog blocks RDIMM on a consumer board and has valid single and dual builds', async () => {
+test('real catalog blocks a cross-socket build and has valid single and dual builds', async () => {
   const [models, components, rules] = await Promise.all([json('models.json'), json('components.json'), json('compatibility-rules.json')]);
   const byId = new Map(components.items.map((item) => [item.id, item]));
-  const consumerWithRdimm = {
-    gpuIds: ['gpu-rtx-5090-32'], cpuId: 'cpu-ryzen-9-9950x', motherboardId: 'mb-proart-x870e-creator',
-    memoryId: 'ram-fury-renegade-pro-128', storageId: 'ssd-samsung-9100-pro-2tb', psuId: 'psu-prime-tx-1600',
-    caseId: 'case-define-7-xl', coolerId: 'cooler-nh-d15-g2',
+  const crossSocket = {
+    gpuIds: ['gpu-rtx-pro-5000-blackwell-48'], cpuId: 'cpu-xeon-w9-3595x', motherboardId: 'mb-pro-ws-wrx90e-sage',
+    memoryId: 'ram-server-premier-128-rdimm', storageId: 'ssd-lenovo-pcie4-4tb', psuId: 'psu-lenovo-thinkstation-p8-1400',
+    caseId: 'case-lenovo-thinkstation-p8', coolerId: 'cooler-lenovo-p8-thermal-module',
   };
-  const mismatch = evaluateCompatibility(consumerWithRdimm, byId, rules);
-  assert.equal(mismatch.checks.find((check) => check.code === 'memory-buffering').status, 'blocked');
+  const mismatch = evaluateCompatibility(crossSocket, byId, rules);
+  assert.equal(mismatch.checks.find((check) => check.code === 'cpu-socket').status, 'blocked');
 
   const tiers = recommendWorkstationTiers(
     models.items.find((item) => item.id === 'qwen-32b-int4'),
@@ -81,9 +81,9 @@ test('real catalog blocks RDIMM on a consumer board and has valid single and dua
   assert.equal(new Set(['minimum', 'balanced', 'performance'].map((tier) => tiers[tier].build.memoryId)).size, 3);
 
   const dual = {
-    gpuIds: ['gpu-rtx-6000-ada-48', 'gpu-rtx-6000-ada-48'], cpuId: 'cpu-threadripper-7980x', motherboardId: 'mb-pro-ws-trx50-sage',
-    memoryId: 'ram-fury-renegade-pro-128', storageId: 'ssd-samsung-990-pro-4tb', psuId: 'psu-dark-power-pro-13-1600',
-    caseId: 'case-v3000-plus', coolerId: 'cooler-nh-u14s-tr5-sp6',
+    gpuIds: ['gpu-rtx-6000-ada-48', 'gpu-rtx-6000-ada-48'], cpuId: 'cpu-threadripper-pro-9985wx', motherboardId: 'mb-pro-ws-wrx90e-sage',
+    memoryId: 'ram-server-premier-256-rdimm', storageId: 'ssd-samsung-pm9d3a-3-84tb', psuId: 'psu-asus-pro-ws-1600',
+    caseId: 'case-asus-pro-ws-tower', coolerId: 'cooler-asus-pro-ws-aio-360',
   };
   assert.equal(evaluateCompatibility(dual, byId, rules).status, 'valid');
 });
@@ -92,15 +92,15 @@ test('context, concurrency, latency and noise signals change model or hardware r
   const [models, components, rules] = await Promise.all([json('models.json'), json('components.json'), json('compatibility-rules.json')]);
   const model = models.items.find((item) => item.id === 'qwen-32b-int4');
   const quiet = recommendWorkstationTiers(model, profileFromScenario('creator', { contextTokens: 8000, concurrency: 1, noisePriority: 'quiet' }), components.items, rules);
-  const performance = recommendWorkstationTiers(model, profileFromScenario('creator', { contextTokens: 64000, concurrency: 4, noisePriority: 'performance' }), components.items, rules);
+  const performance = recommendWorkstationTiers(model, profileFromScenario('creator', { contextTokens: 128000, concurrency: 4, noisePriority: 'performance' }), components.items, rules);
   assert.notEqual(quiet.minimum.build.coolerId, performance.minimum.build.coolerId);
-  assert.notDeepEqual(quiet.balanced.build.gpuIds, performance.balanced.build.gpuIds);
+  assert.notDeepEqual(quiet.performance.build.gpuIds, performance.performance.build.gpuIds);
   const wearable = rankModels(models.items, profileFromScenario('wearable', { latencyPriority: 'high' }));
   const datacenter = rankModels(models.items, profileFromScenario('datacenter', { concurrency: 8, latencyPriority: 'throughput' }));
   assert.notEqual(wearable[0].id, datacenter[0].id);
 });
 
-test('catalog uses PSU-compatible GPU connector terms and the published TRX50 board form', async () => {
+test('catalog uses PSU-compatible GPU connector terms and the published W790 board form', async () => {
   const components = await json('components.json');
   const itemsById = new Map(components.items.map((item) => [item.id, item]));
   const psuConnectorTypes = new Set(components.items
@@ -109,7 +109,7 @@ test('catalog uses PSU-compatible GPU connector terms and the published TRX50 bo
   for (const gpu of components.items.filter((item) => item.type === 'gpu' && item.powerConnector != null)) {
     assert.ok(psuConnectorTypes.has(gpu.powerConnector), `${gpu.id} has no matching PSU connector type`);
   }
-  assert.equal(itemsById.get('mb-pro-ws-trx50-sage').formFactor, 'CEB');
+  assert.equal(itemsById.get('mb-pro-ws-w790e-sage').formFactor, 'EEB');
 });
 
 test('catalog scene tags make home and office recommendations distinct and explainable', async () => {

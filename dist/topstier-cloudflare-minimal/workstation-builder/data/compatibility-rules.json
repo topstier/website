@@ -1,5 +1,5 @@
 {
-  "version": "2026.08.28",
+  "version": "2026.08.29-commercial",
   "maxGpuCount": 2,
   "tierHeadroom": {
     "minimum": 0.1,
@@ -19,65 +19,65 @@
   "profileRecipeOverrides": {
     "performance": {
       "minimum": {
-        "caseId": "case-7000d-airflow",
-        "coolerId": "cooler-liquid-freezer-iii-360"
+        "caseId": "case-asus-pro-ws-tower",
+        "coolerId": "cooler-asus-pro-ws-aio-360"
       },
       "balanced": {
-        "caseId": "case-v3000-plus",
-        "coolerId": "cooler-icue-link-titan-360-rx"
+        "caseId": "case-supermicro-gpu-4u",
+        "coolerId": "cooler-supermicro-4u-active"
       }
     },
     "quiet": {
       "minimum": {
-        "caseId": "case-define-7-xl",
-        "coolerId": "cooler-nh-d15-g2"
+        "caseId": "case-lenovo-thinkstation-p8",
+        "coolerId": "cooler-lenovo-p8-thermal-module"
       }
     },
     "alwaysOn": {
       "minimum": {
-        "storageId": "ssd-samsung-990-pro-4tb"
+        "storageId": "ssd-samsung-pm9d3a-3-84tb"
       }
     },
     "latency-high": {
       "minimum": {
-        "cpuId": "cpu-core-ultra-9-285k",
-        "motherboardId": "mb-proart-z890-creator",
-        "memoryId": "ram-vengeance-96",
-        "coolerId": "cooler-nh-d15-g2"
+        "cpuId": "cpu-threadripper-pro-9985wx",
+        "motherboardId": "mb-pro-ws-wrx90e-sage",
+        "memoryId": "ram-server-premier-256-rdimm",
+        "coolerId": "cooler-lenovo-p8-thermal-module"
       }
     }
   },
   "recipes": {
     "minimum": {
-      "cpuId": "cpu-ryzen-9-9950x",
-      "motherboardId": "mb-proart-x870e-creator",
-      "memoryId": "ram-fury-renegade-64",
-      "storageId": "ssd-samsung-9100-pro-2tb",
-      "psuId": "psu-prime-tx-1600",
-      "caseId": "case-define-7-xl",
-      "coolerId": "cooler-nh-d15-g2",
+      "cpuId": "cpu-threadripper-pro-9975wx",
+      "motherboardId": "mb-pro-ws-wrx90e-sage",
+      "memoryId": "ram-server-premier-128-rdimm",
+      "storageId": "ssd-lenovo-pcie4-4tb",
+      "psuId": "psu-lenovo-thinkstation-p8-1400",
+      "caseId": "case-lenovo-thinkstation-p8",
+      "coolerId": "cooler-lenovo-p8-thermal-module",
       "performanceGrade": "稳健入门",
       "tradeoff": "以较低整机价和单卡部署为先，内存与存储扩展空间较小。"
     },
     "balanced": {
-      "cpuId": "cpu-core-ultra-9-285k",
-      "motherboardId": "mb-proart-z890-creator",
-      "memoryId": "ram-vengeance-96",
-      "storageId": "ssd-samsung-990-pro-4tb",
-      "psuId": "psu-prime-tx-1600",
-      "caseId": "case-dark-base-pro-901",
-      "coolerId": "cooler-icue-link-titan-360-rx",
+      "cpuId": "cpu-threadripper-pro-9985wx",
+      "motherboardId": "mb-pro-ws-wrx90e-sage",
+      "memoryId": "ram-server-premier-256-rdimm",
+      "storageId": "ssd-samsung-pm9d3a-3-84tb",
+      "psuId": "psu-asus-pro-ws-1600",
+      "caseId": "case-asus-pro-ws-tower",
+      "coolerId": "cooler-asus-pro-ws-aio-360",
       "performanceGrade": "均衡生产力",
       "tradeoff": "提高上下文、素材与并发余量，同时保留安静机箱和单卡易维护性。"
     },
     "performance": {
-      "cpuId": "cpu-threadripper-7980x",
-      "motherboardId": "mb-pro-ws-trx50-sage",
-      "memoryId": "ram-fury-renegade-pro-128",
-      "storageId": "ssd-wd-black-sn850x-4tb",
-      "psuId": "psu-prime-tx-1600",
-      "caseId": "case-v3000-plus",
-      "coolerId": "cooler-nh-u14s-tr5-sp6",
+      "cpuId": "cpu-xeon-w9-3595x",
+      "motherboardId": "mb-pro-ws-w790e-sage",
+      "memoryId": "ram-server-premier-512-rdimm",
+      "storageId": "ssd-kioxia-cd8p-7-68tb",
+      "psuId": "psu-supermicro-2000w-redundant",
+      "caseId": "case-supermicro-gpu-4u",
+      "coolerId": "cooler-supermicro-4u-active",
       "performanceGrade": "专业吞吐",
       "tradeoff": "以 PCIe、RDIMM 与持续负载能力为先；成本、体积和噪声更高。"
     }

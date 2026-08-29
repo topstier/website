@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">Commercial chassis reference</title><desc id="desc">Abstract workstation tower and rack chassis</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10182c"/><stop offset="1" stop-color="#242e5a"/></linearGradient></defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg)"/><rect x="188" y="58" width="196" height="244" rx="16" fill="#0b1124" stroke="#8e9fff" stroke-width="5"/><rect x="416" y="108" width="90" height="144" rx="12" fill="#0b1124" stroke="#71dbbf" stroke-width="5"/><path d="M230 104h112M230 148h112M230 192h112M230 236h112" stroke="#ff9fc9" stroke-width="9" stroke-linecap="round"/><circle cx="450" cy="138" r="9" fill="#71dbbf"/><circle cx="450" cy="170" r="9" fill="#8e9fff"/><circle cx="450" cy="202" r="9" fill="#ff9fc9"/><text x="86" y="42" fill="#f5f4fb" font-family="Arial,sans-serif" font-size="28" font-weight="700">TOWER / 4U RACK</text><text x="86" y="338" fill="#a3a4b5" font-family="Arial,sans-serif" font-size="22">serviceable commercial chassis</text>
+</svg>

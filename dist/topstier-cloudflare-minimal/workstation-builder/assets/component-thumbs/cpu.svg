@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">Professional CPU reference</title><desc id="desc">Abstract workstation processor package</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#121b35"/><stop offset="1" stop-color="#2c2758"/></linearGradient></defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg)"/><g stroke="#8e9fff" stroke-width="7" opacity=".8"><path d="M160 110h-34v140h34M480 110h34v140h-34M230 74v-34M290 74v-34M350 74v-34M410 74v-34M230 286v34M290 286v34M350 286v34M410 286v34" fill="none"/></g><rect x="180" y="92" width="280" height="176" rx="18" fill="#0b1024" stroke="#ff9fc9" stroke-width="5"/><rect x="226" y="132" width="188" height="96" rx="12" fill="#1d2e57"/><path d="M252 160h136M252 186h96" stroke="#71dbbf" stroke-width="10" stroke-linecap="round"/><text x="86" y="78" fill="#f5f4fb" font-family="Arial,sans-serif" font-size="30" font-weight="700">PRO CPU</text><text x="86" y="315" fill="#a3a4b5" font-family="Arial,sans-serif" font-size="22">ECC RDIMM platform</text>
+</svg>

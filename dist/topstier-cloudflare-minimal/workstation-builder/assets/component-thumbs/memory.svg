@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">ECC RDIMM reference</title><desc id="desc">Abstract server memory modules</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#171b3a"/><stop offset="1" stop-color="#123e42"/></linearGradient></defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg)"/><g transform="translate(105 84) rotate(-8)"><rect width="390" height="62" rx="10" fill="#0a1225" stroke="#8e9fff" stroke-width="4"/><path d="M30 18h28v26H30zm50 0h28v26H80zm50 0h28v26h-28zm50 0h28v26h-28zm50 0h28v26h-28zm50 0h28v26h-28z" fill="#71dbbf"/></g><g transform="translate(124 166) rotate(7)"><rect width="390" height="62" rx="10" fill="#0a1225" stroke="#ff9fc9" stroke-width="4"/><path d="M30 18h28v26H30zm50 0h28v26H80zm50 0h28v26h-28zm50 0h28v26h-28zm50 0h28v26h-28zm50 0h28v26h-28z" fill="#8e9fff"/></g><text x="86" y="55" fill="#f5f4fb" font-family="Arial,sans-serif" font-size="30" font-weight="700">ECC RDIMM</text><text x="86" y="315" fill="#a3a4b5" font-family="Arial,sans-serif" font-size="22">server memory · multi-channel</text>
+</svg>

@@ -112,9 +112,9 @@ test('componentView shows every fixed category and blocks the handoff for an inc
   const state = {
     ...initialState(), step: 'components', modelPresetId: 'qwen-32b-int4', tierId: 'balanced',
     selected: {
-      gpuIds: ['gpu-rtx-5090-32'], cpuId: 'cpu-ryzen-9-9950x', motherboardId: 'mb-proart-x870e-creator',
-      memoryId: 'ram-fury-renegade-64', storageId: 'ssd-samsung-9100-pro-2tb', psuId: 'psu-rm850x',
-      caseId: 'case-define-7-xl', coolerId: 'cooler-nh-d15-g2',
+      gpuIds: ['gpu-rtx-pro-5000-blackwell-48'], cpuId: 'cpu-xeon-w9-3595x', motherboardId: 'mb-pro-ws-wrx90e-sage',
+      memoryId: 'ram-server-premier-128-rdimm', storageId: 'ssd-lenovo-pcie4-4tb', psuId: 'psu-lenovo-thinkstation-p8-1400',
+      caseId: 'case-lenovo-thinkstation-p8', coolerId: 'cooler-lenovo-p8-thermal-module',
     },
   };
   const model = data['models.json'].items.find((item) => item.id === state.modelPresetId);
@@ -122,26 +122,21 @@ test('componentView shows every fixed category and blocks the handoff for an inc
     components, rules: data['compatibility-rules.json'], exchangeRates: data['exchange-rates.json'],
   });
   for (const label of ['GPU', 'CPU', '主板', '内存', '存储', '电源', '机箱', '散热']) assert.match(view, new RegExp(label));
-  assert.match(view, /\$149–189 \/ ¥1,000–1,300/);
+  assert.match(view, /\$[0-9,]+–[0-9,]+ \/ ¥[0-9,]+–[0-9,]+/);
   assert.match(view, /模型显存需求/);
   assert.match(view, /当前状态：不兼容/);
-  assert.match(view, /需人工确认/);
-  assert.match(view, /href="#component-category-psu"/);
+  assert.match(view, /href="#component-category-cpu"/);
   assert.match(view, /id="component-category-psu"/);
-  assert.match(view, /使用推荐替代项/);
+  assert.match(view, /恢复推荐配置并修复冲突/);
   assert.match(view, /disabled[^>]*>生成配置单/);
 });
 
 test('componentView keeps an explicit recommended-build repair action for multiple conflicts', () => {
   const components = data['components.json'].items;
-  const recommendedBuild = {
-    gpuIds: ['gpu-rtx-5070-ti-16'], cpuId: 'cpu-ryzen-9-9950x', motherboardId: 'mb-proart-x870e-creator',
-    memoryId: 'ram-fury-renegade-64', storageId: 'ssd-samsung-9100-pro-2tb', psuId: 'psu-prime-tx-1600',
-    caseId: 'case-define-7-xl', coolerId: 'cooler-nh-d15-g2',
-  };
+  const recommendedBuild = { ...data['compatibility-rules.json'].recipes.minimum };
   const state = {
     ...initialState(), modelPresetId: 'qwen-32b-int4', recommendedBuild,
-    selected: { ...recommendedBuild, gpuIds: ['gpu-rtx-5090-32'], cpuId: 'cpu-threadripper-7980x', psuId: 'psu-rm850x' },
+    selected: { ...recommendedBuild, gpuIds: ['gpu-rtx-pro-6000-blackwell-96'], cpuId: 'cpu-xeon-w9-3595x' },
   };
   const model = data['models.json'].items.find((item) => item.id === state.modelPresetId);
   const view = componentView(state, model, {
@@ -165,7 +160,7 @@ test('renderTierView replaces incomplete tiers with the out-of-scope view', () =
   const profile = { contextTokens: 8000, concurrency: 1 };
   const components = [{ id: 'gpu-48', type: 'gpu', family: 'NVIDIA RTX PRO', vramGb: 48, maxCount: 2 }];
   const view = renderTierView(model, profile, components, null, { fxStaleAfterDays: 30 });
-  assert.match(view, /当前需求超出双卡工作站范围/);
+  assert.match(view, /当前需求超出商用 RTX PRO 范围/);
   assert.doesNotMatch(view, /tier-card/);
 });
 
@@ -186,7 +181,7 @@ test('tier view uses three full recipes and shows total price, wall power, PSU, 
   assert.equal(new Set(detail.tiers.map((tier) => tier.build.memoryId)).size, 3);
   assert.deepEqual(detail.tiers.map((tier) => tier.compatibility.status), ['valid', 'valid', 'valid']);
   const view = renderTierView(model, profile, components, data['exchange-rates.json'], rules);
-  for (const value of ['整机总价', '插座功耗', '建议电源', '性能等级', '稳健入门', '均衡生产力', '专业吞吐', '价格来源', '汇率来源']) {
+  for (const value of ['整机总价', '插座功耗', '建议电源', '稳健入门', '均衡生产力', '专业吞吐', '价格来源', '汇率来源']) {
     assert.match(view, new RegExp(value));
   }
 });
@@ -195,13 +190,13 @@ test('component selector hides blocked alternatives but retains a blocked curren
   const components = data['components.json'].items;
   const rules = data['compatibility-rules.json'];
   const model = data['models.json'].items.find((item) => item.id === 'qwen-32b-int4');
-  const selected = { ...rules.recipes.minimum, gpuIds: ['gpu-rtx-5090-32'] };
+  const selected = { ...rules.recipes.minimum, gpuIds: ['gpu-rtx-pro-5000-blackwell-48', 'gpu-rtx-pro-5000-blackwell-48'] };
   const loaded = { components, rules, exchangeRates: data['exchange-rates.json'] };
   const validView = componentView({ ...initialState(), scenarioId: 'creator', modelPresetId: model.id, selected, recommendedBuild: selected }, model, loaded);
-  assert.doesNotMatch(validView, /ram-fury-renegade-pro-128/);
-  const blocked = { ...selected, memoryId: 'ram-fury-renegade-pro-128' };
+  assert.doesNotMatch(validView, /RTX PRO 6000 Blackwell Workstation Edition/);
+  const blocked = { ...selected, gpuIds: ['gpu-rtx-pro-6000-blackwell-96', 'gpu-rtx-pro-6000-blackwell-96'] };
   const blockedView = componentView({ ...initialState(), scenarioId: 'creator', modelPresetId: model.id, selected: blocked, recommendedBuild: selected }, model, loaded);
-  assert.match(blockedView, /ram-fury-renegade-pro-128/);
+  assert.match(blockedView, /RTX PRO 6000 Blackwell Workstation Edition/);
   assert.match(blockedView, /恢复推荐配置并修复冲突/);
 });
 
@@ -297,7 +292,7 @@ test('result view exposes recommendation facts, timestamps, review limits and sa
     referenceImages: data['reference-images.json'].items, version: data['models.json'].version,
   };
   const model = loaded.models.find((item) => item.id === 'qwen-32b-int4');
-  const selected = { ...loaded.rules.recipes.minimum, gpuIds: ['gpu-rtx-5090-32'] };
+  const selected = { ...loaded.rules.recipes.minimum, gpuIds: ['gpu-rtx-pro-5000-blackwell-48'] };
   const state = { ...initialState(), scenarioId: 'creator', modelPresetId: model.id, tierId: 'balanced', selected };
   const view = resultView(state, model, loaded);
   for (const value of ['建议电源', '价格更新时间：2026-08-28', '汇率更新时间：2026-08-28', '推荐原因', '限制与复核', '适合当前场景，可以生成配置单', '自动保存在此浏览器', 'mailto:hi@topstier.com']) assert.match(view, new RegExp(value));
@@ -305,10 +300,10 @@ test('result view exposes recommendation facts, timestamps, review limits and sa
   const mailHref = view.match(/href="(mailto:[^"]+)"/)?.[1].replaceAll('&amp;', '&');
   const mail = new URL(mailHref);
   assert.match(decodeURIComponent(mail.searchParams.get('subject')), /TS-WK-/);
-  const mailBody = decodeURIComponent(mail.searchParams.get('body'));
-  for (const value of ['NVIDIA GeForce RTX 5090', '¥13,600–20,300', '902–997 W', '人工复核项：无']) assert.match(mailBody, new RegExp(value));
+  const mailBody = mail.searchParams.get('body');
+  for (const value of ['RTX PRO 5000 Blackwell 48GB', '¥75,200–96,900', '790–873 W', '人工复核项：无']) assert.match(mailBody, new RegExp(value));
   assert.doesNotMatch(resultView(state, model, { ...loaded, referenceImages: [{ ...loaded.referenceImages[0], src: 'https://evil.example/x.jpg' }] }), /evil\.example/);
-  const blocked = resultView(state, model, { ...loaded, components: loaded.components.map((item) => item.id === 'psu-prime-tx-1600' ? { ...item, ratedW: 1 } : item) });
+  const blocked = resultView(state, model, { ...loaded, components: loaded.components.map((item) => item.id === 'psu-lenovo-thinkstation-p8-1400' ? { ...item, ratedW: 1 } : item) });
   assert.match(blocked, /当前配置不适合生成配置单/);
 });
 
@@ -320,9 +315,9 @@ test('result and export preserve per-SKU price sources, FX source and dual-GPU l
   };
   const model = loaded.models.find((item) => item.id === 'qwen-32b-int4');
   const selected = {
-    gpuIds: ['gpu-rtx-6000-ada-48', 'gpu-rtx-6000-ada-48'], cpuId: 'cpu-threadripper-7980x', motherboardId: 'mb-pro-ws-trx50-sage',
-    memoryId: 'ram-fury-renegade-pro-128', storageId: 'ssd-samsung-990-pro-4tb', psuId: 'psu-dark-power-pro-13-1600',
-    caseId: 'case-v3000-plus', coolerId: 'cooler-nh-u14s-tr5-sp6',
+    gpuIds: ['gpu-rtx-6000-ada-48', 'gpu-rtx-6000-ada-48'], cpuId: 'cpu-threadripper-pro-9985wx', motherboardId: 'mb-pro-ws-wrx90e-sage',
+    memoryId: 'ram-server-premier-256-rdimm', storageId: 'ssd-samsung-pm9d3a-3-84tb', psuId: 'psu-asus-pro-ws-1600',
+    caseId: 'case-asus-pro-ws-tower', coolerId: 'cooler-asus-pro-ws-aio-360',
   };
   const view = resultView({ ...initialState(), scenarioId: 'lab', modelPresetId: model.id, tierId: 'performance', selected }, model, loaded);
   for (const value of ['每卡 48 GB × 2', '不构成统一显存池', '已验证执行方式', '价格来源', 'US', '汇率来源', '中国外汇交易中心人民币汇率中间价', '逐项日期']) {

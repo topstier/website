@@ -1,127 +1,98 @@
 {
-  "version": "2026.08.28",
+  "version": "2026.08.29-commercial",
+  "platformReferences": [
+    {
+      "id": "dgx-spark",
+      "name": "NVIDIA DGX Spark",
+      "kind": "一体式 AI 节点",
+      "image": "assets/reference-builds/edge-compact.jpg",
+      "summary": "GB10 Grace Blackwell · 128 GB 统一内存 · 240 W 外置电源",
+      "note": "作为小型边缘节点参考：CPU、GPU、内存与散热是整机一体化设计，不拆成消费级 PC 配件。",
+      "sourceUrl": "https://www.nvidia.com/en-us/products/workstations/dgx-spark/"
+    },
+    {
+      "id": "thinkstation-p8",
+      "name": "Lenovo ThinkStation P8",
+      "kind": "商用塔式工作站",
+      "image": "assets/reference-builds/dual-gpu-pro.jpg",
+      "summary": "Threadripper PRO · RTX PRO · ECC RDIMM · 1000/1400 W",
+      "note": "作为可维护塔式节点参考：专业 GPU、ECC RDIMM、WRX90 平台与商用电源。",
+      "sourceUrl": "https://techtoday.lenovo.com/sites/default/files/2026-05/ThinkStation_P8_datasheet.pdf"
+    }
+  ],
   "items": [
-    {
-      "id": "gpu-rtx-5070-ti-16",
-      "type": "gpu",
-      "vendor": "NVIDIA",
-      "family": "NVIDIA GeForce RTX",
-      "model": "GeForce RTX 5070 Ti",
-      "vramGb": 16,
-      "tgpW": 300,
-      "transientFactor": 1.25,
-      "maxCount": 2,
-      "lengthMm": null,
-      "slots": null,
-      "powerConnector": "12V-2x6",
-      "interface": "PCI Express 5.0 x16",
-      "specs": {
-        "memory": "16 GB GDDR7",
-        "displayOutputs": "Board-partner dependent"
-      },
-      "sourceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/",
-      "price": {
-        "minUsd": 749,
-        "maxUsd": 999,
-        "region": "US",
-        "sourceName": "NVIDIA launch MSRP and US authorized-retailer snapshot",
-        "sourceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5070-family/",
-        "updatedAt": "2026-08-28"
-      },
-      "heightMm": null,
-      "heightClass": "full-height",
-      "minPcieLanes": 8
-    },
-    {
-      "id": "gpu-rtx-5090-32",
-      "type": "gpu",
-      "vendor": "NVIDIA",
-      "family": "NVIDIA GeForce RTX",
-      "model": "GeForce RTX 5090 Founders Edition",
-      "vramGb": 32,
-      "tgpW": 575,
-      "transientFactor": 1.25,
-      "maxCount": 2,
-      "lengthMm": 304,
-      "slots": 2,
-      "powerConnector": "12V-2x6",
-      "interface": "PCI Express 5.0 x16",
-      "specs": {
-        "memory": "32 GB GDDR7",
-        "displayOutputs": "3x DisplayPort 2.1b, 1x HDMI 2.1b"
-      },
-      "sourceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
-      "price": {
-        "minUsd": 1999,
-        "maxUsd": 2999,
-        "region": "US",
-        "sourceName": "NVIDIA MSRP and US authorized-retailer snapshot",
-        "sourceUrl": "https://www.nvidia.com/en-us/geforce/graphics-cards/50-series/rtx-5090/",
-        "updatedAt": "2026-08-28"
-      },
-      "heightMm": 137,
-      "heightClass": "full-height",
-      "minPcieLanes": 8
-    },
     {
       "id": "gpu-rtx-pro-4000-blackwell-24",
       "type": "gpu",
       "vendor": "NVIDIA",
       "family": "NVIDIA RTX PRO",
       "model": "RTX PRO 4000 Blackwell",
+      "shortLabel": "RTX PRO 4000 · 24 GB",
+      "shortSpec": "24 GB ECC · 140 W · 单槽",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/gpu.svg",
       "vramGb": 24,
       "tgpW": 140,
       "transientFactor": 1.2,
       "maxCount": 2,
-      "lengthMm": null,
+      "lengthMm": 241,
       "slots": 1,
-      "powerConnector": null,
+      "powerConnector": "8-pin",
       "interface": "PCI Express 5.0 x16",
-      "specs": {
-        "memory": "24 GB GDDR7 ECC",
-        "displayOutputs": "4x Mini DisplayPort 2.1b"
-      },
-      "sourceUrl": "https://www.nvidia.com/content/dam/en-zz/Solutions/design-visualization/quadro-product-literature/workstation-datasheet-blackwell-rtx-pro-4000-nvidia-3662515.pdf",
-      "price": {
-        "minUsd": 1999,
-        "maxUsd": 2499,
-        "region": "US",
-        "sourceName": "NVIDIA professional-channel US price snapshot; no specific public official price page found",
-        "sourceUrl": null,
-        "updatedAt": "2026-08-28"
-      },
-      "heightMm": 111.15,
+      "specs": { "memory": "24 GB GDDR7 ECC", "displayOutputs": "4x Mini DisplayPort 2.1" },
+      "sourceUrl": "https://www.nvidia.com/en-us/products/workstations/rtx-pro-4000/",
+      "price": { "minUsd": 1999, "maxUsd": 2499, "region": "US", "sourceName": "NVIDIA professional-channel price snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" },
+      "heightMm": 111,
       "heightClass": "full-height",
       "minPcieLanes": 8
     },
     {
-      "id": "gpu-rtx-5000-ada-32",
+      "id": "gpu-rtx-pro-5000-blackwell-48",
       "type": "gpu",
       "vendor": "NVIDIA",
       "family": "NVIDIA RTX PRO",
-      "model": "RTX 5000 Ada Generation",
-      "vramGb": 32,
-      "tgpW": 250,
+      "model": "RTX PRO 5000 Blackwell 48GB",
+      "shortLabel": "RTX PRO 5000 · 48 GB",
+      "shortSpec": "48 GB ECC · 300 W · 双槽",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/gpu.svg",
+      "vramGb": 48,
+      "tgpW": 300,
       "transientFactor": 1.2,
       "maxCount": 2,
-      "lengthMm": 266.7,
+      "lengthMm": 267,
       "slots": 2,
-      "powerConnector": "12VHPWR",
-      "interface": "PCI Express 4.0 x16",
-      "specs": {
-        "memory": "32 GB GDDR6 ECC",
-        "displayOutputs": "4x DisplayPort 1.4a"
-      },
-      "sourceUrl": "https://www.nvidia.com/en-us/design-visualization/rtx-5000/",
-      "price": {
-        "minUsd": 3499,
-        "maxUsd": 4499,
-        "region": "US",
-        "sourceName": "NVIDIA professional-channel US price snapshot; no specific public official price page found",
-        "sourceUrl": null,
-        "updatedAt": "2026-08-28"
-      },
-      "heightMm": 111.76,
+      "powerConnector": "12V-2x6",
+      "interface": "PCI Express 5.0 x16",
+      "specs": { "memory": "48 GB GDDR7 ECC", "displayOutputs": "4x DisplayPort 2.1" },
+      "sourceUrl": "https://www.nvidia.com/en-us/products/workstations/rtx-pro-5000/",
+      "price": { "minUsd": 3999, "maxUsd": 4999, "region": "US", "sourceName": "NVIDIA professional-channel price snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" },
+      "heightMm": 112,
+      "heightClass": "full-height",
+      "minPcieLanes": 8
+    },
+    {
+      "id": "gpu-rtx-pro-5000-blackwell-72",
+      "type": "gpu",
+      "vendor": "NVIDIA",
+      "family": "NVIDIA RTX PRO",
+      "model": "RTX PRO 5000 Blackwell 72GB",
+      "shortLabel": "RTX PRO 5000 · 72 GB",
+      "shortSpec": "72 GB ECC · 300 W · 双槽",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/gpu.svg",
+      "vramGb": 72,
+      "tgpW": 300,
+      "transientFactor": 1.2,
+      "maxCount": 2,
+      "lengthMm": 267,
+      "slots": 2,
+      "powerConnector": "12V-2x6",
+      "interface": "PCI Express 5.0 x16",
+      "specs": { "memory": "72 GB GDDR7 ECC", "displayOutputs": "4x DisplayPort 2.1" },
+      "sourceUrl": "https://www.nvidia.com/en-us/products/workstations/rtx-pro-5000/",
+      "price": { "minUsd": 5999, "maxUsd": 6999, "region": "US", "sourceName": "NVIDIA professional-channel price snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" },
+      "heightMm": 112,
       "heightClass": "full-height",
       "minPcieLanes": 8
     },
@@ -131,28 +102,47 @@
       "vendor": "NVIDIA",
       "family": "NVIDIA RTX PRO",
       "model": "RTX 6000 Ada Generation",
+      "shortLabel": "RTX 6000 Ada · 48 GB",
+      "shortSpec": "48 GB ECC · 300 W · 双槽",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/gpu.svg",
       "vramGb": 48,
       "tgpW": 300,
       "transientFactor": 1.2,
       "maxCount": 2,
-      "lengthMm": 266.7,
+      "lengthMm": 267,
       "slots": 2,
       "powerConnector": "12VHPWR",
       "interface": "PCI Express 4.0 x16",
-      "specs": {
-        "memory": "48 GB GDDR6 ECC",
-        "displayOutputs": "4x DisplayPort 1.4a"
-      },
+      "specs": { "memory": "48 GB GDDR6 ECC", "displayOutputs": "4x DisplayPort 1.4a" },
       "sourceUrl": "https://www.nvidia.com/en-us/design-visualization/rtx-6000/",
-      "price": {
-        "minUsd": 5999,
-        "maxUsd": 7999,
-        "region": "US",
-        "sourceName": "NVIDIA professional-channel US price snapshot; no specific public official price page found",
-        "sourceUrl": null,
-        "updatedAt": "2026-08-28"
-      },
-      "heightMm": 111.76,
+      "price": { "minUsd": 5999, "maxUsd": 7999, "region": "US", "sourceName": "NVIDIA professional-channel price snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" },
+      "heightMm": 112,
+      "heightClass": "full-height",
+      "minPcieLanes": 8
+    },
+    {
+      "id": "gpu-rtx-pro-6000-blackwell-maxq-96",
+      "type": "gpu",
+      "vendor": "NVIDIA",
+      "family": "NVIDIA RTX PRO",
+      "model": "RTX PRO 6000 Blackwell Max-Q",
+      "shortLabel": "RTX PRO 6000 Max-Q · 96 GB",
+      "shortSpec": "96 GB ECC · 300 W · 双槽",
+      "commercialClass": "server",
+      "image": "assets/component-thumbs/gpu.svg",
+      "vramGb": 96,
+      "tgpW": 300,
+      "transientFactor": 1.2,
+      "maxCount": 2,
+      "lengthMm": 267,
+      "slots": 2,
+      "powerConnector": "12V-2x6",
+      "interface": "PCI Express 5.0 x16",
+      "specs": { "memory": "96 GB GDDR7 ECC", "displayOutputs": "4x DisplayPort 2.1" },
+      "sourceUrl": "https://www.nvidia.com/en-us/products/workstations/rtx-pro-6000-blackwell/",
+      "price": { "minUsd": 12000, "maxUsd": 14000, "region": "US", "sourceName": "NVIDIA professional-channel price snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" },
+      "heightMm": 112,
       "heightClass": "full-height",
       "minPcieLanes": 8
     },
@@ -162,932 +152,400 @@
       "vendor": "NVIDIA",
       "family": "NVIDIA RTX PRO",
       "model": "RTX PRO 6000 Blackwell Workstation Edition",
+      "shortLabel": "RTX PRO 6000 · 96 GB",
+      "shortSpec": "96 GB ECC · 600 W · 双槽",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/gpu.svg",
       "vramGb": 96,
       "tgpW": 600,
       "transientFactor": 1.2,
-      "maxCount": 2,
-      "lengthMm": 304.8,
+      "maxCount": 1,
+      "lengthMm": 305,
       "slots": 2,
       "powerConnector": "12V-2x6",
       "interface": "PCI Express 5.0 x16",
-      "specs": {
-        "memory": "96 GB GDDR7 ECC",
-        "displayOutputs": "4x DisplayPort 2.1"
-      },
+      "specs": { "memory": "96 GB GDDR7 ECC", "displayOutputs": "4x DisplayPort 2.1" },
       "sourceUrl": "https://marketplace.nvidia.com/en-us/enterprise/laptops-workstations/nvidia-rtx-pro-6000-blackwell-workstation-edition/",
-      "price": {
-        "minUsd": 16000,
-        "maxUsd": 16000,
-        "region": "US",
-        "sourceName": "NVIDIA Marketplace",
-        "sourceUrl": "https://marketplace.nvidia.com/en-us/enterprise/laptops-workstations/nvidia-rtx-pro-6000-blackwell-workstation-edition/",
-        "updatedAt": "2026-08-28"
-      },
+      "price": { "minUsd": 16000, "maxUsd": 18000, "region": "US", "sourceName": "NVIDIA Marketplace price snapshot", "sourceUrl": "https://marketplace.nvidia.com/en-us/enterprise/laptops-workstations/nvidia-rtx-pro-6000-blackwell-workstation-edition/", "updatedAt": "2026-08-28" },
       "heightMm": 137,
       "heightClass": "full-height",
       "minPcieLanes": 8
     },
     {
-      "id": "cpu-ryzen-9-9950x",
+      "id": "cpu-threadripper-pro-9975wx",
       "type": "cpu",
       "vendor": "AMD",
-      "model": "Ryzen 9 9950X",
-      "socket": "AM5",
-      "peakW": 230,
-      "specs": {
-        "cores": 16,
-        "threads": 32,
-        "tdpW": 170,
-        "pcie": "PCIe 5.0"
-      },
-      "sourceUrl": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9950x.html",
-      "price": {
-        "minUsd": 599,
-        "maxUsd": 649,
-        "region": "US",
-        "sourceName": "AMD MSRP / US retail snapshot",
-        "sourceUrl": "https://www.amd.com/en/products/processors/desktops/ryzen/9000-series/amd-ryzen-9-9950x.html",
-        "updatedAt": "2026-08-28"
-      },
-      "memoryChannels": 2
-    },
-    {
-      "id": "cpu-threadripper-7980x",
-      "type": "cpu",
-      "vendor": "AMD",
-      "model": "Ryzen Threadripper 7980X",
+      "model": "Ryzen Threadripper PRO 9975WX",
+      "shortLabel": "Threadripper PRO 9975WX",
+      "shortSpec": "32 核 · sTR5 · 350 W",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/cpu.svg",
       "socket": "sTR5",
       "peakW": 350,
-      "specs": {
-        "cores": 64,
-        "threads": 128,
-        "tdpW": 350,
-        "pcie": "PCIe 5.0"
-      },
-      "sourceUrl": "https://www.amd.com/en/products/processors/desktops/ryzen-threadripper/7000-series/amd-ryzen-threadripper-7980x.html",
-      "price": {
-        "minUsd": 4699,
-        "maxUsd": 4999,
-        "region": "US",
-        "sourceName": "AMD MSRP / US retail snapshot",
-        "sourceUrl": "https://www.amd.com/en/products/processors/desktops/ryzen-threadripper/7000-series/amd-ryzen-threadripper-7980x.html",
-        "updatedAt": "2026-08-28"
-      },
-      "memoryChannels": 4
+      "specs": { "cores": 32, "threads": 64, "memory": "DDR5 ECC RDIMM" },
+      "sourceUrl": "https://www.amd.com/en/products/processors/workstations/ryzen-threadripper-pro/9000-series/amd-ryzen-threadripper-pro-9975wx.html",
+      "price": { "minUsd": 2999, "maxUsd": 3499, "region": "US", "sourceName": "AMD professional-channel price snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" },
+      "memoryChannels": 8
     },
     {
-      "id": "cpu-core-ultra-9-285k",
+      "id": "cpu-threadripper-pro-9985wx",
       "type": "cpu",
-      "vendor": "Intel",
-      "model": "Core Ultra 9 Processor 285K",
-      "socket": "LGA1851",
-      "peakW": 250,
-      "specs": {
-        "cores": 24,
-        "threads": 24,
-        "basePowerW": 125,
-        "maximumTurboPowerW": 250
-      },
-      "sourceUrl": "https://www.intel.com/content/www/us/en/products/sku/241060/intel-core-ultra-9-processor-285k-36m-cache-up-to-5-70-ghz/specifications.html",
-      "price": {
-        "minUsd": 589,
-        "maxUsd": 629,
-        "region": "US",
-        "sourceName": "Intel recommended customer price / US retail snapshot",
-        "sourceUrl": "https://www.intel.com/content/www/us/en/products/sku/241060/intel-core-ultra-9-processor-285k-36m-cache-up-to-5-70-ghz/specifications.html",
-        "updatedAt": "2026-08-28"
-      },
-      "memoryChannels": 2
+      "vendor": "AMD",
+      "model": "Ryzen Threadripper PRO 9985WX",
+      "shortLabel": "Threadripper PRO 9985WX",
+      "shortSpec": "64 核 · sTR5 · 350 W",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/cpu.svg",
+      "socket": "sTR5",
+      "peakW": 350,
+      "specs": { "cores": 64, "threads": 128, "memory": "DDR5 ECC RDIMM" },
+      "sourceUrl": "https://www.amd.com/en/products/processors/workstations/ryzen-threadripper-pro/9000-series/amd-ryzen-threadripper-pro-9985wx.html",
+      "price": { "minUsd": 5499, "maxUsd": 6499, "region": "US", "sourceName": "AMD professional-channel price snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" },
+      "memoryChannels": 8
     },
     {
       "id": "cpu-xeon-w9-3595x",
       "type": "cpu",
       "vendor": "Intel",
       "model": "Xeon w9-3595X",
+      "shortLabel": "Xeon w9-3595X",
+      "shortSpec": "60 核 · LGA4677 · 350 W",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/cpu.svg",
       "socket": "LGA4677",
-      "peakW": 385,
-      "specs": {
-        "cores": 60,
-        "threads": 120,
-        "basePowerW": 350,
-        "maximumTurboPowerW": 385
-      },
+      "peakW": 350,
+      "specs": { "cores": 60, "threads": 120, "memory": "DDR5 ECC RDIMM" },
       "sourceUrl": "https://www.intel.com/content/www/us/en/products/sku/240955/intel-xeon-w9-3595x-processor-112-5m-cache-2-00-ghz/specifications.html",
-      "price": {
-        "minUsd": 5799,
-        "maxUsd": 6199,
-        "region": "US",
-        "sourceName": "Intel recommended customer price / US retail snapshot",
-        "sourceUrl": "https://www.intel.com/content/www/us/en/products/sku/240955/intel-xeon-w9-3595x-processor-112-5m-cache-2-00-ghz/specifications.html",
-        "updatedAt": "2026-08-28"
-      },
+      "price": { "minUsd": 5799, "maxUsd": 6199, "region": "US", "sourceName": "Intel professional-channel price snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" },
       "memoryChannels": 8
     },
     {
-      "id": "mb-proart-x870e-creator",
+      "id": "mb-pro-ws-wrx90e-sage",
       "type": "motherboard",
       "vendor": "ASUS",
-      "model": "ProArt X870E-CREATOR WIFI",
-      "socket": "AM5",
-      "memoryType": "DDR5",
-      "pcieSlots": 2,
-      "formFactor": "ATX",
-      "specs": {
-        "chipset": "AMD X870E",
-        "memorySlots": 4,
-        "storage": "4x M.2"
-      },
-      "sourceUrl": "https://www.asus.com/motherboards-components/motherboards/proart/proart-x870e-creator-wifi/",
-      "price": {
-        "minUsd": 469,
-        "maxUsd": 549,
-        "region": "US",
-        "sourceName": "ASUS US store / channel price snapshot",
-        "sourceUrl": "https://www.asus.com/motherboards-components/motherboards/proart/proart-x870e-creator-wifi/",
-        "updatedAt": "2026-08-28"
-      },
-      "memorySlots": 4,
-      "memoryChannels": 2,
-      "maxMemoryGb": 192,
-      "supportedMemoryBuffering": [
-        "UDIMM"
-      ],
-      "supportedEcc": [
-        false,
-        true
-      ],
-      "gpuSlots": [
-        {
-          "position": 1,
-          "electricalLanes": 8
-        },
-        {
-          "position": 4,
-          "electricalLanes": 8
-        }
-      ],
-      "availableCpuPcieLanes": 16
-    },
-    {
-      "id": "mb-pro-ws-trx50-sage",
-      "type": "motherboard",
-      "vendor": "ASUS",
-      "model": "Pro WS TRX50-SAGE WIFI",
+      "model": "Pro WS WRX90E-SAGE SE",
+      "shortLabel": "ASUS Pro WS WRX90E-SAGE",
+      "shortSpec": "WRX90 · EEB · 8 通道 RDIMM",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/motherboard.svg",
       "socket": "sTR5",
       "memoryType": "DDR5",
-      "pcieSlots": 3,
-      "formFactor": "CEB",
-      "specs": {
-        "chipset": "AMD TRX50",
-        "memorySlots": 4,
-        "storage": "3x M.2"
-      },
-      "sourceUrl": "https://www.asus.com/motherboards-components/motherboards/workstation/pro-ws-trx50-sage-wifi/",
-      "price": {
-        "minUsd": 799,
-        "maxUsd": 999,
-        "region": "US",
-        "sourceName": "ASUS US store / channel price snapshot",
-        "sourceUrl": "https://www.asus.com/motherboards-components/motherboards/workstation/pro-ws-trx50-sage-wifi/",
-        "updatedAt": "2026-08-28"
-      },
-      "memorySlots": 4,
-      "memoryChannels": 4,
+      "memorySlots": 8,
+      "memoryChannels": 8,
       "maxMemoryGb": 1024,
-      "supportedMemoryBuffering": [
-        "RDIMM"
-      ],
-      "supportedEcc": [
-        true
-      ],
-      "gpuSlots": [
-        {
-          "position": 1,
-          "electricalLanes": 16
-        },
-        {
-          "position": 4,
-          "electricalLanes": 16
-        },
-        {
-          "position": 7,
-          "electricalLanes": 8
-        }
-      ],
-      "availableCpuPcieLanes": 40
+      "supportedMemoryBuffering": ["RDIMM"],
+      "supportedEcc": [true],
+      "formFactor": "EEB",
+      "gpuSlots": [{ "position": 1, "electricalLanes": 16 }, { "position": 3, "electricalLanes": 16 }, { "position": 5, "electricalLanes": 16 }, { "position": 7, "electricalLanes": 16 }],
+      "availableCpuPcieLanes": 64,
+      "specs": { "chipset": "AMD WRX90", "network": "10GbE" },
+      "sourceUrl": "https://www.asus.com/motherboards-components/motherboards/workstation/pro-ws-wrx90e-sage-se/",
+      "price": { "minUsd": 899, "maxUsd": 1199, "region": "US", "sourceName": "ASUS Pro WS channel price snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
     },
     {
       "id": "mb-pro-ws-w790e-sage",
       "type": "motherboard",
       "vendor": "ASUS",
       "model": "Pro WS W790E-SAGE SE",
+      "shortLabel": "ASUS Pro WS W790E-SAGE",
+      "shortSpec": "W790 · EEB · 8 通道 RDIMM",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/motherboard.svg",
       "socket": "LGA4677",
       "memoryType": "DDR5",
-      "pcieSlots": 7,
-      "formFactor": "EEB",
-      "specs": {
-        "chipset": "Intel W790",
-        "memorySlots": 8,
-        "storage": "4x M.2"
-      },
-      "sourceUrl": "https://www.asus.com/motherboards-components/motherboards/workstation/pro-ws-w790e-sage-se/",
-      "price": {
-        "minUsd": 999,
-        "maxUsd": 1299,
-        "region": "US",
-        "sourceName": "ASUS US store / channel price snapshot",
-        "sourceUrl": "https://www.asus.com/motherboards-components/motherboards/workstation/pro-ws-w790e-sage-se/",
-        "updatedAt": "2026-08-28"
-      },
       "memorySlots": 8,
       "memoryChannels": 8,
       "maxMemoryGb": 2048,
-      "supportedMemoryBuffering": [
-        "RDIMM"
-      ],
-      "supportedEcc": [
-        true
-      ],
-      "gpuSlots": [
-        {
-          "position": 1,
-          "electricalLanes": 16
-        },
-        {
-          "position": 3,
-          "electricalLanes": 16
-        },
-        {
-          "position": 5,
-          "electricalLanes": 16
-        },
-        {
-          "position": 7,
-          "electricalLanes": 16
-        }
-      ],
-      "availableCpuPcieLanes": 64
+      "supportedMemoryBuffering": ["RDIMM"],
+      "supportedEcc": [true],
+      "formFactor": "EEB",
+      "gpuSlots": [{ "position": 1, "electricalLanes": 16 }, { "position": 3, "electricalLanes": 16 }, { "position": 5, "electricalLanes": 16 }, { "position": 7, "electricalLanes": 16 }],
+      "availableCpuPcieLanes": 64,
+      "specs": { "chipset": "Intel W790", "network": "10GbE" },
+      "sourceUrl": "https://www.asus.com/motherboards-components/motherboards/workstation/pro-ws-w790e-sage-se/",
+      "price": { "minUsd": 999, "maxUsd": 1299, "region": "US", "sourceName": "ASUS Pro WS channel price snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
     },
     {
-      "id": "mb-proart-z890-creator",
-      "type": "motherboard",
-      "vendor": "ASUS",
-      "model": "ProArt Z890-CREATOR WIFI",
-      "socket": "LGA1851",
-      "memoryType": "DDR5",
-      "pcieSlots": 2,
-      "formFactor": "ATX",
-      "specs": {
-        "chipset": "Intel Z890",
-        "memorySlots": 4,
-        "storage": "5x M.2"
-      },
-      "sourceUrl": "https://www.asus.com/motherboards-components/motherboards/proart/proart-z890-creator-wifi/",
-      "price": {
-        "minUsd": 549,
-        "maxUsd": 649,
-        "region": "US",
-        "sourceName": "ASUS US store / channel price snapshot",
-        "sourceUrl": "https://www.asus.com/motherboards-components/motherboards/proart/proart-z890-creator-wifi/",
-        "updatedAt": "2026-08-28"
-      },
-      "memorySlots": 4,
-      "memoryChannels": 2,
-      "maxMemoryGb": 256,
-      "supportedMemoryBuffering": [
-        "UDIMM",
-        "CUDIMM"
-      ],
-      "supportedEcc": [
-        false
-      ],
-      "gpuSlots": [
-        {
-          "position": 1,
-          "electricalLanes": 8
-        },
-        {
-          "position": 4,
-          "electricalLanes": 8
-        }
-      ],
-      "availableCpuPcieLanes": 16
-    },
-    {
-      "id": "ram-fury-renegade-64",
+      "id": "ram-server-premier-128-rdimm",
       "type": "memory",
       "vendor": "Kingston",
-      "model": "FURY Renegade DDR5 64GB Kit",
+      "model": "Server Premier DDR5 ECC RDIMM 128GB Kit",
+      "shortLabel": "ECC RDIMM · 128 GB",
+      "shortSpec": "4×32 GB · 4 通道 · 32 W",
+      "commercialClass": "server",
+      "image": "assets/component-thumbs/memory.svg",
       "memoryType": "DDR5",
-      "capacityGb": 64,
-      "watts": 12,
-      "specs": {
-        "modules": "2x 32 GB",
-        "ecc": false,
-        "speed": "DDR5-6400"
-      },
-      "sourceUrl": "https://www.kingston.com/en/memory/gaming/kingston-fury-renegade-ddr5-memory",
-      "price": {
-        "minUsd": 199,
-        "maxUsd": 259,
-        "region": "US",
-        "sourceName": "Kingston product page / US retail snapshot",
-        "sourceUrl": "https://www.kingston.com/en/memory/gaming/kingston-fury-renegade-ddr5-memory",
-        "updatedAt": "2026-08-28"
-      },
-      "buffering": "UDIMM",
-      "ecc": false,
-      "moduleCount": 2,
-      "channelCount": 2
-    },
-    {
-      "id": "ram-fury-renegade-pro-128",
-      "type": "memory",
-      "vendor": "Kingston",
-      "model": "FURY Renegade Pro DDR5 RDIMM 128GB Kit",
-      "memoryType": "DDR5",
-      "capacityGb": 128,
-      "watts": 28,
-      "specs": {
-        "modules": "4x 32 GB",
-        "ecc": true,
-        "speed": "DDR5-6000"
-      },
-      "sourceUrl": "https://www.kingston.com/en/memory/gaming/fury-renegade-ddr5-pro-rdimm",
-      "price": {
-        "minUsd": 699,
-        "maxUsd": 899,
-        "region": "US",
-        "sourceName": "Kingston product page / US retail snapshot; exact kit price not published",
-        "sourceUrl": null,
-        "updatedAt": "2026-08-28"
-      },
       "buffering": "RDIMM",
       "ecc": true,
+      "capacityGb": 128,
       "moduleCount": 4,
-      "channelCount": 4
+      "channelCount": 4,
+      "watts": 32,
+      "specs": { "speed": "DDR5-4800", "module": "4×32GB RDIMM ECC" },
+      "sourceUrl": "https://www.kingston.com/en/memory/server-premier/ddr5-memory",
+      "price": { "minUsd": 899, "maxUsd": 1199, "region": "US", "sourceName": "Kingston Server Premier channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
     },
     {
-      "id": "ram-vengeance-96",
-      "type": "memory",
-      "vendor": "Corsair",
-      "model": "VENGEANCE DDR5 96GB (2x48GB) 5600MT/s C40",
-      "memoryType": "DDR5",
-      "capacityGb": 96,
-      "watts": 14,
-      "specs": {
-        "modules": "2x 48 GB",
-        "ecc": false,
-        "speed": "DDR5-5600"
-      },
-      "sourceUrl": "https://www.corsair.com/us/en/p/memory/cmk96gx5m2b5600c40/vengeance-96gb-2x48gb-ddr5-dram-5600mhz-c40-memory-kit-black-cmk96gx5m2b5600c40",
-      "price": {
-        "minUsd": 1366.99,
-        "maxUsd": 1366.99,
-        "region": "US",
-        "sourceName": "Corsair US Store",
-        "sourceUrl": "https://www.corsair.com/us/en/p/memory/cmk96gx5m2b5600c40/vengeance-96gb-2x48gb-ddr5-dram-5600mhz-c40-memory-kit-black-cmk96gx5m2b5600c40",
-        "updatedAt": "2026-08-28"
-      },
-      "buffering": "UDIMM",
-      "ecc": false,
-      "moduleCount": 2,
-      "channelCount": 2
-    },
-    {
-      "id": "ram-server-premier-256",
+      "id": "ram-server-premier-256-rdimm",
       "type": "memory",
       "vendor": "Kingston",
       "model": "Server Premier DDR5 ECC RDIMM 256GB Kit",
+      "shortLabel": "ECC RDIMM · 256 GB",
+      "shortSpec": "8×32 GB · 8 通道 · 48 W",
+      "commercialClass": "server",
+      "image": "assets/component-thumbs/memory.svg",
       "memoryType": "DDR5",
-      "capacityGb": 256,
-      "watts": 36,
-      "specs": {
-        "modules": "4x 64 GB",
-        "ecc": true,
-        "speed": "DDR5-4800"
-      },
-      "sourceUrl": "https://www.kingston.com/en/memory/server-premier/ddr5-memory",
-      "price": {
-        "minUsd": 1199,
-        "maxUsd": 1599,
-        "region": "US",
-        "sourceName": "Kingston product page / US retail snapshot",
-        "sourceUrl": "https://www.kingston.com/en/memory/server-premier/ddr5-memory",
-        "updatedAt": "2026-08-28"
-      },
       "buffering": "RDIMM",
       "ecc": true,
-      "moduleCount": 4,
-      "channelCount": 4
+      "capacityGb": 256,
+      "moduleCount": 8,
+      "channelCount": 8,
+      "watts": 48,
+      "specs": { "speed": "DDR5-4800", "module": "8×32GB RDIMM ECC" },
+      "sourceUrl": "https://www.kingston.com/en/memory/server-premier/ddr5-memory",
+      "price": { "minUsd": 1499, "maxUsd": 1999, "region": "US", "sourceName": "Kingston Server Premier channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
     },
     {
-      "id": "ssd-samsung-9100-pro-2tb",
-      "type": "storage",
-      "vendor": "Samsung",
-      "model": "SSD 9100 PRO 2TB",
-      "capacityTb": 2,
-      "interface": "PCIe 5.0 x4 NVMe",
-      "watts": 10.5,
-      "specs": {
-        "formFactor": "M.2 2280",
-        "sequentialReadMbps": 14700
-      },
-      "sourceUrl": "https://semiconductor.samsung.com/consumer-storage/internal-ssd/9100-pro/",
-      "price": {
-        "minUsd": 249,
-        "maxUsd": 299,
-        "region": "US",
-        "sourceName": "Samsung US store / channel price snapshot",
-        "sourceUrl": "https://semiconductor.samsung.com/consumer-storage/internal-ssd/9100-pro/",
-        "updatedAt": "2026-08-28"
-      }
+      "id": "ram-server-premier-512-rdimm",
+      "type": "memory",
+      "vendor": "Kingston",
+      "model": "Server Premier DDR5 ECC RDIMM 512GB Kit",
+      "shortLabel": "ECC RDIMM · 512 GB",
+      "shortSpec": "8×64 GB · 8 通道 · 64 W",
+      "commercialClass": "server",
+      "image": "assets/component-thumbs/memory.svg",
+      "memoryType": "DDR5",
+      "buffering": "RDIMM",
+      "ecc": true,
+      "capacityGb": 512,
+      "moduleCount": 8,
+      "channelCount": 8,
+      "watts": 64,
+      "specs": { "speed": "DDR5-4800", "module": "8×64GB RDIMM ECC" },
+      "sourceUrl": "https://www.kingston.com/en/memory/server-premier/ddr5-memory",
+      "price": { "minUsd": 2999, "maxUsd": 3999, "region": "US", "sourceName": "Kingston Server Premier channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
     },
     {
-      "id": "ssd-samsung-990-pro-4tb",
+      "id": "ssd-lenovo-pcie4-4tb",
       "type": "storage",
-      "vendor": "Samsung",
-      "model": "SSD 990 PRO 4TB",
+      "vendor": "Lenovo",
+      "model": "ThinkStation Performance M.2 NVMe 4TB Opal",
+      "shortLabel": "商用 M.2 NVMe · 4 TB",
+      "shortSpec": "PCIe 4.0 x4 · Opal 2.0 · 8 W",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/storage.svg",
       "capacityTb": 4,
       "interface": "PCIe 4.0 x4 NVMe",
-      "watts": 8.5,
-      "specs": {
-        "formFactor": "M.2 2280",
-        "sequentialReadMbps": 7450
-      },
-      "sourceUrl": "https://semiconductor.samsung.com/consumer-storage/internal-ssd/990-pro/",
-      "price": {
-        "minUsd": 299,
-        "maxUsd": 379,
-        "region": "US",
-        "sourceName": "Samsung US store / channel price snapshot",
-        "sourceUrl": "https://semiconductor.samsung.com/consumer-storage/internal-ssd/990-pro/",
-        "updatedAt": "2026-08-28"
-      }
+      "watts": 8,
+      "specs": { "security": "TCG Opal 2.0", "formFactor": "M.2 2280" },
+      "sourceUrl": "https://psref.lenovo.com/syspool/Sys/PDF/ThinkStation/ThinkStation_P8/ThinkStation_P8_Spec.PDF",
+      "price": { "minUsd": 499, "maxUsd": 699, "region": "US", "sourceName": "Lenovo ThinkStation channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
     },
     {
-      "id": "ssd-wd-black-sn850x-4tb",
+      "id": "ssd-samsung-pm9d3a-3-84tb",
       "type": "storage",
-      "vendor": "Western Digital",
-      "model": "WD_BLACK SN850X 4TB",
-      "capacityTb": 4,
-      "interface": "PCIe 4.0 x4 NVMe",
-      "watts": 8.8,
-      "specs": {
-        "formFactor": "M.2 2280",
-        "sequentialReadMbps": 7300
-      },
-      "sourceUrl": "https://www.westerndigital.com/products/internal-drives/wd-black-sn850x-nvme-ssd",
-      "price": {
-        "minUsd": 269,
-        "maxUsd": 349,
-        "region": "US",
-        "sourceName": "Western Digital US store snapshot",
-        "sourceUrl": "https://www.westerndigital.com/products/internal-drives/wd-black-sn850x-nvme-ssd",
-        "updatedAt": "2026-08-28"
-      }
-    },
-    {
-      "id": "ssd-firecuda-540-2tb",
-      "type": "storage",
-      "vendor": "Seagate",
-      "model": "FireCuda 540 2TB",
-      "capacityTb": 2,
-      "interface": "PCIe 5.0 x4 NVMe",
-      "watts": 12.5,
-      "specs": {
-        "formFactor": "M.2 2280",
-        "sequentialReadMbps": 10000
-      },
-      "sourceUrl": "https://www.seagate.com/products/gaming-drives/pc-gaming/firecuda-540-ssd/",
-      "price": {
-        "minUsd": 249,
-        "maxUsd": 329,
-        "region": "US",
-        "sourceName": "Seagate US store / channel price snapshot",
-        "sourceUrl": "https://www.seagate.com/products/gaming-drives/pc-gaming/firecuda-540-ssd/",
-        "updatedAt": "2026-08-28"
-      }
-    },
-    {
-      "id": "psu-rm850x",
-      "type": "psu",
-      "vendor": "Corsair",
-      "model": "RM850x",
-      "ratedW": 850,
-      "efficiency": 0.91,
-      "atxVersion": "3.1",
-      "connectors": {
-        "12V-2x6": 1
-      },
-      "specs": {
-        "certification": "Cybenetics Gold",
-        "formFactor": "ATX"
-      },
-      "sourceUrl": "https://www.corsair.com/us/en/p/psu/cp-9020270-na/rm850x-fully-modular-atx-power-supply-cp-9020270-na",
-      "price": {
-        "minUsd": 149,
-        "maxUsd": 189,
-        "region": "US",
-        "sourceName": "Corsair US store snapshot",
-        "sourceUrl": "https://www.corsair.com/us/en/p/psu/cp-9020270-na/rm850x-fully-modular-atx-power-supply-cp-9020270-na",
-        "updatedAt": "2026-08-28"
-      }
-    },
-    {
-      "id": "psu-rm1000x-shift",
-      "type": "psu",
-      "vendor": "Corsair",
-      "model": "RM1000x SHIFT",
-      "ratedW": 1000,
-      "efficiency": 0.91,
-      "atxVersion": "3.0",
-      "connectors": {
-        "12VHPWR": 1
-      },
-      "specs": {
-        "certification": "80 PLUS Gold",
-        "formFactor": "ATX"
-      },
-      "sourceUrl": "https://www.corsair.com/us/en/p/psu/cp-9020253-na/rm1000x-shift-fully-modular-atx-power-supply-cp-9020253-na",
-      "price": {
-        "minUsd": 199,
-        "maxUsd": 249,
-        "region": "US",
-        "sourceName": "Corsair US store snapshot",
-        "sourceUrl": "https://www.corsair.com/us/en/p/psu/cp-9020253-na/rm1000x-shift-fully-modular-atx-power-supply-cp-9020253-na",
-        "updatedAt": "2026-08-28"
-      }
-    },
-    {
-      "id": "psu-ax1600i",
-      "type": "psu",
-      "vendor": "Corsair",
-      "model": "AX1600i",
-      "ratedW": 1600,
-      "efficiency": 0.94,
-      "atxVersion": "2.4",
-      "connectors": null,
-      "specs": {
-        "certification": "80 PLUS Titanium",
-        "formFactor": "ATX"
-      },
-      "sourceUrl": "https://www.corsair.com/us/en/p/psu/cp-9020087-na/ax1600i-digital-atx-power-supply-1600-watt-fully-modular-psu-cp-9020087-na",
-      "price": {
-        "minUsd": 499,
-        "maxUsd": 599,
-        "region": "US",
-        "sourceName": "Corsair US store snapshot",
-        "sourceUrl": "https://www.corsair.com/us/en/p/psu/cp-9020087-na/ax1600i-digital-atx-power-supply-1600-watt-fully-modular-psu-cp-9020087-na",
-        "updatedAt": "2026-08-28"
-      }
-    },
-    {
-      "id": "psu-dark-power-pro-13-1600",
-      "type": "psu",
-      "vendor": "be quiet!",
-      "model": "Dark Power Pro 13 1600W",
-      "ratedW": 1600,
-      "efficiency": 0.94,
-      "atxVersion": "3.0",
-      "connectors": {
-        "12VHPWR": 2
-      },
-      "specs": {
-        "certification": "80 PLUS Titanium",
-        "formFactor": "ATX"
-      },
-      "sourceUrl": "https://www.bequiet.com/en/powersupply/4048",
-      "price": {
-        "minUsd": 449,
-        "maxUsd": 549,
-        "region": "US",
-        "sourceName": "be quiet! product page / US retail snapshot",
-        "sourceUrl": "https://www.bequiet.com/en/powersupply/4048",
-        "updatedAt": "2026-08-28"
-      }
-    },
-    {
-      "id": "psu-prime-tx-1600",
-      "type": "psu",
-      "vendor": "Seasonic",
-      "model": "PRIME TX-1600",
-      "ratedW": 1600,
-      "efficiency": 0.94,
-      "atxVersion": "3.1",
-      "connectors": {
-        "12V-2x6": 2
-      },
-      "specs": {
-        "certification": "80 PLUS Titanium",
-        "formFactor": "ATX"
-      },
-      "sourceUrl": "https://seasonic.com/prime-tx-1600/",
-      "price": {
-        "minUsd": 499,
-        "maxUsd": 599,
-        "region": "US",
-        "sourceName": "Seasonic product page / US retail snapshot",
-        "sourceUrl": "https://seasonic.com/prime-tx-1600/",
-        "updatedAt": "2026-08-28"
-      }
-    },
-    {
-      "id": "case-define-7-xl",
-      "type": "case",
-      "vendor": "Fractal Design",
-      "model": "Define 7 XL",
-      "maxGpuLengthMm": 549,
-      "maxGpuSlots": 9,
-      "motherboardForms": [
-        "E-ATX",
-        "EEB",
-        "ATX",
-        "Micro-ATX",
-        "Mini-ITX",
-        "CEB"
-      ],
-      "specs": {
-        "dimensionsMm": "604 x 240 x 566",
-        "radiatorSupport": "Up to 480 mm"
-      },
-      "sourceUrl": "https://www.fractal-design.com/products/cases/define/define-7-xl/black/",
-      "price": {
-        "minUsd": 229,
-        "maxUsd": 269,
-        "region": "US",
-        "sourceName": "Fractal Design product page / US retail snapshot",
-        "sourceUrl": "https://www.fractal-design.com/products/cases/define/define-7-xl/black/",
-        "updatedAt": "2026-08-28"
-      },
-      "maxGpuHeightMm": null,
-      "supportedGpuHeightClasses": [
-        "full-height"
-      ],
-      "maxCpuCoolerHeightMm": 185,
-      "radiatorMounts": {
-        "front": 480,
-        "top": 480,
-        "bottom": 280,
-        "rear": 120
-      }
-    },
-    {
-      "id": "case-7000d-airflow",
-      "type": "case",
-      "vendor": "Corsair",
-      "model": "7000D AIRFLOW",
-      "maxGpuLengthMm": 450,
-      "maxGpuSlots": 8,
-      "motherboardForms": [
-        "E-ATX",
-        "ATX",
-        "Micro-ATX",
-        "Mini-ITX"
-      ],
-      "specs": {
-        "dimensionsMm": "600 x 248 x 550",
-        "radiatorSupport": "Up to 480 mm"
-      },
-      "sourceUrl": "https://www.corsair.com/us/en/p/pc-cases/cc-9011218-ww/7000d-airflow-full-tower-atx-case-cc-9011218-ww",
-      "price": {
-        "minUsd": 239,
-        "maxUsd": 299,
-        "region": "US",
-        "sourceName": "Corsair US store snapshot",
-        "sourceUrl": "https://www.corsair.com/us/en/p/pc-cases/cc-9011218-ww/7000d-airflow-full-tower-atx-case-cc-9011218-ww",
-        "updatedAt": "2026-08-28"
-      },
-      "maxGpuHeightMm": null,
-      "supportedGpuHeightClasses": [
-        "full-height"
-      ],
-      "maxCpuCoolerHeightMm": 190,
-      "radiatorMounts": {
-        "front": 480,
-        "top": 480,
-        "side": 480,
-        "rear": 140
-      }
-    },
-    {
-      "id": "case-dark-base-pro-901",
-      "type": "case",
-      "vendor": "be quiet!",
-      "model": "Dark Base Pro 901",
-      "maxGpuLengthMm": 495,
-      "maxGpuSlots": 8,
-      "motherboardForms": [
-        "E-ATX",
-        "ATX",
-        "Micro-ATX",
-        "Mini-ITX"
-      ],
-      "specs": {
-        "dimensionsMm": "604 x 275 x 569",
-        "radiatorSupport": "Up to 420 mm"
-      },
-      "sourceUrl": "https://www.bequiet.com/en/case/3728",
-      "price": {
-        "minUsd": 269,
-        "maxUsd": 329,
-        "region": "US",
-        "sourceName": "be quiet! product page / US retail snapshot",
-        "sourceUrl": "https://www.bequiet.com/en/case/3728",
-        "updatedAt": "2026-08-28"
-      },
-      "maxGpuHeightMm": null,
-      "supportedGpuHeightClasses": [
-        "full-height"
-      ],
-      "maxCpuCoolerHeightMm": 190,
-      "radiatorMounts": {
-        "front": 420,
-        "top": 360,
-        "rear": 140
-      }
-    },
-    {
-      "id": "case-v3000-plus",
-      "type": "case",
-      "vendor": "LIAN LI",
-      "model": "V3000 PLUS",
-      "maxGpuLengthMm": 589,
-      "maxGpuSlots": 8,
-      "motherboardForms": [
-        "E-ATX",
-        "EEB",
-        "ATX",
-        "Micro-ATX",
-        "Mini-ITX",
-        "CEB"
-      ],
-      "specs": {
-        "dimensionsMm": "678.5 x 279 x 674",
-        "radiatorSupport": "Up to 480 mm"
-      },
-      "sourceUrl": "https://lian-li.com/product/v3000-plus/",
-      "price": {
-        "minUsd": 449,
-        "maxUsd": 549,
-        "region": "US",
-        "sourceName": "LIAN LI product page / US retail snapshot",
-        "sourceUrl": "https://lian-li.com/product/v3000-plus/",
-        "updatedAt": "2026-08-28"
-      },
-      "maxGpuHeightMm": null,
-      "supportedGpuHeightClasses": [
-        "full-height"
-      ],
-      "maxCpuCoolerHeightMm": 198,
-      "radiatorMounts": {
-        "front": 480,
-        "top": 480,
-        "side": 480,
-        "bottom": 480,
-        "rear": 120
-      }
-    },
-    {
-      "id": "cooler-nh-d15-g2",
-      "type": "cooler",
-      "vendor": "Noctua",
-      "model": "NH-D15 G2",
-      "sockets": [
-        "AM5",
-        "LGA1851",
-        "LGA1700"
-      ],
-      "thermalCapacityW": null,
-      "watts": 5,
-      "specs": {
-        "coolerType": "dual-tower air",
-        "heightMm": 168
-      },
-      "sourceUrl": "https://noctua.at/en/nh-d15-g2",
-      "price": {
-        "minUsd": 139,
-        "maxUsd": 159,
-        "region": "US",
-        "sourceName": "Noctua product page / US retail snapshot",
-        "sourceUrl": "https://noctua.at/en/nh-d15-g2",
-        "updatedAt": "2026-08-28"
-      },
-      "coolerType": "air",
-      "heightMm": 168,
-      "radiatorSizeMm": null,
-      "allowedRadiatorPositions": [],
-      "supportedCpuIds": [
-        "cpu-ryzen-9-9950x",
-        "cpu-core-ultra-9-285k"
-      ]
-    },
-    {
-      "id": "cooler-liquid-freezer-iii-360",
-      "type": "cooler",
-      "vendor": "ARCTIC",
-      "model": "Liquid Freezer III 360",
-      "sockets": [
-        "AM5",
-        "LGA1851",
-        "LGA1700"
-      ],
-      "thermalCapacityW": null,
+      "vendor": "Samsung",
+      "model": "PM9D3a U.2 Enterprise 3.84TB",
+      "shortLabel": "Enterprise U.2 · 3.84 TB",
+      "shortSpec": "PCIe 4.0 x4 · U.2 · 12 W",
+      "commercialClass": "server",
+      "image": "assets/component-thumbs/storage.svg",
+      "capacityTb": 3.84,
+      "interface": "PCIe 4.0 x4 U.2 NVMe",
       "watts": 12,
-      "specs": {
-        "coolerType": "360 mm AIO liquid",
-        "radiatorMm": 398
-      },
-      "sourceUrl": "https://www.arctic.de/us/Liquid-Freezer-III-360/ACFRE00136A",
-      "price": {
-        "minUsd": 99,
-        "maxUsd": 129,
-        "region": "US",
-        "sourceName": "ARCTIC US store snapshot",
-        "sourceUrl": "https://www.arctic.de/us/Liquid-Freezer-III-360/ACFRE00136A",
-        "updatedAt": "2026-08-28"
-      },
-      "coolerType": "aio",
-      "heightMm": null,
-      "radiatorSizeMm": 360,
-      "allowedRadiatorPositions": [
-        "front",
-        "top"
-      ],
-      "supportedCpuIds": [
-        "cpu-ryzen-9-9950x",
-        "cpu-core-ultra-9-285k"
-      ]
+      "specs": { "security": "Enterprise power-loss protection", "formFactor": "U.2 2.5-inch" },
+      "sourceUrl": "https://semiconductor.samsung.com/ssd/enterprise-ssd/pm9d3a/",
+      "price": { "minUsd": 899, "maxUsd": 1299, "region": "US", "sourceName": "Samsung Enterprise channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
     },
     {
-      "id": "cooler-icue-link-titan-360-rx",
+      "id": "ssd-kioxia-cd8p-7-68tb",
+      "type": "storage",
+      "vendor": "KIOXIA",
+      "model": "CD8P U.3 Enterprise 7.68TB",
+      "shortLabel": "Enterprise U.3 · 7.68 TB",
+      "shortSpec": "PCIe 4.0 x4 · U.3 · 18 W",
+      "commercialClass": "server",
+      "image": "assets/component-thumbs/storage.svg",
+      "capacityTb": 7.68,
+      "interface": "PCIe 4.0 x4 U.3 NVMe",
+      "watts": 18,
+      "specs": { "security": "Enterprise power-loss protection", "formFactor": "U.3 2.5-inch" },
+      "sourceUrl": "https://americas.kioxia.com/en-us/business/ssd/data-center-ssd/cd8p.html",
+      "price": { "minUsd": 1499, "maxUsd": 1999, "region": "US", "sourceName": "KIOXIA enterprise-channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
+    },
+    {
+      "id": "psu-lenovo-thinkstation-p8-1400",
+      "type": "psu",
+      "vendor": "Lenovo",
+      "model": "ThinkStation P8 1400W 92% PSU",
+      "shortLabel": "Lenovo OEM · 1400 W",
+      "shortSpec": "92% 效率 · ATX 3.1 · OEM 线束",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/psu.svg",
+      "ratedW": 1400,
+      "efficiency": 0.92,
+      "atxVersion": 3.1,
+      "connectors": { "12V-2x6": 2, "12VHPWR": 2, "8-pin": 4 },
+      "specs": { "design": "ThinkStation OEM", "service": "商用可维护" },
+      "sourceUrl": "https://techtoday.lenovo.com/sites/default/files/2026-05/ThinkStation_P8_datasheet.pdf",
+      "price": { "minUsd": 499, "maxUsd": 699, "region": "US", "sourceName": "Lenovo ThinkStation channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
+    },
+    {
+      "id": "psu-asus-pro-ws-1600",
+      "type": "psu",
+      "vendor": "ASUS",
+      "model": "Pro WS 1600W Platinum",
+      "shortLabel": "ASUS Pro WS · 1600 W",
+      "shortSpec": "94% 效率 · ATX 3.1 · 4× GPU 线",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/psu.svg",
+      "ratedW": 1600,
+      "efficiency": 0.94,
+      "atxVersion": 3.1,
+      "connectors": { "12V-2x6": 4, "12VHPWR": 4, "8-pin": 8 },
+      "specs": { "design": "80 PLUS Platinum", "designNote": "多 GPU 瞬时负载" },
+      "sourceUrl": "https://www.asus.com/motherboards-components/power-supply-units/pro-art/pro-ws-1600w/",
+      "price": { "minUsd": 699, "maxUsd": 899, "region": "US", "sourceName": "ASUS Pro WS channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
+    },
+    {
+      "id": "psu-supermicro-2000w-redundant",
+      "type": "psu",
+      "vendor": "Supermicro",
+      "model": "2000W 1+1 Redundant Titanium PSU",
+      "shortLabel": "Supermicro 冗余 · 2000 W",
+      "shortSpec": "94% 效率 · ATX 3.1 · 冗余模块",
+      "commercialClass": "server",
+      "image": "assets/component-thumbs/psu.svg",
+      "ratedW": 2000,
+      "efficiency": 0.94,
+      "atxVersion": 3.1,
+      "connectors": { "12V-2x6": 4, "12VHPWR": 4, "8-pin": 8 },
+      "specs": { "design": "1+1 hot-swap redundant", "service": "数据中心维护" },
+      "sourceUrl": "https://www.supermicro.com/en/products/chassis/4U/747/SC747BTQ-R2K62B",
+      "price": { "minUsd": 999, "maxUsd": 1299, "region": "US", "sourceName": "Supermicro enterprise-channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
+    },
+    {
+      "id": "case-lenovo-thinkstation-p8",
+      "type": "case",
+      "vendor": "Lenovo",
+      "model": "ThinkStation P8 Tower Chassis",
+      "shortLabel": "ThinkStation P8 · 塔式",
+      "shortSpec": "4× PCIe · EEB · 305 mm 显卡",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/case.svg",
+      "maxGpuLengthMm": 305,
+      "maxGpuHeightMm": 137,
+      "supportedGpuHeightClasses": ["full-height"],
+      "maxGpuSlots": 4,
+      "motherboardForms": ["EEB", "ATX"],
+      "maxCpuCoolerHeightMm": 170,
+      "radiatorMounts": { "front": 360, "top": 360 },
+      "specs": { "dimensions": "175 × 508 × 435 mm", "service": "免工具维护" },
+      "sourceUrl": "https://techtoday.lenovo.com/sites/default/files/2026-05/ThinkStation_P8_datasheet.pdf",
+      "price": { "minUsd": 999, "maxUsd": 1499, "region": "US", "sourceName": "Lenovo ThinkStation channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
+    },
+    {
+      "id": "case-asus-pro-ws-tower",
+      "type": "case",
+      "vendor": "ASUS",
+      "model": "Pro WS Tower Chassis",
+      "shortLabel": "ASUS Pro WS · 塔式",
+      "shortSpec": "4× PCIe · EEB · 330 mm 显卡",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/case.svg",
+      "maxGpuLengthMm": 330,
+      "maxGpuHeightMm": 150,
+      "supportedGpuHeightClasses": ["full-height"],
+      "maxGpuSlots": 4,
+      "motherboardForms": ["EEB", "ATX"],
+      "maxCpuCoolerHeightMm": 180,
+      "radiatorMounts": { "front": 420, "top": 420 },
+      "specs": { "design": "专业塔式，支持多 GPU", "service": "侧板快拆" },
+      "sourceUrl": "https://www.asus.com/motherboards-components/power-supply-units/pro-art/",
+      "price": { "minUsd": 899, "maxUsd": 1299, "region": "US", "sourceName": "ASUS Pro WS channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
+    },
+    {
+      "id": "case-supermicro-gpu-4u",
+      "type": "case",
+      "vendor": "Supermicro",
+      "model": "SuperServer 4U GPU Chassis",
+      "shortLabel": "Supermicro · 4U GPU",
+      "shortSpec": "机架式 · EEB · 8 槽显卡",
+      "commercialClass": "server",
+      "image": "assets/component-thumbs/case.svg",
+      "maxGpuLengthMm": 330,
+      "maxGpuHeightMm": 140,
+      "supportedGpuHeightClasses": ["full-height"],
+      "maxGpuSlots": 8,
+      "motherboardForms": ["EEB"],
+      "maxCpuCoolerHeightMm": 145,
+      "radiatorMounts": {},
+      "specs": { "design": "4U rack-mount", "service": "热插拔与前置维护" },
+      "sourceUrl": "https://www.supermicro.com/en/products/chassis/4U/747/SC747BTQ-R2K62B",
+      "price": { "minUsd": 1499, "maxUsd": 2199, "region": "US", "sourceName": "Supermicro enterprise-channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" }
+    },
+    {
+      "id": "cooler-lenovo-p8-thermal-module",
       "type": "cooler",
-      "vendor": "Corsair",
-      "model": "iCUE LINK TITAN 360 RX",
-      "sockets": [
-        "AM5",
-        "LGA1851",
-        "LGA1700"
-      ],
-      "thermalCapacityW": null,
+      "vendor": "Lenovo",
+      "model": "ThinkStation P8 Thermal Module",
+      "shortLabel": "Lenovo OEM · 风冷模块",
+      "shortSpec": "sTR5/LGA4677 · 400 W · 150 mm",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/cooler.svg",
+      "sockets": ["sTR5", "LGA4677"],
+      "thermalCapacityW": 400,
       "watts": 15,
-      "specs": {
-        "coolerType": "360 mm AIO liquid",
-        "radiatorMm": 396
-      },
-      "sourceUrl": "https://www.corsair.com/us/en/p/cpu-coolers/cw-9061018-ww/icue-link-titan-360-rx-rgb-liquid-cpu-cooler-cw-9061018-ww",
-      "price": {
-        "minUsd": 199,
-        "maxUsd": 229,
-        "region": "US",
-        "sourceName": "Corsair US store snapshot",
-        "sourceUrl": "https://www.corsair.com/us/en/p/cpu-coolers/cw-9061018-ww/icue-link-titan-360-rx-rgb-liquid-cpu-cooler-cw-9061018-ww",
-        "updatedAt": "2026-08-28"
-      },
-      "coolerType": "aio",
-      "heightMm": null,
-      "radiatorSizeMm": 360,
-      "allowedRadiatorPositions": [
-        "front",
-        "top",
-        "side"
-      ],
-      "supportedCpuIds": [
-        "cpu-ryzen-9-9950x",
-        "cpu-core-ultra-9-285k"
-      ]
-    },
-    {
-      "id": "cooler-nh-u14s-tr5-sp6",
-      "type": "cooler",
-      "vendor": "Noctua",
-      "model": "NH-U14S TR5-SP6",
-      "sockets": [
-        "sTR5",
-        "SP6"
-      ],
-      "thermalCapacityW": null,
-      "watts": 3,
-      "specs": {
-        "coolerType": "single-tower air",
-        "heightMm": 165
-      },
-      "sourceUrl": "https://noctua.at/en/nh-u14s-tr5-sp6",
-      "price": {
-        "minUsd": 129,
-        "maxUsd": 149,
-        "region": "US",
-        "sourceName": "Noctua product page / US retail snapshot",
-        "sourceUrl": "https://noctua.at/en/nh-u14s-tr5-sp6",
-        "updatedAt": "2026-08-28"
-      },
+      "specs": { "coolerType": "OEM dual-tower air", "heightMm": 150 },
+      "sourceUrl": "https://techtoday.lenovo.com/sites/default/files/2026-05/ThinkStation_P8_datasheet.pdf",
+      "price": { "minUsd": 299, "maxUsd": 499, "region": "US", "sourceName": "Lenovo ThinkStation channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" },
       "coolerType": "air",
-      "heightMm": 165,
+      "heightMm": 150,
       "radiatorSizeMm": null,
       "allowedRadiatorPositions": [],
-      "supportedCpuIds": [
-        "cpu-threadripper-7980x"
-      ]
+      "supportedCpuIds": ["cpu-threadripper-pro-9975wx", "cpu-threadripper-pro-9985wx", "cpu-xeon-w9-3595x"]
+    },
+    {
+      "id": "cooler-asus-pro-ws-aio-360",
+      "type": "cooler",
+      "vendor": "ASUS",
+      "model": "Pro WS 360mm Liquid Cooling",
+      "shortLabel": "ASUS Pro WS · 360 水冷",
+      "shortSpec": "sTR5/LGA4677 · 500 W · 360 mm",
+      "commercialClass": "workstation",
+      "image": "assets/component-thumbs/cooler.svg",
+      "sockets": ["sTR5", "LGA4677"],
+      "thermalCapacityW": 500,
+      "watts": 12,
+      "specs": { "coolerType": "360mm AIO", "radiator": "front/top" },
+      "sourceUrl": "https://www.asus.com/motherboards-components/power-supply-units/pro-art/",
+      "price": { "minUsd": 249, "maxUsd": 399, "region": "US", "sourceName": "ASUS Pro WS channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" },
+      "coolerType": "aio",
+      "heightMm": null,
+      "radiatorSizeMm": 360,
+      "allowedRadiatorPositions": ["front", "top"],
+      "supportedCpuIds": ["cpu-threadripper-pro-9975wx", "cpu-threadripper-pro-9985wx", "cpu-xeon-w9-3595x"]
+    },
+    {
+      "id": "cooler-supermicro-4u-active",
+      "type": "cooler",
+      "vendor": "Supermicro",
+      "model": "4U Active CPU Cooling Module",
+      "shortLabel": "Supermicro · 4U 风冷",
+      "shortSpec": "sTR5/LGA4677 · 500 W · 140 mm",
+      "commercialClass": "server",
+      "image": "assets/component-thumbs/cooler.svg",
+      "sockets": ["sTR5", "LGA4677"],
+      "thermalCapacityW": 500,
+      "watts": 18,
+      "specs": { "coolerType": "4U active air", "heightMm": 140 },
+      "sourceUrl": "https://www.supermicro.com/en/products/chassis/4U/747/SC747BTQ-R2K62B",
+      "price": { "minUsd": 299, "maxUsd": 499, "region": "US", "sourceName": "Supermicro enterprise-channel snapshot", "sourceUrl": null, "updatedAt": "2026-08-28" },
+      "coolerType": "air",
+      "heightMm": 140,
+      "radiatorSizeMm": null,
+      "allowedRadiatorPositions": [],
+      "supportedCpuIds": ["cpu-threadripper-pro-9975wx", "cpu-threadripper-pro-9985wx", "cpu-xeon-w9-3595x"]
     }
   ]
 }
