@@ -81,3 +81,15 @@ Wrangler 的 OAuth 预检提示缺少部分非本次发布所需的预期 scope�
 - 上传 3 个新增或修改资源：`index.html`、`styles.css`、`app.js`（测试文件随静态目录同步）
 - `diy.topstier.com/`、`/workstation-builder/`、`app.js`、`styles.css`、官网 Logo 图片和 `/workstation-builder/admin/` 均重新核验为 HTTP 200。
 - 线上 HTML/CSS/JS 已核验包含 `picture.brand-mark`、`topstier-logo-symbol.png`、`.segmented-control` 与 `renderSegmentedControl`，且配置器逻辑源码不再输出 `<select>`。
+
+## 首页隔离与工作站视觉重设
+
+本次发布提交：`c488a52`。首页根路径恢复为官网入口，设计台只在 `/workstation-builder/` 子路径提供；新增 Worker 路由回归测试，确认两条路径互不改写。
+
+- Worker version ID：`d9b39894-ac47-4c6d-91be-42e923a4a750`
+- 自动化验证：79 tests、79 passed、0 failed；`node --check`（Worker、app、engine）与 `git diff --check` 通过。
+- 设计台使用官网同一 `topstier-t-symbol.png` 标志，统一白色/浅灰表面与单一蓝色交互层级；分段按钮点击取值回归已修复。
+- 首屏加入三步流程引导，方案页固定展示 `assets/reference-builds/workstation-render-v1.png` 工作站概念渲染，并明确标注“非精确 SKU，不替代官方产品图”；组件与平台卡片仍使用目录中的官方产品图及来源链接。
+- 以下线上资源均返回 HTTP 200：`/`、`/workstation-builder/`、`/workstation-builder/app.js`、`/workstation-builder/styles.css`、`/workstation-builder/assets/reference-builds/workstation-render-v1.png`、`/workstation-builder/admin/`。
+- 根页面响应包含 `Topstier Stitch` 与桌面/移动官网入口，不含“工作站设计台”；子页面包含 `AI 工作站设计台`，确认首页未被子页面接管。
+- `workers.dev` 直连仍可能受当前网络 DNS/连接限制；正式 custom domain `diy.topstier.com` 已完成上述核验。未创建或推送 GitHub remote。
