@@ -68,3 +68,15 @@ test('builder defines the light product-flow visual contract', async () => {
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.match(css, /@media\s+print/);
 });
+
+test('builder keeps Apple-like density and a visible logo hierarchy', async () => {
+  const css = await read('../styles.css');
+  assert.match(css, /\.site-header\s*\{[\s\S]*?min-height:\s*64px/);
+  assert.match(css, /\.site-header\s*\{[\s\S]*?background:\s*(?:#fff|rgb\(255\s+255\s+255)/);
+  assert.match(css, /\.brand\s*\{[\s\S]*?position:\s*relative[\s\S]*?z-index:\s*\d+/);
+  assert.match(css, /button\s*\{[\s\S]*?min-height:\s*36px[\s\S]*?border-radius:\s*10px/);
+  assert.match(css, /\.stepper\s*\{[\s\S]*?border-bottom:\s*1px/);
+  assert.match(css, /\.stepper li\s*\{[\s\S]*?border:\s*0/);
+  assert.match(css, /\.component-card button,\s*\.model-card button,\s*\.tier-card button\s*\{[\s\S]*?width:\s*auto/);
+  assert.match(css, /\.component-card button,\s*\.model-card button,\s*\.tier-card button\s*\{[\s\S]*?align-self:\s*flex-start/);
+});
