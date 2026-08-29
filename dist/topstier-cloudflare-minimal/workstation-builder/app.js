@@ -77,6 +77,8 @@ const checkCategory = {
   'psu-connectors': 'psu', 'psu-atx-version': 'psu', 'psu-capacity': 'psu',
 };
 const resultDisclaimer = '成品外观参考，非精确 SKU 渲染；最终以选定的工作站组件为准';
+const productImagePath = /^assets\/products\/[a-z0-9/_-]+\.(?:webp|jpg|png)$/i;
+const localProductFallback = 'assets/products/nvidia/rtx-pro-6000-blackwell-server.png';
 
 let state = initialState();
 let catalog = null;
@@ -218,16 +220,15 @@ export function renderScenarioCard({ id, title, description, selected = false })
 }
 
 export function selectReferenceImage(build, profile, mappings) {
-  const gpuCount = build.gpuIds.length;
-  const local = (item) => /^assets\/reference-builds\/[^/]+\.jpg$/i.test(item?.src ?? '');
-  const safeMappings = mappings.filter(local);
+  const gpuCount = build?.gpuIds?.length ?? 0;
+  const safeMappings = (Array.isArray(mappings) ? mappings : []).filter((item) => productImagePath.test(item?.src ?? ''));
   const candidates = safeMappings.filter((item) => gpuCount >= item.minGpuCount && gpuCount <= item.maxGpuCount);
   const scored = candidates.map((item) => ({
     item,
-    score: item.sceneTags.filter((tag) => profile.sceneTags.includes(tag)).length,
+    score: (item.sceneTags ?? []).filter((tag) => (profile?.sceneTags ?? []).includes(tag)).length,
   })).sort((a, b) => b.score - a.score);
   return scored[0]?.item ?? safeMappings.find((item) => item.id === 'quiet-single-gpu') ?? {
-    id: 'quiet-single-gpu', src: 'assets/reference-builds/quiet-single-gpu.jpg', alt: 'Quiet single-GPU workstation reference configuration',
+    id: 'image-pending', src: null, alt: '图片待维护',
   };
 }
 
@@ -429,15 +430,11 @@ function coreSpec(item) {
 
 function componentImagePath(item) {
   const source = item?.image;
-  return /^assets\/component-thumbs\/[a-z-]+\.svg$/i.test(source ?? '')
-    ? source
-    : `assets/component-thumbs/${item?.type ?? 'case'}.svg`;
+  return productImagePath.test(source ?? '') ? source : localProductFallback;
 }
 
 function platformImagePath(item) {
-  return /^assets\/(?:component-thumbs|reference-builds)\/[a-z0-9-]+\.(?:svg|jpg)$/i.test(item?.image ?? '')
-    ? item.image
-    : 'assets/reference-builds/edge-compact.jpg';
+  return productImagePath.test(item?.image ?? '') ? item.image : localProductFallback;
 }
 
 function commercialClassLabel(item) {
@@ -652,8 +649,11 @@ export function resultView(current, model, loaded) {
   const reviewNotice = config.reviewItems.length
     ? `<section class="result-review" aria-label="人工复核项"><h3>生成前请人工复核</h3><ul>${config.reviewItems.map((item) => `<li>${html(item)}</li>`).join('')}</ul></section>`
     : '';
+  const referenceVisual = config.referenceImage.src
+    ? `<img src="${html(config.referenceImage.src)}" alt="${html(config.referenceImage.alt)}" loading="lazy">`
+    : '<span class="reference-image-pending">图片待维护</span>';
   return `<p class="eyebrow">第 5 步 · ${html(config.id)}</p><h2>${suitableHeading}</h2><p>这套工作站方案与“${html(config.scenario)}”的模型容量和负载相匹配。</p>${currencyToggle(config.currency, Boolean(displayFx(loaded.exchangeRates, loaded.rules)))}
-    <div class="result-hero"><figure class="reference-build"><img src="${html(config.referenceImage.src)}" alt="${html(config.referenceImage.alt)}" loading="lazy"><figcaption>${resultDisclaimer}</figcaption></figure>
+    <div class="result-hero"><figure class="reference-build">${referenceVisual}<figcaption>${resultDisclaimer}</figcaption></figure>
     <section class="result-facts" aria-label="工作站方案结论"><dl><div><dt>场景</dt><dd>${html(config.scenario)}</dd></div><div><dt>模型</dt><dd>${html(config.model)}</dd></div><div><dt>档位</dt><dd>${html(config.tier)}</dd></div><div><dt>模型适配</dt><dd>${statusName[config.compatibilityStatus]}</dd></div><div><dt>模型显存</dt><dd>${html(config.modelVram)}</dd></div><div><dt>已验证执行方式</dt><dd>${html(config.executionMode)}${config.gpuMemory.count === 2 ? '；两卡不会组成统一显存池' : ''}</dd></div><div><dt>插座功耗范围</dt><dd>${html(config.wallPower)}</dd></div><div><dt>建议电源</dt><dd>${config.recommendedPsuW} W</dd></div><div class="result-price-row"><dt>工作站方案价格</dt><dd><strong class="result-price">${html(config.price)}</strong></dd></div></dl></section></div>
     <section class="result-recommendation" aria-label="推荐原因与限制"><h3>推荐原因</h3><ul>${config.recommendationReasons.map((reason) => `<li>${html(reason)}</li>`).join('')}</ul><h3>限制与复核</h3><ul>${config.limitations.map((item) => `<li>${html(item)}</li>`).join('')}</ul></section>
     ${reviewNotice}<section class="result-skus" aria-labelledby="sku-title"><h3 id="sku-title">工作站方案明细</h3><div class="sku-table" role="table" aria-label="工作站组件与价格">${config.skuItems.map((item) => `<div class="sku-row" role="row"><span role="cell">${html(item.category)}</span><strong role="cell">${html(item.sku)} × ${item.quantity}</strong><span role="cell">${html(item.specification)}</span><span role="cell"><strong class="sku-price">${html(formatPriceRange(item.priceRange, config.currency, loaded.exchangeRates, loaded.rules))}</strong></span></div>`).join('')}</div></section>

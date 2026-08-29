@@ -25,6 +25,7 @@ const isFinitePositive = (value) => Number.isFinite(value) && value > 0;
 const isIsoDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
   && Number.isFinite(Date.parse(`${value}T00:00:00Z`));
 const isHttps = (value) => typeof value === 'string' && /^https:\/\//.test(value);
+const isProductImagePath = (value) => typeof value === 'string' && /^assets\/products\/[a-z0-9/_-]+\.(?:webp|jpg|png)$/i.test(value);
 
 export function validateCatalog(catalog) {
   const errors = [];
@@ -63,6 +64,8 @@ export function validateCatalog(catalog) {
   for (const component of components) {
     if (!component.type || !compatibilityFields[component.type]) errors.push(`component ${component.id} invalid type`);
     if (!component.vendor || !component.model || !isHttps(component.sourceUrl)) errors.push(`component ${component.id} missing identity/source`);
+    if (!isProductImagePath(component.image)) errors.push(`component ${component.id} invalid local image path`);
+    if (!isHttps(component.imageSourceUrl) || !component.imageNote) errors.push(`component ${component.id} missing image metadata`);
     for (const field of compatibilityFields[component.type] ?? []) {
       if (!Object.hasOwn(component, field)) errors.push(`component ${component.id} missing compatibility field ${field}`);
     }
@@ -104,10 +107,18 @@ export function validateCatalog(catalog) {
     }
   }
   const imageIds = new Set();
+  const platformIds = new Set();
+  for (const platform of catalog.platformReferences ?? []) {
+    if (!platform.id || platformIds.has(platform.id)) errors.push(`duplicate platform reference id: ${platform.id ?? '<missing>'}`);
+    platformIds.add(platform.id);
+    if (!isProductImagePath(platform.image)) errors.push(`platform reference ${platform.id} invalid local path`);
+    if (!isHttps(platform.imageSourceUrl) || !platform.imageNote) errors.push(`platform reference ${platform.id} missing image metadata`);
+  }
   for (const image of catalog.referenceImages ?? []) {
     if (!image.id || imageIds.has(image.id)) errors.push(`duplicate reference image id: ${image.id ?? '<missing>'}`);
     imageIds.add(image.id);
-    if (!/^assets\/reference-builds\/[^/]+\.jpg$/i.test(image.src ?? '')) errors.push(`reference image ${image.id} invalid local path`);
+    if (!isProductImagePath(image.src)) errors.push(`reference image ${image.id} invalid local path`);
+    if (!isHttps(image.imageSourceUrl) || !image.imageNote) errors.push(`reference image ${image.id} missing image metadata`);
   }
   return errors;
 }

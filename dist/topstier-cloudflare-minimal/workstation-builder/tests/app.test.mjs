@@ -324,6 +324,11 @@ test('result helpers select scene imagery, build a complete consultation summary
     { sceneTags: ['unknown'] },
     mappings,
   ).id, 'dual-gpu-pro');
+  assert.deepEqual(appModule.selectReferenceImage(
+    { gpuIds: ['gpu-a'] },
+    { sceneTags: ['creator'] },
+    [{ id: 'legacy', src: 'assets/reference-builds/legacy.jpg', sceneTags: ['creator'], minGpuCount: 1, maxGpuCount: 1 }],
+  ), { id: 'image-pending', src: null, alt: '图片待维护' });
 
   const summary = appModule.buildTextSummary({
     id: 'TS-WK-ABC123', scenario: '创作工作室', model: '模型 A', tier: '均衡推荐',
@@ -363,14 +368,16 @@ test('result view exposes recommendation facts, timestamps, review limits and sa
   const view = resultView(state, model, loaded);
   for (const value of ['建议电源', '推荐原因', '限制与复核', '适合当前场景，可以生成工作站方案', '自动保存在此浏览器', 'mailto:hi@topstier.com']) assert.match(view, new RegExp(value));
   assert.doesNotMatch(view, /价格来源|汇率来源|地区|更新时间/);
-  assert.match(view, /assets\/reference-builds\/creator-studio\.jpg/);
+  assert.match(view, /assets\/products\/lenovo\/thinkstation-p8-datasheet\.jpg/);
   const mailHref = view.match(/href="(mailto:[^"]+)"/)?.[1].replaceAll('&amp;', '&');
   const mail = new URL(mailHref);
   assert.match(decodeURIComponent(mail.searchParams.get('subject')), /TS-WK-/);
   const mailBody = mail.searchParams.get('body');
   for (const value of ['RTX PRO 5000 Blackwell 48GB', '¥75,200–96,900', '790–873 W', '人工复核项：无']) assert.match(mailBody, new RegExp(value));
   assert.doesNotMatch(mailBody, /价格来源|汇率来源|地区|更新时间/);
-  assert.doesNotMatch(resultView(state, model, { ...loaded, referenceImages: [{ ...loaded.referenceImages[0], src: 'https://evil.example/x.jpg' }] }), /evil\.example/);
+  const pendingImageView = resultView(state, model, { ...loaded, referenceImages: [{ ...loaded.referenceImages[0], src: 'https://evil.example/x.jpg' }] });
+  assert.match(pendingImageView, /图片待维护/);
+  assert.doesNotMatch(pendingImageView, /evil\.example/);
   const blocked = resultView(state, model, { ...loaded, components: loaded.components.map((item) => item.id === 'psu-lenovo-thinkstation-p8-1400' ? { ...item, ratedW: 1 } : item) });
   assert.match(blocked, /当前工作站方案需要调整/);
 });

@@ -1,12 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import {
   evaluateCompatibility, isStaleDate, profileFromScenario, rankModels,
   recommendWorkstationTiers, validateCatalog,
 } from '../engine.mjs';
 
 const json = async (name) => JSON.parse(await readFile(new URL(`../data/${name}`, import.meta.url), 'utf8'));
+const productImagePath = /^assets\/products\/[a-z0-9/_-]+\.(?:webp|jpg|png)$/;
+
+async function assertOfficialProductImage(item, label) {
+  assert.match(item.image ?? item.src ?? '', productImagePath, `${label} local product image`);
+  assert.match(item.imageSourceUrl ?? '', /^https:\/\//, `${label} image source URL`);
+  assert.ok(typeof item.imageNote === 'string' && item.imageNote.length > 0, `${label} image maintenance note`);
+  const file = await stat(new URL(`../${item.image ?? item.src}`, import.meta.url));
+  assert.ok(file.size > 10_000, `${label} image must exceed 10 KB`);
+}
 
 test('catalog has approved scope and valid references', async () => {
   const [models, components, compatibilityRules, referenceImages, exchangeRates] = await Promise.all([
@@ -25,11 +34,24 @@ test('catalog has approved scope and valid references', async () => {
   assert.ok(models.items.every((model) => Array.isArray(model.sceneTags) && model.sceneTags.length > 0));
   assert.ok(components.items.every((item) => /^https:\/\//.test(item.sourceUrl)));
   assert.ok(components.items.every((item) => !isStaleDate(item.price.updatedAt, 90, new Date())));
-  assert.ok(referenceImages.items.every((image) => /^assets\/reference-builds\/.+\.jpg$/.test(image.src)));
+  await Promise.all([
+    ...components.items.map((item) => assertOfficialProductImage(item, item.id)),
+    ...components.platformReferences.map((item) => assertOfficialProductImage(item, item.id)),
+    ...referenceImages.items.map((item) => assertOfficialProductImage(item, item.id)),
+  ]);
   assert.deepEqual(validateCatalog({
     models: models.items, components: components.items,
-    referenceImages: referenceImages.items, exchangeRates, rules: compatibilityRules,
+    platformReferences: components.platformReferences, referenceImages: referenceImages.items, exchangeRates, rules: compatibilityRules,
   }), []);
+  const unsafeComponent = { ...components.items[0], image: 'assets/reference-builds/legacy.jpg' };
+  assert.ok(validateCatalog({ models: [], components: [unsafeComponent] })
+    .includes(`component ${unsafeComponent.id} invalid local image path`));
+  assert.ok(validateCatalog({ models: [], components: components.items, referenceImages: [{
+    ...referenceImages.items[0], src: 'assets/component-thumbs/legacy.svg',
+  }] }).includes(`reference image ${referenceImages.items[0].id} invalid local path`));
+  assert.ok(validateCatalog({ models: [], components: [], platformReferences: [{
+    ...components.platformReferences[0], image: 'assets/reference-builds/legacy.jpg',
+  }] }).includes(`platform reference ${components.platformReferences[0].id} invalid local path`));
 });
 
 test('every model has exact artifact and field-level deployment evidence', async () => {

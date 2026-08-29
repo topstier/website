@@ -4,13 +4,16 @@ import { readFile } from 'node:fs/promises';
 import { componentView, initialState, renderTierView } from '../app.js';
 
 const json = async (name) => JSON.parse(await readFile(new URL(`../data/${name}`, import.meta.url), 'utf8'));
+const productImagePath = /^assets\/products\/[a-z0-9/_-]+\.(?:webp|jpg|png)$/;
 
 test('commercial catalog uses professional hardware and local item thumbnails', async () => {
   const components = await json('components.json');
   assert.ok(components.platformReferences.some((item) => /DGX Spark/i.test(item.name)));
   assert.ok(components.platformReferences.some((item) => /ThinkStation P8/i.test(item.name)));
   assert.ok(components.items.every((item) => item.commercialClass === 'workstation' || item.commercialClass === 'server'));
-  assert.ok(components.items.every((item) => /^assets\/component-thumbs\/[^/]+\.svg$/.test(item.image)));
+  assert.ok(components.items.every((item) => productImagePath.test(item.image)));
+  assert.ok(components.platformReferences.every((item) => productImagePath.test(item.image)));
+  assert.ok(components.items.every((item) => /^https:\/\//.test(item.imageSourceUrl) && item.imageNote));
   assert.ok(components.items.filter((item) => item.type === 'gpu').every((item) => item.family === 'NVIDIA RTX PRO'));
   assert.ok(!components.items.some((item) => /GeForce|Ryzen 9|Core Ultra|FURY|VENGEANCE|RM850x|7000D|Define 7/i.test(`${item.vendor} ${item.model}`)));
 });
@@ -28,6 +31,8 @@ test('component choices promote price, show a visual reference and collapse long
   assert.match(view, /class="price-emphasis"/);
   assert.match(view, /class="option-details"/);
   assert.match(view, /查看详细规格/);
+  assert.doesNotMatch(view, /imageSourceUrl|imageNote/);
+  assert.doesNotMatch(view, /component-thumbs|reference-builds/);
 });
 
 test('tier choices make the active-currency total price the primary action signal', async () => {

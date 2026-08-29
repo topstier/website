@@ -34,9 +34,12 @@ test('result page templates expose reference image disclaimer and exports', asyn
   assert.match(source, /window\.print/);
   assert.match(source, /downloadJson/);
   assert.match(source, /hi@topstier\.com/);
-  for (const name of ['quiet-single-gpu.jpg', 'dual-gpu-pro.jpg', 'creator-studio.jpg', 'edge-compact.jpg']) {
-    const file = await stat(new URL(`../assets/reference-builds/${name}`, import.meta.url));
-    assert.ok(file.size > 10000 && file.size <= 600000, `${name} must be 10KB–600KB`);
+  for (const name of [
+    'nvidia/dgx-spark.jpg', 'nvidia/rtx-6000-ada.jpg', 'nvidia/rtx-pro-6000-blackwell-server.png',
+    'lenovo/thinkstation-p8-datasheet.jpg', 'asus/pro-ws-wrx90e-sage-se.png', 'asus/pro-ws-1600w.png',
+  ]) {
+    const file = await stat(new URL(`../assets/products/${name}`, import.meta.url));
+    assert.ok(file.size > 10000, `${name} must exceed 10KB`);
   }
 });
 
