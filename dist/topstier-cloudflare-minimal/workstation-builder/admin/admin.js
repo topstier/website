@@ -21,6 +21,11 @@ export function catalogBundleFromFiles(files = {}) {
 
 const rowError = (file, row, field, message) => ({ file, row, field, message });
 const sourceFile = (kind) => kind === 'models' ? 'models.json' : kind === 'components' || kind === 'platformReferences' || componentTypes.includes(kind) ? 'components.json' : kind === 'referenceImages' || kind === 'references' ? 'reference-images.json' : kind;
+function ruleRows(rules = {}) {
+  const rows = Object.entries(rules.recipes ?? {}).map(([tier, recipe]) => ({ id: tier, recipe, row: 1 + Object.keys(rules.recipes ?? {}).indexOf(tier), label: tier }));
+  for (const [profile, tiers] of Object.entries(rules.profileRecipeOverrides ?? {})) for (const [tier, recipe] of Object.entries(tiers ?? {})) rows.push({ id: `override:${profile}:${tier}`, recipe, row: rows.length + 1, label: `profileRecipeOverrides / ${profile} / ${tier}` });
+  return rows;
+}
 
 export function validateMaintenanceBundle(bundle, options = {}) {
   const errors = [];
@@ -53,10 +58,9 @@ export function validateMaintenanceBundle(bundle, options = {}) {
   }
   const checkRecipe = (recipe, tier, field, id, row = 1) => {
     const item = [...(catalog.components ?? [])].find((candidate) => candidate.id === id);
-    if (!item) errors.push(rowError('compatibility-rules.json', row, `recipes.${tier}.${field}`, `引用不存在的组件 ${id ?? '<missing>'}`));
+    if (!item) errors.push(rowError('compatibility-rules.json', row, `${String(tier).startsWith('override:') ? `profileRecipeOverrides.${String(tier).slice(9).replaceAll(':', '.')}` : `recipes.${tier}`}.${field}`, `引用不存在的组件 ${id ?? '<missing>'}`));
   };
-  for (const [row, [tier, recipe]] of Object.entries(Object.entries(catalog.rules?.recipes ?? {}))) for (const [field, id] of Object.entries(recipe ?? {})) if (field.endsWith('Id')) checkRecipe(recipe, tier, field, id, Number(row) + 1);
-  for (const [profile, tiers] of Object.entries(catalog.rules?.profileRecipeOverrides ?? {})) for (const [row, [tier, recipe]] of Object.entries(Object.entries(tiers ?? {}))) for (const [field, id] of Object.entries(recipe ?? {})) if (field.endsWith('Id') && ![...(catalog.components ?? [])].some((item) => item.id === id)) errors.push(rowError('compatibility-rules.json', Number(row) + 1, `profileRecipeOverrides.${profile}.${tier}.${field}`, `引用不存在的组件 ${id ?? '<missing>'}`));
+  for (const entry of ruleRows(catalog.rules)) for (const [field, id] of Object.entries(entry.recipe ?? {})) if (field.endsWith('Id')) checkRecipe(entry.recipe, entry.id, field, id, entry.row);
   return errors.length ? { ok: false, errors } : { ok: true, errors: [], bundle: catalog };
 }
 
@@ -84,11 +88,11 @@ export function updateCatalogRow(bundle, collection, id, field, value) {
 function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character])); }
 
 export function renderAdminTable(bundle, category = 'gpu') {
-  const rows = category === 'models' ? bundle.models ?? [] : category === 'rules' ? [...Object.entries(bundle.rules?.recipes ?? {}).map(([id, recipe]) => ({ id, ...recipe })), ...Object.entries(bundle.rules?.profileRecipeOverrides ?? {}).flatMap(([profile, tiers]) => Object.entries(tiers ?? {}).map(([tier, recipe]) => ({ id: `override:${profile}:${tier}`, label: `profileRecipeOverrides / ${profile} / ${tier}`, ...recipe })))] : category === 'references' ? bundle.referenceImages ?? [] : category === 'exchange' ? [{ id: 'exchange', ...(bundle.exchangeRates ?? {}) }] : (bundle.components ?? []).filter((item) => item.type === category);
+  const rows = category === 'models' ? bundle.models ?? [] : category === 'rules' ? ruleRows(bundle.rules).map(({ id, recipe, label, row }) => ({ id, label, row, ...recipe })) : category === 'references' ? bundle.referenceImages ?? [] : category === 'exchange' ? [{ id: 'exchange', ...(bundle.exchangeRates ?? {}) }] : (bundle.components ?? []).filter((item) => item.type === category);
   const imageField = category === 'references' ? 'src' : 'image';
-  const headings = category === 'models' ? '<th>ID</th><th>模型</th><th>任务</th><th>启用</th>' : category === 'rules' ? '<th>方案</th><th>CPU</th><th>主板</th><th>GPU</th>' : category === 'exchange' ? '<th>基准</th><th>报价</th><th>汇率</th><th>更新时间</th>' : '<th>ID</th><th>厂商 / 型号</th><th>价格</th><th>图片</th><th>启用</th><th>状态</th><th>操作</th>';
+  const headings = category === 'models' ? '<th>ID</th><th>模型</th><th>任务</th><th>启用</th>' : category === 'rules' ? '<th>规则</th><th>CPU 引用</th><th>主板引用</th><th>内存引用</th>' : category === 'exchange' ? '<th>基准</th><th>报价</th><th>汇率</th><th>更新时间</th>' : '<th>ID</th><th>厂商 / 型号</th><th>价格</th><th>图片</th><th>启用</th><th>状态</th><th>操作</th>';
   const body = rows.map((item) => {
-    const rowNumber = category === 'rules' ? (item.id.startsWith('override:') ? Object.keys(bundle.rules?.profileRecipeOverrides ?? {}).indexOf(item.id.split(':')[1]) + 1 : Object.keys(bundle.rules?.recipes ?? {}).indexOf(item.id) + 1) : (category === 'exchange' ? 1 : category === 'references' ? (bundle.referenceImages ?? []).indexOf(item) + 1 : (bundle.components ?? []).indexOf(item) + 1);
+    const rowNumber = category === 'rules' ? item.row : (category === 'exchange' ? 1 : category === 'references' ? (bundle.referenceImages ?? []).indexOf(item) + 1 : (bundle.components ?? []).indexOf(item) + 1);
     const validation = validateMaintenanceBundle(bundle).errors?.filter((error) => error.row === rowNumber && error.file === sourceFile(category === 'references' ? 'referenceImages' : category));
     const bad = validation?.length ? ' field-error' : '';
     const fieldError = (field) => validation?.some((error) => error.field.endsWith(field)) ? ' field-error' : '';
