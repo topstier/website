@@ -86,7 +86,7 @@ Wrangler 的 OAuth 预检提示缺少部分非本次发布所需的预期 scope�
 
 本次发布提交：`c488a52`。首页根路径恢复为官网入口，设计台只在 `/workstation-builder/` 子路径提供；新增 Worker 路由回归测试，确认两条路径互不改写。
 
-- Worker version ID：`d9b39894-ac47-4c6d-91be-42e923a4a750`
+- Worker version ID：`1d7b0ab2-6efe-48ad-a595-8036f951bb58`（包含随后提交的 Logo 可见性修正 `13fa873`）
 - 自动化验证：79 tests、79 passed、0 failed；`node --check`（Worker、app、engine）与 `git diff --check` 通过。
 - 设计台使用官网同一 `topstier-t-symbol.png` 标志，统一白色/浅灰表面与单一蓝色交互层级；分段按钮点击取值回归已修复。
 - 首屏加入三步流程引导，方案页固定展示 `assets/reference-builds/workstation-render-v1.png` 工作站概念渲染，并明确标注“非精确 SKU，不替代官方产品图”；组件与平台卡片仍使用目录中的官方产品图及来源链接。
