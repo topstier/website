@@ -72,6 +72,7 @@ test('builder defines the light product-flow visual contract', async () => {
 test('builder keeps Apple-like density and a visible logo hierarchy', async () => {
   const [html, css] = await Promise.all([read('../index.html'), read('../styles.css')]);
   assert.match(html, /class="brand-mark"/);
+  assert.match(html, /topstier-logo-symbol\.png/);
   assert.match(css, /\.site-header\s*\{[\s\S]*?min-height:\s*64px/);
   assert.match(css, /\.site-header\s*\{[\s\S]*?background:\s*(?:#fff|rgb\(255\s+255\s+255)/);
   assert.match(css, /\.brand\s*\{[\s\S]*?position:\s*relative[\s\S]*?z-index:\s*\d+/);
