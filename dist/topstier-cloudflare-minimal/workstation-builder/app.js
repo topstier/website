@@ -169,13 +169,12 @@ export function formatPriceRange(range, currency = 'CNY', exchangeRates, rules =
   const money = (value) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value);
   if (currency === 'USD') return `$${money(range.minUsd)}–${money(range.maxUsd)}`;
   const fx = displayFx(exchangeRates, rules);
-  const converted = convertUsdRangeToCny(range, fx);
-  const cny = converted && { ...converted, maxCny: Math.ceil(range.maxUsd * fx.rate / 100) * 100 };
+  const cny = convertUsdRangeToCny(range, fx);
   return cny ? `¥${money(cny.minCny)}–${money(cny.maxCny)}` : '人民币价格待更新';
 }
 
-function currencyToggle(currency = 'CNY') {
-  return `<fieldset class="currency-toggle"><legend>价格币种</legend><button type="button" data-action="currency-toggle" data-currency="CNY" aria-pressed="${currency === 'CNY'}" class="${currency === 'CNY' ? 'is-selected' : ''}">人民币</button><button type="button" data-action="currency-toggle" data-currency="USD" aria-pressed="${currency === 'USD'}" class="${currency === 'USD' ? 'is-selected' : ''}">美元</button></fieldset>`;
+function currencyToggle(currency = 'CNY', cnyAvailable = true) {
+  return `<fieldset class="currency-toggle"><legend>价格币种</legend><button type="button" data-action="currency-toggle" data-currency="CNY" aria-pressed="${currency === 'CNY'}" class="${currency === 'CNY' ? 'is-selected' : ''}" ${cnyAvailable ? '' : 'disabled'}>人民币</button><button type="button" data-action="currency-toggle" data-currency="USD" aria-pressed="${currency === 'USD'}" class="${currency === 'USD' ? 'is-selected' : ''}">美元</button></fieldset>`;
 }
 
 function scenarioName(id) {
@@ -356,11 +355,11 @@ export function outOfScopeView() {
   return '<p class="eyebrow">显卡范围评估</p><h2>当前需求超出商用 RTX PRO 范围</h2><p>在已验证的 NVIDIA RTX PRO 单卡或双卡组合中，无法为该模型保留所有档位所需的显存余量。</p><p><button type="button" data-action="go-step" data-step="model">返回修改模型</button> <button type="button" data-action="consult">携需求咨询</button></p>';
 }
 
-export function renderTierView(model, profile, components, exchangeRates, rules) {
+export function renderTierView(model, profile, components, exchangeRates, rules, currency = 'CNY') {
   const detail = tierViewModel(model, profile, components, rules);
   if (detail.outOfScope) return outOfScopeView();
-  const currency = 'CNY';
-  return `<p class="eyebrow">第 3 步</p><h2>为 ${html(model.name)} 选择 AI 工作站方案</h2><p>按 ${moneyNumber(detail.profile.contextTokens)} token、并发 ${detail.profile.concurrency}、${html(detail.profile.latencyPriority ?? 'balanced')} 延迟策略估算：约需 ${moneyNumber(detail.required)} GB 显存。</p>${currencyToggle(currency)}<div class="tier-list">${detail.tiers.map((tier) => {
+  const fx = displayFx(exchangeRates, rules);
+  return `<p class="eyebrow">第 3 步</p><h2>为 ${html(model.name)} 选择 AI 工作站方案</h2><p>按 ${moneyNumber(detail.profile.contextTokens)} token、并发 ${detail.profile.concurrency}、${html(detail.profile.latencyPriority ?? 'balanced')} 延迟策略估算：约需 ${moneyNumber(detail.required)} GB 显存。</p>${currencyToggle(currency, Boolean(fx))}<div class="tier-list">${detail.tiers.map((tier) => {
     const [name, tradeoff] = tierCopy[tier.id];
     const psu = tier.parts.find((item) => item.type === 'psu');
     const gpuLabel = tier.gpu.gpuCount === 2 ? `${html(tier.gpuParts[0]?.model)}：每卡 ${tier.gpu.perGpuVramGb} GB × 2` : `${html(tier.gpuParts[0]?.model)}：${tier.gpu.perGpuVramGb} GB`;
@@ -372,7 +371,7 @@ export function renderTierView(model, profile, components, exchangeRates, rules)
 function renderTiers() {
   const model = currentModel();
   if (!model) return renderModels();
-  return renderTierView(model, profileForState(), catalog.components, catalog.exchangeRates, catalog.rules);
+  return renderTierView(model, profileForState(), catalog.components, catalog.exchangeRates, catalog.rules, state.currency);
 }
 
 function fullSku(item) {
@@ -461,6 +460,7 @@ export function componentView(current, model, loaded) {
   const byId = new Map(loaded.components.map((item) => [item.id, item]));
   const compatibility = evaluateCompatibility(build, byId, loaded.rules);
   const currency = current.currency ?? 'CNY';
+  const fx = displayFx(loaded.exchangeRates, loaded.rules);
   const vramNeed = model ? estimateRequiredVram(model, profileFromCurrent(current)) : null;
   const configuredVram = build.gpuIds.reduce((total, id) => total + (byId.get(id)?.vramGb ?? 0), 0);
   const verifiedModes = model?.evidence?.parallelism?.verifiedModes ?? [];
@@ -480,7 +480,7 @@ export function componentView(current, model, loaded) {
     ? '<button type="button" disabled>生成工作站方案</button>'
     : `<button type="button" data-action="generate-config">${effectiveStatus === 'review' ? '带人工复核项生成工作站方案' : '生成工作站方案'}</button>`;
   const restoreLabel = effectiveStatus === 'blocked' ? '恢复推荐配置并修复冲突' : '恢复推荐配置';
-  return `<p class="eyebrow">第 4 步</p><h2>精调你的个性化 AI 工作站</h2><p>按工作方式选择组件，系统会即时核对显存、功耗、扩展和物理兼容。</p>${currencyToggle(currency)}
+  return `<p class="eyebrow">第 4 步</p><h2>精调你的个性化 AI 工作站</h2><p>按工作方式选择组件，系统会即时核对显存、功耗、扩展和物理兼容。</p>${currencyToggle(currency, Boolean(fx))}
     <section class="compatibility-summary" aria-label="工作站健康状态"><h3>当前状态：${statusName[effectiveStatus]}</h3>${compatibilityErrorSummary(effectiveChecks)}
     <dl><div><dt>模型显存需求</dt><dd>${vramNeed == null ? '待选择模型' : `${moneyNumber(vramNeed)} GB`}</dd></div><div><dt>部件 DC 负载</dt><dd>${compatibility.power.sustainedDcW} W</dd></div><div><dt>插座功耗范围</dt><dd>${compatibility.power.wallPowerMinW ?? '待核对'}–${compatibility.power.wallPowerMaxW ?? '待核对'} W</dd></div><div><dt>建议电源</dt><dd>${compatibility.power.recommendedPsuW ?? '待核对'} W</dd></div><div><dt>持续负载余量</dt><dd>${compatibility.power.ratedHeadroomW ?? '待核对'} W（${compatibility.power.ratedHeadroomPct ?? '待核对'}%）</dd></div><div><dt>峰值余量</dt><dd>${compatibility.power.peakHeadroomW ?? '待核对'} W</dd></div><div><dt>相对建议容量差</dt><dd>${compatibility.power.recommendedCapacityDeltaW ?? '待核对'} W</dd></div></dl></section>
     ${renderPlatformReferences(loaded)}
@@ -613,7 +613,7 @@ export function resultView(current, model, loaded) {
   const reviewNotice = config.reviewItems.length
     ? `<section class="result-review" aria-label="人工复核项"><h3>生成前请人工复核</h3><ul>${config.reviewItems.map((item) => `<li>${html(item)}</li>`).join('')}</ul></section>`
     : '';
-  return `<p class="eyebrow">第 5 步 · ${html(config.id)}</p><h2>${suitableHeading}</h2><p>这套工作站方案与“${html(config.scenario)}”的模型容量和负载相匹配。</p>${currencyToggle(config.currency)}
+  return `<p class="eyebrow">第 5 步 · ${html(config.id)}</p><h2>${suitableHeading}</h2><p>这套工作站方案与“${html(config.scenario)}”的模型容量和负载相匹配。</p>${currencyToggle(config.currency, Boolean(displayFx(loaded.exchangeRates, loaded.rules)))}
     <div class="result-hero"><figure class="reference-build"><img src="${html(config.referenceImage.src)}" alt="${html(config.referenceImage.alt)}" loading="lazy"><figcaption>${resultDisclaimer}</figcaption></figure>
     <section class="result-facts" aria-label="工作站方案结论"><dl><div><dt>场景</dt><dd>${html(config.scenario)}</dd></div><div><dt>模型</dt><dd>${html(config.model)}</dd></div><div><dt>档位</dt><dd>${html(config.tier)}</dd></div><div><dt>模型适配</dt><dd>${statusName[config.compatibilityStatus]}</dd></div><div><dt>模型显存</dt><dd>${html(config.modelVram)}</dd></div><div><dt>已验证执行方式</dt><dd>${html(config.executionMode)}${config.gpuMemory.count === 2 ? '；两卡不会组成统一显存池' : ''}</dd></div><div><dt>插座功耗范围</dt><dd>${html(config.wallPower)}</dd></div><div><dt>建议电源</dt><dd>${config.recommendedPsuW} W</dd></div><div class="result-price-row"><dt>工作站方案价格</dt><dd><strong class="result-price">${html(config.price)}</strong></dd></div></dl></section></div>
     <section class="result-recommendation" aria-label="推荐原因与限制"><h3>推荐原因</h3><ul>${config.recommendationReasons.map((reason) => `<li>${html(reason)}</li>`).join('')}</ul><h3>限制与复核</h3><ul>${config.limitations.map((item) => `<li>${html(item)}</li>`).join('')}</ul></section>

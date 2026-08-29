@@ -87,7 +87,7 @@ test('formatPriceRange renders one active currency and handles stale FX', () => 
   const staleFx = { rate: 7.2, updatedAt: '2020-01-01' };
   const rules = { fxStaleAfterDays: 30 };
   assert.equal(formatPriceRange({ minUsd: 1000, maxUsd: 1200 }, 'USD', fx, rules), '$1,000–1,200');
-  assert.equal(formatPriceRange({ minUsd: 1000, maxUsd: 1200 }, 'CNY', fx, rules), '¥7,200–8,700');
+  assert.equal(formatPriceRange({ minUsd: 1000, maxUsd: 1200 }, 'CNY', fx, rules), '¥7,200–8,600');
   assert.equal(formatPriceRange({ minUsd: 1000, maxUsd: 1200 }, 'CNY', staleFx, rules), '人民币价格待更新');
 });
 
@@ -95,6 +95,19 @@ test('currency is saved state and set-currency changes only the currency field',
   const state = initialState();
   assert.equal(state.currency, 'CNY');
   assert.deepEqual(reduceState(state, { type: 'set-currency', currency: 'USD' }), { ...state, currency: 'USD' });
+});
+
+test('tier view uses active currency and disables CNY when FX is stale', () => {
+  const model = { id: 'small', name: 'Small', modelBaseVramGb: 5, frameworkOverheadGb: 1, kvCacheGbPer1k: 0, parallelism: ['single'] };
+  const profile = { contextTokens: 8000, concurrency: 1 };
+  const components = [{ id: 'gpu-16', type: 'gpu', family: 'NVIDIA RTX PRO', model: 'RTX', vramGb: 16, maxCount: 2, tgpW: 100, price: { minUsd: 1000, maxUsd: 1200 } }];
+  const rules = { fxStaleAfterDays: 30 };
+  const fresh = renderTierView(model, profile, components, { rate: 7.2, updatedAt: '2026-08-28' }, rules, 'USD');
+  assert.match(fresh, /\$1,000–1,200/);
+  const stale = renderTierView(model, profile, components, { rate: 7.2, updatedAt: '2020-01-01' }, rules, 'CNY');
+  assert.match(stale, /人民币价格待更新/);
+  assert.match(stale, /data-currency="CNY"[^>]*disabled/);
+  assert.doesNotMatch(stale, /data-currency="USD"[^>]*disabled/);
 });
 
 test('copied summary includes the active currency exactly once', () => {
@@ -332,7 +345,7 @@ test('result view exposes recommendation facts, timestamps, review limits and sa
   const mail = new URL(mailHref);
   assert.match(decodeURIComponent(mail.searchParams.get('subject')), /TS-WK-/);
   const mailBody = mail.searchParams.get('body');
-  for (const value of ['RTX PRO 5000 Blackwell 48GB', '¥75,200–97,000', '790–873 W', '人工复核项：无']) assert.match(mailBody, new RegExp(value));
+  for (const value of ['RTX PRO 5000 Blackwell 48GB', '¥75,200–96,900', '790–873 W', '人工复核项：无']) assert.match(mailBody, new RegExp(value));
   assert.doesNotMatch(mailBody, /价格来源|汇率来源|地区|更新时间/);
   assert.doesNotMatch(resultView(state, model, { ...loaded, referenceImages: [{ ...loaded.referenceImages[0], src: 'https://evil.example/x.jpg' }] }), /evil\.example/);
   const blocked = resultView(state, model, { ...loaded, components: loaded.components.map((item) => item.id === 'psu-lenovo-thinkstation-p8-1400' ? { ...item, ratedW: 1 } : item) });

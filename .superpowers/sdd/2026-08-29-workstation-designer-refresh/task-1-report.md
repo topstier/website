@@ -41,7 +41,15 @@ Result: passed.
 - The supplied contract expects the displayed upper CNY bound to round upward to the next ¥100, so the formatter preserves the existing lower-bound conversion and rounds the upper bound upward.
 - Catalog item `price` objects remain loaded and are still used to calculate ranges, but source name/URL, region, and update date are not copied into customer-facing result/export objects.
 
+## Fix round
+
+- Updated `renderTierView` to accept the active currency and wired `renderTiers` to pass `state.currency`.
+- Currency controls now disable CNY when FX is stale or missing while leaving USD enabled on tier, component, and result surfaces.
+- Restored `convertUsdRangeToCny` nearest-¥100 rounding, including the explicit `¥7,200–8,600` expectation.
+- Added markup tests for active USD tier output and stale-FX disabled state.
+- Fix-round verification: final targeted suite passed 27 tests with 0 failures; syntax check passed.
+
 ## Concerns
 
-- The brief’s phrase “existing rounding rule” conflicts with its explicit `1000–1200 USD @ 7.2` expected output (`¥7,200–8,700`), while the pre-existing engine helper rounds that upper value to ¥8,600. The implementation follows the explicit Task 1 expectation by rounding the upper display bound upward; this changes some existing displayed totals by at most ¥100.
+- The brief’s initial example conflicted with the existing nearest-¥100 helper; the implementation follows the review decision and existing helper (`¥7,200–8,600`).
 - Node reports the repository’s existing module-type warning because `app.js` is imported as an ES module without a package `type` declaration; tests and syntax check still pass.
