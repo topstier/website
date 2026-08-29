@@ -85,7 +85,9 @@ test('builder keeps Apple-like density and a visible logo hierarchy', async () =
   assert.match(css, /\.site-header\s*\{[\s\S]*?min-height:\s*64px/);
   assert.match(css, /\.site-header\s*\{[\s\S]*?background:\s*(?:#fff|rgb\(255\s+255\s+255)/);
   assert.match(css, /\.brand\s*\{[\s\S]*?position:\s*relative[\s\S]*?z-index:\s*\d+/);
-  assert.match(css, /\.brand-symbol\s*\{[\s\S]*?object-fit:\s*contain/);
+  assert.match(html, /class="brand-symbol-wrap"/);
+  assert.match(css, /\.brand-symbol-wrap\s*\{[\s\S]*?overflow:\s*hidden/);
+  assert.match(css, /\.brand-symbol\s*\{[\s\S]*?position:\s*absolute/);
   assert.match(css, /button\s*\{[\s\S]*?min-height:\s*36px[\s\S]*?border-radius:\s*10px/);
   assert.match(css, /\.stepper\s*\{[\s\S]*?border-bottom:\s*1px/);
   assert.match(css, /\.stepper li\s*\{[\s\S]*?border:\s*0/);
