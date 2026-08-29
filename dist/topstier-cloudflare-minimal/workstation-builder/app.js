@@ -79,6 +79,12 @@ const checkCategory = {
 const resultDisclaimer = '成品外观参考，非精确 SKU 渲染；最终以选定的工作站组件为准';
 const productImagePath = /^assets\/products\/[a-z0-9/_-]+\.(?:webp|jpg|png)$/;
 const localProductFallback = 'assets/products/nvidia/rtx-pro-6000-blackwell-server.png';
+const workstationRender = {
+  id: 'workstation-render-v1',
+  src: 'assets/reference-builds/workstation-render-v1.png',
+  alt: 'AI 工作站概念渲染图',
+  imageNote: '工作站布局概念渲染，非精确 SKU，不替代官方产品图。',
+};
 
 let state = initialState();
 let catalog = null;
@@ -351,7 +357,8 @@ function updateProgress() {
 
 function renderScenarios() {
   if (!state.scenarioId) {
-    return `<p class="eyebrow">第 1 步</p><h2>你想把本地 AI 用在哪里？</h2><p>所有方案仅面向本地推理；从场景开始可得到更贴近工作方式的模型建议。</p>
+    return `<p class="eyebrow">第 1 步</p><h2>先说说你要怎么用</h2><p>选择最接近的场景，设计台会按真实工作方式给出商用 AI 工作站建议。</p>
+      <section class="flow-guide" aria-label="工作站流程引导"><div class="flow-guide-copy"><p class="eyebrow">三步得到一套方案</p><ol class="flow-guide-steps"><li><span>01</span><div><strong>选使用场景</strong><small>家用、办公、实验室或边缘部署</small></div></li><li><span>02</span><div><strong>挑本地模型</strong><small>看显存、上下文与并发需求</small></div></li><li><span>03</span><div><strong>生成工作站</strong><small>核对组件、功耗与外观参考</small></div></li></ol></div><figure class="flow-guide-visual"><img class="flow-guide-image" src="${workstationRender.src}" alt="${workstationRender.alt}" loading="lazy"><figcaption>${workstationRender.imageNote}</figcaption></figure></section>
       ${scenarios.map(([group, items], index) => `<section aria-labelledby="scenario-group-${index}"><h3 id="scenario-group-${index}">${group}</h3><div class="choice-grid">${items.map(([id, title, description]) => `<button type="button" class="choice-card${state.scenarioId === id ? ' is-selected' : ''}" data-action="select-scenario" data-id="${id}" aria-pressed="${state.scenarioId === id}"><span class="selection-check" aria-hidden="true">${state.scenarioId === id ? '✓' : ''}</span><span class="selection-label"><strong>${title}</strong><span>${description}</span></span></button>`).join('')}</div></section>`).join('')}
       <p><button type="button" data-action="go-step" data-step="model">专家模式：直接选择模型</button></p><p class="privacy-note">配置进度会自动保存在此浏览器，不会上传到服务端。</p>`;
   }
@@ -593,7 +600,8 @@ function resultConfig(current, model, loaded) {
     ...(build.gpuIds.length === 2 && executionMode === 'unverified' ? ['当前模型没有可追溯的双卡执行证据'] : []),
   ];
   const effectiveCompatibilityStatus = deploymentConflicts.length ? 'blocked' : compatibility.status;
-  const referenceImage = selectReferenceImage(build, profile, loaded.referenceImages);
+  const mappedReference = selectReferenceImage(build, profile, loaded.referenceImages);
+  const referenceImage = { ...workstationRender, mappedReferenceId: mappedReference.id };
   const idState = {
     scenarioId: current.scenarioId,
     answers: current.answers,
@@ -658,7 +666,7 @@ export function resultView(current, model, loaded) {
     ? `<img src="${html(config.referenceImage.src)}" alt="${html(config.referenceImage.alt)}" loading="lazy">`
     : '<span class="reference-image-pending">图片待维护</span>';
   return `<p class="eyebrow">第 5 步 · ${html(config.id)}</p><h2>${suitableHeading}</h2><p>这套工作站方案与“${html(config.scenario)}”的模型容量和负载相匹配。</p>${currencyToggle(config.currency, Boolean(displayFx(loaded.exchangeRates, loaded.rules)))}
-    <div class="result-hero"><figure class="reference-build">${referenceVisual}<figcaption>${resultDisclaimer}</figcaption></figure>
+    <div class="result-hero"><figure class="reference-build">${referenceVisual}<figcaption>${html(config.referenceImage.imageNote ?? '')} ${resultDisclaimer}</figcaption></figure>
     <section class="result-facts" aria-label="工作站方案结论"><dl><div><dt>场景</dt><dd>${html(config.scenario)}</dd></div><div><dt>模型</dt><dd>${html(config.model)}</dd></div><div><dt>档位</dt><dd>${html(config.tier)}</dd></div><div><dt>模型适配</dt><dd>${statusName[config.compatibilityStatus]}</dd></div><div><dt>模型显存</dt><dd>${html(config.modelVram)}</dd></div><div><dt>已验证执行方式</dt><dd>${html(config.executionMode)}${config.gpuMemory.count === 2 ? '；两卡不会组成统一显存池' : ''}</dd></div><div><dt>插座功耗范围</dt><dd>${html(config.wallPower)}</dd></div><div><dt>建议电源</dt><dd>${config.recommendedPsuW} W</dd></div><div class="result-price-row"><dt>工作站方案价格</dt><dd><strong class="result-price">${html(config.price)}</strong></dd></div></dl></section></div>
     <section class="result-recommendation" aria-label="推荐原因与限制"><h3>推荐原因</h3><ul>${config.recommendationReasons.map((reason) => `<li>${html(reason)}</li>`).join('')}</ul><h3>限制与复核</h3><ul>${config.limitations.map((item) => `<li>${html(item)}</li>`).join('')}</ul></section>
     ${reviewNotice}<section class="result-skus" aria-labelledby="sku-title"><h3 id="sku-title">工作站方案明细</h3><div class="sku-table" role="table" aria-label="工作站组件与价格">${config.skuItems.map((item) => `<div class="sku-row" role="row"><span role="cell">${html(item.category)}</span><strong role="cell">${html(item.sku)} × ${item.quantity}</strong><span role="cell">${html(item.specification)}</span><span role="cell"><strong class="sku-price">${html(formatPriceRange(item.priceRange, config.currency, loaded.exchangeRates, loaded.rules))}</strong></span></div>`).join('')}</div></section>
@@ -881,7 +889,7 @@ function actionFromElement(element) {
     const recommendedBuild = tier.build;
     return { type, id: tier.id, build: recommendedBuild, recommendedBuild };
   }
-  if (type === 'set-demand') return { type, field: element.dataset.field, value: element.value ?? element.dataset.value };
+  if (type === 'set-demand') return { type, field: element.dataset.field, value: element.value || element.dataset.value };
   if (type === 'currency-toggle') return { type: 'set-currency', currency: element.dataset.currency };
   if (type === 'choose-component' || type === 'use-alternative') return { type: 'choose-component', category: element.dataset.category, id: element.dataset.id };
   if (type === 'restore-recommended' || type === 'generate-config') return { type };

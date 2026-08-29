@@ -46,7 +46,7 @@ test('result page templates expose reference image disclaimer and exports', asyn
 test('page uses concise title and clickable stepper buttons', async () => {
   const html = await read('../index.html');
   assert.match(html, /<title>工作站设计台 \| 极屿星智<\/title>/);
-  assert.match(html, /<h1 id="builder-title">为你的 AI 场景，设计一台工作站<\/h1>/);
+  assert.match(html, /<h1 id="builder-title">AI 工作站设计台<\/h1>/);
   for (const step of ['scenario', 'model', 'tier', 'components', 'result']) {
     assert.match(html, new RegExp(`<button[^>]*data-action="go-step"[^>]*data-step="${step}"`));
   }
@@ -69,14 +69,23 @@ test('builder defines the light product-flow visual contract', async () => {
   assert.match(css, /@media\s+print/);
 });
 
+test('builder introduces a workstation guide render and keeps the result image honest', async () => {
+  const [source, css] = await Promise.all([read('../app.js'), read('../styles.css')]);
+  assert.match(source, /flow-guide/);
+  assert.match(source, /workstation-render-v1\.png/);
+  assert.match(source, /工作站布局概念渲染/);
+  assert.match(css, /\.flow-guide\s*\{/);
+  assert.match(css, /\.flow-guide-image\s*\{/);
+});
+
 test('builder keeps Apple-like density and a visible logo hierarchy', async () => {
   const [html, css] = await Promise.all([read('../index.html'), read('../styles.css')]);
-  assert.match(html, /class="brand-mark"/);
-  assert.match(html, /topstier-logo-symbol\.png/);
+  assert.match(html, /class="brand-symbol"/);
+  assert.match(html, /topstier-t-symbol\.png/);
   assert.match(css, /\.site-header\s*\{[\s\S]*?min-height:\s*64px/);
   assert.match(css, /\.site-header\s*\{[\s\S]*?background:\s*(?:#fff|rgb\(255\s+255\s+255)/);
   assert.match(css, /\.brand\s*\{[\s\S]*?position:\s*relative[\s\S]*?z-index:\s*\d+/);
-  assert.match(css, /\.brand-mark\s*\{[\s\S]*?opacity:\s*1[\s\S]*?visibility:\s*visible/);
+  assert.match(css, /\.brand-symbol\s*\{[\s\S]*?object-fit:\s*contain/);
   assert.match(css, /button\s*\{[\s\S]*?min-height:\s*36px[\s\S]*?border-radius:\s*10px/);
   assert.match(css, /\.stepper\s*\{[\s\S]*?border-bottom:\s*1px/);
   assert.match(css, /\.stepper li\s*\{[\s\S]*?border:\s*0/);
