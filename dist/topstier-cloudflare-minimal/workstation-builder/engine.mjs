@@ -25,7 +25,7 @@ const isFinitePositive = (value) => Number.isFinite(value) && value > 0;
 const isIsoDate = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
   && Number.isFinite(Date.parse(`${value}T00:00:00Z`));
 const isHttps = (value) => typeof value === 'string' && /^https:\/\//.test(value);
-const isProductImagePath = (value) => typeof value === 'string' && /^assets\/products\/[a-z0-9/_-]+\.(?:webp|jpg|png)$/i.test(value);
+const isProductImagePath = (value) => typeof value === 'string' && /^assets\/products\/[a-z0-9/_-]+\.(?:webp|jpg|png)$/.test(value);
 
 export function validateCatalog(catalog) {
   const errors = [];

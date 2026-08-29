@@ -327,7 +327,7 @@ test('result helpers select scene imagery, build a complete consultation summary
   assert.deepEqual(appModule.selectReferenceImage(
     { gpuIds: ['gpu-a'] },
     { sceneTags: ['creator'] },
-    [{ id: 'legacy', src: 'assets/reference-builds/legacy.jpg', sceneTags: ['creator'], minGpuCount: 1, maxGpuCount: 1 }],
+    [{ id: 'uppercase-product-path', src: 'assets/products/NVIDIA/RTX-PRO.PNG', sceneTags: ['creator'], minGpuCount: 1, maxGpuCount: 1 }],
   ), { id: 'image-pending', src: null, alt: '图片待维护' });
 
   const summary = appModule.buildTextSummary({

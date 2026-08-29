@@ -46,6 +46,9 @@ test('catalog has approved scope and valid references', async () => {
   const unsafeComponent = { ...components.items[0], image: 'assets/reference-builds/legacy.jpg' };
   assert.ok(validateCatalog({ models: [], components: [unsafeComponent] })
     .includes(`component ${unsafeComponent.id} invalid local image path`));
+  const uppercaseProductPath = { ...components.items[0], image: 'assets/products/NVIDIA/RTX-PRO.PNG' };
+  assert.ok(validateCatalog({ models: [], components: [uppercaseProductPath] })
+    .includes(`component ${uppercaseProductPath.id} invalid local image path`));
   assert.ok(validateCatalog({ models: [], components: components.items, referenceImages: [{
     ...referenceImages.items[0], src: 'assets/component-thumbs/legacy.svg',
   }] }).includes(`reference image ${referenceImages.items[0].id} invalid local path`));

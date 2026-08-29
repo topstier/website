@@ -77,7 +77,7 @@ const checkCategory = {
   'psu-connectors': 'psu', 'psu-atx-version': 'psu', 'psu-capacity': 'psu',
 };
 const resultDisclaimer = '成品外观参考，非精确 SKU 渲染；最终以选定的工作站组件为准';
-const productImagePath = /^assets\/products\/[a-z0-9/_-]+\.(?:webp|jpg|png)$/i;
+const productImagePath = /^assets\/products\/[a-z0-9/_-]+\.(?:webp|jpg|png)$/;
 const localProductFallback = 'assets/products/nvidia/rtx-pro-6000-blackwell-server.png';
 
 let state = initialState();
