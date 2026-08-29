@@ -11,9 +11,9 @@ test('builder contains required landmarks and local assets', async () => {
   assert.match(html, /id="main-panel"/);
   assert.match(html, /id="summary-panel"/);
   assert.match(html, /id="live-region"[^>]*aria-live="polite"/);
-  assert.match(html, /<span>01<\/span>选择场景/);
-  assert.match(html, /<span>02<\/span>选择模型/);
-  assert.match(html, /<span>05<\/span>方案摘要/);
+  assert.match(html, /<span>01<\/span>场景/);
+  assert.match(html, /<span>02<\/span>模型/);
+  assert.match(html, /<span>05<\/span>摘要/);
   assert.match(html, /topstier-t-symbol\.png/);
   assert.doesNotMatch(html, /cdn\.tailwindcss|unpkg|jsdelivr/);
 });
@@ -29,7 +29,7 @@ test('page declares viewport, reduced motion styles and print styles', async () 
 test('result page templates expose reference image disclaimer and exports', async () => {
   const source = await read('../app.js');
   assert.match(source, /成品外观参考，非精确 SKU 渲染/);
-  assert.match(source, /formatDualPrice/);
+  assert.match(source, /formatPriceRange/);
   assert.match(source, /loading="lazy"/);
   assert.match(source, /window\.print/);
   assert.match(source, /downloadJson/);
@@ -38,4 +38,14 @@ test('result page templates expose reference image disclaimer and exports', asyn
     const file = await stat(new URL(`../assets/reference-builds/${name}`, import.meta.url));
     assert.ok(file.size > 10000 && file.size <= 600000, `${name} must be 10KB–600KB`);
   }
+});
+
+test('page uses concise title and clickable stepper buttons', async () => {
+  const html = await read('../index.html');
+  assert.match(html, /<title>AI 工作站设计器/);
+  assert.match(html, /<h1 id="builder-title">设计你的 AI 工作站<\/h1>/);
+  for (const step of ['scenario', 'model', 'tier', 'components', 'result']) {
+    assert.match(html, new RegExp(`<button[^>]*data-action="go-step"[^>]*data-step="${step}"`));
+  }
+  assert.doesNotMatch(html, /不只是配硬件，而是设计你的个性化 AI 工作站/);
 });

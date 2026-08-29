@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <base href="/workstation-builder/">
-  <title>个性化 AI 工作站 | 极屿星智</title>
+  <title>AI 工作站设计器 | 极屿星智</title>
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -20,17 +20,17 @@
 
   <main id="app" class="builder-shell">
     <section class="intro" aria-labelledby="builder-title">
-      <p class="eyebrow">从使用场景出发，设计你的专属 AI 工作站</p>
-      <h1 id="builder-title">不只是配硬件，而是设计你的个性化 AI 工作站</h1>
-      <p>从场景、模型、交互方式到商用组件，把 AI 真正变成适合你工作方式的基础设施。</p>
+      <p class="eyebrow">AI 工作站设计器</p>
+      <h1 id="builder-title">设计你的 AI 工作站</h1>
+      <p>从场景到组件，逐步找到适合你的本地推理方案。</p>
     </section>
 
     <ol id="stepper" class="stepper" aria-label="工作站方案进度">
-      <li class="is-current"><span>01</span>选择场景</li>
-      <li><span>02</span>选择模型</li>
-      <li><span>03</span>推荐显卡</li>
-      <li><span>04</span>工作站组成</li>
-      <li><span>05</span>方案摘要</li>
+      <li class="is-current"><button type="button" data-action="go-step" data-step="scenario"><span>01</span>场景</button></li>
+      <li><button type="button" data-action="go-step" data-step="model" disabled><span>02</span>模型</button></li>
+      <li><button type="button" data-action="go-step" data-step="tier" disabled><span>03</span>档位</button></li>
+      <li><button type="button" data-action="go-step" data-step="components" disabled><span>04</span>组件</button></li>
+      <li><button type="button" data-action="go-step" data-step="result" disabled><span>05</span>摘要</button></li>
     </ol>
 
     <div class="builder-layout">

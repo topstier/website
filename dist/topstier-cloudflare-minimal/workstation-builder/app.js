@@ -14,6 +14,22 @@ import {
 
 const STORAGE_KEY = 'topstier.workstation-builder.v1';
 const steps = ['scenario', 'model', 'tier', 'components', 'result'];
+const stepLabels = { scenario: '场景', model: '模型', tier: '档位', components: '组件', result: '摘要' };
+
+export function stepLabel(step) { return stepLabels[step] ?? '步骤'; }
+
+function furthestStepIndex(current) {
+  if (current?.selected?.gpuIds?.length && Object.values(buildFieldByType).every((field) => current.selected[field])) return 4;
+  if (current?.recommendedBuild || current?.selected?.gpuIds?.length) return 3;
+  if (current?.modelPresetId) return 2;
+  if (current?.scenarioId) return 1;
+  return 0;
+}
+
+export function canVisitStep(current, step) {
+  const index = steps.indexOf(step);
+  return index >= 0 && index <= furthestStepIndex(current);
+}
 
 const scenarios = [
   ['个人与家庭', [
@@ -109,6 +125,22 @@ export function reduceState(current, action) {
 
 export function activeStepIndex(current) {
   return Math.max(0, steps.indexOf(current.step));
+}
+
+export function renderStepper(current) {
+  const active = activeStepIndex(current);
+  return steps.map((step, index) => `<li class="${index === active ? 'is-current' : ''}"><button type="button" data-action="go-step" data-step="${step}" ${canVisitStep(current, step) ? '' : 'disabled'}><span>${String(index + 1).padStart(2, '0')}</span>${stepLabel(step)}</button></li>`).join('');
+}
+
+export function renderStepControls(current) {
+  const index = activeStepIndex(current);
+  const previous = steps[index - 1];
+  const next = steps[index + 1];
+  return `<nav class="step-controls" aria-label="步骤导航">${previous ? `<button type="button" data-action="go-step" data-step="${previous}">上一步</button>` : '<span></span>'}${next ? `<button type="button" data-action="go-step" data-step="${next}" ${canVisitStep(current, next) ? '' : 'disabled'}>继续</button>` : ''}</nav>`;
+}
+
+export function renderChoiceCard({ id, selected = false }) {
+  return `<button type="button" class="choice-card${selected ? ' is-selected' : ''}" data-action="select-scenario" data-id="${html(id)}" aria-pressed="${selected}"><span class="selection-check" aria-hidden="true">${selected ? '✓' : ''}</span><span class="selection-label">${html(id)}</span></button>`;
 }
 
 export async function loadCatalog() {
@@ -310,7 +342,7 @@ function updateProgress() {
 function renderScenarios() {
   if (!state.scenarioId) {
     return `<p class="eyebrow">第 1 步</p><h2>你想把本地 AI 用在哪里？</h2><p>所有方案仅面向本地推理；从场景开始可得到更贴近工作方式的模型建议。</p>
-      ${scenarios.map(([group, items], index) => `<section aria-labelledby="scenario-group-${index}"><h3 id="scenario-group-${index}">${group}</h3><div class="choice-grid">${items.map(([id, title, description]) => `<button type="button" class="choice-card" data-action="select-scenario" data-id="${id}"><strong>${title}</strong><span>${description}</span></button>`).join('')}</div></section>`).join('')}
+      ${scenarios.map(([group, items], index) => `<section aria-labelledby="scenario-group-${index}"><h3 id="scenario-group-${index}">${group}</h3><div class="choice-grid">${items.map(([id, title, description]) => `<button type="button" class="choice-card${state.scenarioId === id ? ' is-selected' : ''}" data-action="select-scenario" data-id="${id}" aria-pressed="${state.scenarioId === id}"><span class="selection-check" aria-hidden="true">${state.scenarioId === id ? '✓' : ''}</span><span class="selection-label"><strong>${title}</strong><span>${description}</span></span></button>`).join('')}</div></section>`).join('')}
       <p><button type="button" data-action="go-step" data-step="model">专家模式：直接选择模型</button></p><p class="privacy-note">配置进度会自动保存在此浏览器，不会上传到服务端。</p>`;
   }
   const selectedName = scenarios.flatMap(([, items]) => items).find(([id]) => id === state.scenarioId)?.[1] ?? state.scenarioId;
@@ -330,7 +362,7 @@ function renderModels() {
   if (!models.length) return `<h2>没有匹配的模型</h2><p>请返回修改场景或追问条件。</p><button type="button" data-action="go-step" data-step="scenario">返回需求</button>`;
   return `<p class="eyebrow">第 2 步</p><h2>${heading}</h2><p>${state.scenarioId ? '已按任务、量化、上下文、并发、延迟与场景匹配排序，仅显示前三项。' : '专家模式可调量化、上下文与并发，再选择模型。'}</p>
     <fieldset class="expert-controls"><legend>专家调节</legend><label>量化 <select data-action="set-demand" data-field="quantization"><option value="Q4_K_M" selected>Q4_K_M（4-bit）</option></select></label><label>上下文 <select data-action="set-demand" data-field="contextTokens">${[8000, 16000, 32000, 64000].map((value) => `<option value="${value}" ${profile.contextTokens === value ? 'selected' : ''}>${moneyNumber(value)}</option>`).join('')}</select></label><label>并发 <select data-action="set-demand" data-field="concurrency">${[1, 2, 4, 8].map((value) => `<option value="${value}" ${profile.concurrency === value ? 'selected' : ''}>${value}</option>`).join('')}</select></label></fieldset>
-    <div class="model-list">${models.map((model) => `<article class="model-card"><div class="model-card-head"><span class="model-mark" aria-hidden="true">AI</span><div><h3>${html(model.name)}</h3><p class="model-meta">${html(model.family)} · ${html(model.quantization)}</p></div></div><p class="model-summary">${moneyNumber(model.modelBaseVramGb)} GB 基础显存 · ${moneyNumber(model.maxContextTokens)} token 上下文</p><details class="option-details"><summary>查看模型详情</summary><p>任务：${model.tasks.map(html).join('、')}<br>推理引擎：${html(model.engine)}<br>最大并发：${moneyNumber(model.maxConcurrency)}</p>${model.reasons ? `<ul>${model.reasons.map((reason) => `<li>${html(reason)}</li>`).join('')}</ul>` : ''}</details><button type="button" data-action="select-model" data-id="${html(model.id)}">选择此模型</button></article>`).join('')}</div>`;
+    <div class="model-list">${models.map((model) => { const selected = state.modelPresetId === model.id; return `<article class="model-card${selected ? ' is-selected' : ''}" aria-pressed="${selected}"><div class="model-card-head"><span class="model-mark" aria-hidden="true">AI</span><div><h3>${html(model.name)}</h3><p class="model-meta">${html(model.family)} · ${html(model.quantization)}</p></div></div><p class="model-summary">${moneyNumber(model.modelBaseVramGb)} GB 基础显存 · ${moneyNumber(model.maxContextTokens)} token 上下文</p><details class="option-details"><summary>查看模型详情</summary><p>任务：${model.tasks.map(html).join('、')}<br>推理引擎：${html(model.engine)}<br>最大并发：${moneyNumber(model.maxConcurrency)}</p>${model.reasons ? `<ul>${model.reasons.map((reason) => `<li>${html(reason)}</li>`).join('')}</ul>` : ''}</details><button type="button" data-action="select-model" data-id="${html(model.id)}" aria-pressed="${selected}"><span class="selection-check" aria-hidden="true">${selected ? '✓' : ''}</span><span class="selection-label">${selected ? '当前选择' : '选择此模型'}</span></button></article>`; }).join('')}</div>`;
 }
 
 export function tierViewModel(model, profile, components, rules = {}) {
@@ -364,7 +396,8 @@ export function renderTierView(model, profile, components, exchangeRates, rules,
     const psu = tier.parts.find((item) => item.type === 'psu');
     const gpuLabel = tier.gpu.gpuCount === 2 ? `${html(tier.gpuParts[0]?.model)}：每卡 ${tier.gpu.perGpuVramGb} GB × 2` : `${html(tier.gpuParts[0]?.model)}：${tier.gpu.perGpuVramGb} GB`;
     const gpuImage = componentImagePath(tier.gpuParts[0]);
-    return `<article class="tier-card status-${tier.compatibility.status}"><div class="tier-card-top"><img class="tier-thumb" src="${html(gpuImage)}" alt="${html(tier.gpuParts[0]?.model ?? '商用 GPU')}参考图" loading="lazy"><div><span class="tier-kicker">${html(tier.performanceGrade)}</span><h3>${name}</h3></div></div><p class="tier-gpu-label">${gpuLabel}</p><p class="tier-meta">显存余量 ${moneyNumber(tier.gpu.effectiveCapacityGb - detail.required)} GB · ${html(tier.gpu.executionMode)}${tier.gpu.gpuCount === 2 ? ` · ${html(tier.gpu.memoryLimitation)}` : ''}</p><div class="tier-price-block"><span class="tier-price-label">工作站方案总价</span><strong class="tier-price">${formatPriceRange(tier.totalPrice, currency, exchangeRates, rules)}</strong></div><p class="tier-meta">插座功耗 ${tier.compatibility.power.wallPowerMinW ?? '待核对'}–${tier.compatibility.power.wallPowerMaxW ?? '待核对'} W · 建议电源 ${tier.compatibility.power.recommendedPsuW ?? '待核对'} W<br>所选 PSU：${html(psu?.model ?? '待选择')} · ${statusName[tier.compatibility.status]}</p><details class="option-details"><summary>查看工作站组成</summary><ul>${tier.parts.map((item) => `<li>${html(item.shortLabel || fullSku(item))}</li>`).join('')}</ul></details><p class="tier-tradeoff">${html(tier.tradeoff || tradeoff)}</p><button type="button" data-action="select-tier" data-id="${tier.id}" ${tier.compatibility.status === 'blocked' ? 'disabled' : ''}>选择${name}</button></article>`;
+    const selected = state.tierId === tier.id;
+    return `<article class="tier-card${selected ? ' is-selected' : ''} status-${tier.compatibility.status}" aria-pressed="${selected}"><div class="tier-card-top"><img class="tier-thumb" src="${html(gpuImage)}" alt="${html(tier.gpuParts[0]?.model ?? '商用 GPU')}参考图" loading="lazy"><div><span class="tier-kicker">${html(tier.performanceGrade)}</span><h3>${name}</h3></div></div><p class="tier-gpu-label">${gpuLabel}</p><p class="tier-meta">显存余量 ${moneyNumber(tier.gpu.effectiveCapacityGb - detail.required)} GB · ${html(tier.gpu.executionMode)}${tier.gpu.gpuCount === 2 ? ` · ${html(tier.gpu.memoryLimitation)}` : ''}</p><div class="tier-price-block"><span class="tier-price-label">工作站方案总价</span><strong class="tier-price">${formatPriceRange(tier.totalPrice, currency, exchangeRates, rules)}</strong></div><p class="tier-meta">插座功耗 ${tier.compatibility.power.wallPowerMinW ?? '待核对'}–${tier.compatibility.power.wallPowerMaxW ?? '待核对'} W · 建议电源 ${tier.compatibility.power.recommendedPsuW ?? '待核对'} W<br>所选 PSU：${html(psu?.model ?? '待选择')} · ${statusName[tier.compatibility.status]}</p><details class="option-details"><summary>查看工作站组成</summary><ul>${tier.parts.map((item) => `<li>${html(item.shortLabel || fullSku(item))}</li>`).join('')}</ul></details><p class="tier-tradeoff">${html(tier.tradeoff || tradeoff)}</p><button type="button" data-action="select-tier" data-id="${tier.id}" aria-pressed="${selected}" ${tier.compatibility.status === 'blocked' ? 'disabled' : ''}><span class="selection-check" aria-hidden="true">${selected ? '✓' : ''}</span><span class="selection-label">${selected ? '当前选择' : `选择${name}`}</span></button></article>`;
   }).join('')}</div>`;
 }
 
@@ -496,7 +529,8 @@ export function componentView(current, model, loaded) {
         let result = allowed.get(item.id) ?? { ...evaluateCompatibility(candidateBuild(type, item.id, build), byId, loaded.rules), status: 'blocked' };
         if (type === 'gpu' && vramNeed != null && item.vramGb * build.gpuIds.length < vramNeed) result = { ...result, status: 'blocked', checks: [...result.checks, { status: 'blocked', message: '模型显存不足' }] };
         const reason = result.status === 'valid' ? '' : `<p class="status-reason">${checkReasons(result.checks)}</p>`;
-        return `<article class="component-card ${item.id === selectedId ? 'is-selected' : ''} status-${result.status}"><img class="component-thumb" src="${html(componentImagePath(item))}" alt="${html(fullSku(item))}参考图" loading="lazy"><div class="component-card-head"><div><span class="component-class">${commercialClassLabel(item)}</span><p class="status-label">${statusName[result.status]}</p><h4>${html(item.shortLabel || fullSku(item))}</h4></div></div><p class="component-summary">${html(item.shortSpec || coreSpec(item))}</p><p class="price-emphasis">${formatPriceRange(item.price, currency, loaded.exchangeRates, loaded.rules)}</p>${reason}<details class="option-details"><summary>查看详细规格</summary><p>${html(fullSku(item))}</p><p>${html(coreSpec(item))}</p></details><button type="button" data-action="choose-component" data-category="${type}" data-id="${html(item.id)}" ${result.status === 'blocked' ? 'disabled' : ''}>${item.id === selectedId ? '当前选择' : '选择'}</button></article>`;
+        const selected = item.id === selectedId;
+        return `<article class="component-card ${selected ? 'is-selected' : ''} status-${result.status}" aria-pressed="${selected}"><img class="component-thumb" src="${html(componentImagePath(item))}" alt="${html(fullSku(item))}参考图" loading="lazy"><div class="component-card-head"><div><span class="component-class">${commercialClassLabel(item)}</span><p class="status-label">${statusName[result.status]}</p><h4>${html(item.shortLabel || fullSku(item))}</h4></div></div><p class="component-summary">${html(item.shortSpec || coreSpec(item))}</p><p class="price-emphasis">${formatPriceRange(item.price, currency, loaded.exchangeRates, loaded.rules)}</p>${reason}<details class="option-details"><summary>查看详细规格</summary><p>${html(fullSku(item))}</p><p>${html(coreSpec(item))}</p></details><button type="button" data-action="choose-component" data-category="${type}" data-id="${html(item.id)}" aria-pressed="${selected}" ${result.status === 'blocked' ? 'disabled' : ''}><span class="selection-check" aria-hidden="true">${selected ? '✓' : ''}</span><span class="selection-label">${selected ? '当前选择' : '选择'}</span></button></article>`;
       }).join('')}</div></section>`;
     }).join('')}</div>
     <p class="component-actions">${action} <button type="button" data-action="restore-recommended">${restoreLabel}</button>${alternative ? ` <button type="button" data-action="use-alternative" data-category="${alternativeType}" data-id="${html(alternative.id)}">使用推荐替代项</button>` : ''} <button type="button" data-action="go-step" data-step="tier">返回工作站方案</button></p>`;
@@ -628,11 +662,14 @@ function renderResult() {
 }
 
 function renderMain() {
-  const { main } = appElements();
+  const { main, stepper } = appElements();
   if (!main || !catalog) return;
   const views = { scenario: renderScenarios, model: renderModels, tier: renderTiers, components: renderComponents, result: renderResult };
-  main.innerHTML = views[state.step]();
-  updateProgress();
+  if (stepper) stepper.innerHTML = renderStepper(state);
+  const view = canVisitStep(state, state.step)
+    ? views[state.step]()
+    : `<p class="eyebrow">第 ${activeStepIndex(state) + 1} 步</p><h2>还不能查看${stepLabel(state.step)}</h2><p>请先完成前面的步骤；你的选择会在完成前置条件后保留。</p>`;
+  main.innerHTML = `${view}${renderStepControls(state)}`;
   main.focus({ preventScroll: true });
 }
 

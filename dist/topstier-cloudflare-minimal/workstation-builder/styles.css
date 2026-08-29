@@ -131,6 +131,9 @@ h1 {
   white-space: nowrap;
 }
 
+.stepper button { display: block; width: 100%; padding: 0; border: 0; color: inherit; background: transparent; text-align: left; font: inherit; }
+.stepper button:not(:disabled) { cursor: pointer; }
+
 .stepper span { display: block; margin-bottom: .2rem; color: var(--violet); font-size: .7rem; font-weight: 700; letter-spacing: .08em; }
 .stepper .is-current { border-color: rgb(142 159 255 / 58%); color: var(--text); box-shadow: inset 0 0 0 1px rgb(142 159 255 / 18%); }
 
@@ -312,6 +315,13 @@ button:disabled { cursor: not-allowed; color: var(--muted); background: rgb(255 
 .choice-card:hover,
 .model-card:hover,
 .tier-card:hover { background: rgb(142 159 255 / 10%); }
+.choice-card.is-selected,
+.model-card.is-selected,
+.tier-card.is-selected,
+.component-card.is-selected { border-color: var(--violet); box-shadow: inset 0 0 0 1px rgb(142 159 255 / 28%); }
+.selection-check { display: inline-grid; place-items: center; min-width: 1.2em; color: var(--blue); font-weight: 800; }
+.selection-label { display: inline-flex; gap: .35rem; align-items: center; }
+.step-controls { display: flex; justify-content: space-between; gap: .75rem; margin-top: 1.5rem; }
 .choice-card h3,
 .model-card h3,
 .tier-card h3,

@@ -14,6 +14,11 @@ import {
   resultView,
   refreshCatalog,
   renderTierView,
+  renderChoiceCard,
+  renderStepper,
+  renderStepControls,
+  canVisitStep,
+  stepLabel,
   sanitizeRestoredState,
   summaryView,
   tierViewModel,
@@ -25,6 +30,17 @@ const data = Object.fromEntries(await Promise.all(names.map(async (name) => [
   JSON.parse(await readFile(new URL(`../data/${name}`, import.meta.url), 'utf8')),
 ])));
 const appModule = await import('../app.js');
+
+test('step navigation exposes pure labels, controls, and selected choice markup', () => {
+  assert.equal(stepLabel('scenario'), '场景');
+  assert.equal(reduceState({ ...initialState(), step: 'components' }, { type: 'go-step', step: 'scenario' }).step, 'scenario');
+  assert.match(renderStepper({ ...initialState(), step: 'model', scenarioId: 'office' }), /data-action="go-step" data-step="scenario"/);
+  assert.match(renderStepControls({ ...initialState(), step: 'components', modelPresetId: 'model', tierId: 'balanced', recommendedBuild: {} }), /上一步/);
+  assert.match(renderChoiceCard({ id: 'office', selected: true }), /aria-pressed="true"/);
+  assert.match(renderChoiceCard({ id: 'office', selected: true }), /is-selected/);
+  assert.equal(canVisitStep({ ...initialState(), scenarioId: 'office' }, 'model'), true);
+  assert.equal(canVisitStep(initialState(), 'model'), false);
+});
 
 test('loadCatalog begins all five relative fetches before any response resolves', async () => {
   const originalFetch = globalThis.fetch;
