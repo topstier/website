@@ -2,7 +2,7 @@
 
 发布日期：2026-08-29
 发布分支：`feature/workstation-builder`
-发布前提交：`f9f660c16e15c97f5385762dd914d4a35a8ede17`
+发布前提交：`b67e2fa`
 
 ## 自动化验证
 
@@ -12,7 +12,7 @@
 node --test dist/topstier-cloudflare-minimal/workstation-builder/tests/*.test.mjs tests/*.test.mjs
 ```
 
-结果：74 tests、74 passed、0 failed。另已执行并通过：
+结果：76 tests、76 passed、0 failed。另已执行并通过：
 
 ```text
 node --check src/worker.js
@@ -72,3 +72,12 @@ Wrangler 的 OAuth 预检提示缺少部分非本次发布所需的预期 scope�
 - `diy.topstier.com/`、`/workstation-builder/`、`styles.css`、维护台和关键数据/图片资源均已重新核验为 HTTP 200。
 - 线上 CSS 已核验包含 64px header、Logo 层级、36px 控件、细线 stepper 和紧凑卡片操作。
 - 本次未创建或推送 GitHub remote；workers.dev 直连仍受当前网络超时影响。
+
+## 分段控件与 Logo 可见性增量发布
+
+本次仅调整工作站设计台 presentation layer：将需求追问与专家调节的原生下拉替换为可键盘/读屏操作的紧凑分段按钮，统一任务选项胶囊尺寸，并使用官网完整 Logo 标记作为优先源、原 symbol 作为 fallback。推荐引擎、商用硬件目录、后台维护台和保存逻辑未改。
+
+- Worker version ID：`7f92cec0-87c6-47d7-aa6c-f33655e4c24a`
+- 上传 3 个新增或修改资源：`index.html`、`styles.css`、`app.js`（测试文件随静态目录同步）
+- `diy.topstier.com/`、`/workstation-builder/`、`app.js`、`styles.css`、官网 Logo 图片和 `/workstation-builder/admin/` 均重新核验为 HTTP 200。
+- 线上 HTML/CSS/JS 已核验包含 `picture.brand-mark`、`topstier-logo-symbol.png`、`.segmented-control` 与 `renderSegmentedControl`，且配置器逻辑源码不再输出 `<select>`。
