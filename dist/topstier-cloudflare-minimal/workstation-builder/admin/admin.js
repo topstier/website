@@ -20,7 +20,7 @@ export function catalogBundleFromFiles(files = {}) {
 }
 
 const rowError = (file, row, field, message) => ({ file, row, field, message });
-const sourceFile = (kind) => kind === 'models' ? 'models.json' : kind === 'components' || kind === 'platformReferences' || componentTypes.includes(kind) ? 'components.json' : kind === 'referenceImages' || kind === 'references' ? 'reference-images.json' : kind;
+const sourceFile = (kind) => kind === 'models' ? 'models.json' : kind === 'components' || kind === 'platformReferences' || componentTypes.includes(kind) ? 'components.json' : kind === 'referenceImages' || kind === 'references' ? 'reference-images.json' : kind === 'rules' ? 'compatibility-rules.json' : kind;
 function ruleRows(rules = {}) {
   const rows = Object.entries(rules.recipes ?? {}).map(([tier, recipe]) => ({ id: tier, recipe, row: 1 + Object.keys(rules.recipes ?? {}).indexOf(tier), label: tier }));
   for (const [profile, tiers] of Object.entries(rules.profileRecipeOverrides ?? {})) for (const [tier, recipe] of Object.entries(tiers ?? {})) rows.push({ id: `override:${profile}:${tier}`, recipe, row: rows.length + 1, label: `profileRecipeOverrides / ${profile} / ${tier}` });

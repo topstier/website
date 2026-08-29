@@ -67,4 +67,5 @@ test('updates rules and exchange values and locates override errors by rule row'
   const result = validateMaintenanceBundle(broken);
   assert.ok(result.errors.some((error) => error.field.includes('profileRecipeOverrides.quiet.balanced.cpuId') && error.row > 0));
   assert.match(renderAdminTable(broken, 'rules'), /profileRecipeOverrides/);
+  assert.match(renderAdminTable(broken, 'rules'), /field-error/);
 });
