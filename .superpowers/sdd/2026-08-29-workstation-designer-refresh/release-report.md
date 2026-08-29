@@ -1,0 +1,65 @@
+# 工作站设计台发布验证记录
+
+发布日期：2026-08-29
+发布分支：`feature/workstation-builder`
+发布前提交：`f9f660c16e15c97f5385762dd914d4a35a8ede17`
+
+## 自动化验证
+
+执行：
+
+```text
+node --test dist/topstier-cloudflare-minimal/workstation-builder/tests/*.test.mjs tests/*.test.mjs
+```
+
+结果：74 tests、74 passed、0 failed。另已执行并通过：
+
+```text
+node --check src/worker.js
+node --check dist/topstier-cloudflare-minimal/workstation-builder/app.js
+node --check dist/topstier-cloudflare-minimal/workstation-builder/engine.mjs
+git diff --check
+```
+
+Node 输出了既有的 `MODULE_TYPELESS_PACKAGE_JSON` 警告；没有测试或语法失败。
+
+## Cloudflare 发布
+
+执行：
+
+```text
+npm_config_cache=/private/tmp/topstier-npm-cache npx --yes wrangler@latest deploy
+```
+
+结果：上传 20 个新增或修改静态资源，Worker `topstier` 发布成功。
+
+- Worker version ID：`1f0db1a5-38e4-4a79-8d95-f3b4ca326401`
+- 发布触发地址：`https://topstier.erik-qian.workers.dev`、`diy.topstier.com`（custom domain）
+- 资源绑定：`ASSETS`
+
+Wrangler 的 OAuth 预检提示缺少部分非本次发布所需的预期 scope；现有 `workers` / `workers_scripts` 写权限已完成本次部署。
+
+## 生产 HTTP 验证
+
+以下地址均返回 HTTP 200：
+
+- `https://diy.topstier.com/`
+- `https://diy.topstier.com/workstation-builder/`
+- `https://diy.topstier.com/workstation-builder/app.js`
+- `https://diy.topstier.com/workstation-builder/data/components.json`
+- `https://diy.topstier.com/workstation-builder/data/models.json`
+- `https://diy.topstier.com/workstation-builder/data/compatibility-rules.json`
+- `https://diy.topstier.com/workstation-builder/data/exchange-rates.json`
+- `https://diy.topstier.com/workstation-builder/data/reference-images.json`
+- `https://diy.topstier.com/workstation-builder/assets/products/nvidia/dgx-spark.jpg`
+- `https://diy.topstier.com/workstation-builder/admin/`
+
+根页面与配置器入口 HTML 均含“工作站设计台”，且两份客户入口 HTML 均未含“价格来源”“汇率来源”或“报价来源”。
+
+`https://topstier.erik-qian.workers.dev/workstation-builder/` 及 workers.dev 根路径在此发布环境中连续两次 HTTP 连接超时（HTTP 000；第二次强制 IPv4/HTTP/1.1）。由于 Wrangler 已确认该触发器部署，且 `diy.topstier.com` 的正式入口与资源已完整验证为 200，此项记录为 workers.dev 公网端点未能从当前网络复核，而非未经确认的代码修复。
+
+## 清理与仓库状态
+
+- 已只移除部署生成的 `.wrangler/cache/wrangler-account.json`。
+- 追踪文件中未发现明文 Cloudflare 令牌；工作流仅引用 GitHub Secrets 名称。
+- 当前本地仓库无 Git remote；未创建 GitHub 仓库、未推送任何提交。
