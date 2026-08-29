@@ -88,7 +88,7 @@ button:active { transform: scale(.97); }
   letter-spacing: .02em;
 }
 
-.brand img { display: block; width: 34px; height: 34px; object-fit: contain; opacity: 1; visibility: visible; }
+.brand-mark { display: block; width: 40px; height: 34px; padding: .25rem; object-fit: contain; border-radius: 9px; background: #f1f5ff; opacity: 1; visibility: visible; }
 
 .brand small {
   display: block;
@@ -246,6 +246,10 @@ h1 {
 .component-actions > button { flex: 0 0 auto; color: var(--blue); background: transparent; }
 .component-actions > button[data-action="generate-config"] { color: #fff; background: var(--blue); }
 button:disabled { cursor: not-allowed; color: var(--muted); background: #e8e8ed; }
+.question-options { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .65rem; }
+.question-options button { min-height: 32px; padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--surface-muted); font-size: .82rem; font-weight: 600; }
+.question-options button:hover { color: var(--text); background: #f7fbff; }
+.question-options button.is-selected { color: var(--blue); border-color: var(--blue); background: #eaf3ff; box-shadow: inset 0 0 0 1px rgb(0 113 227 / 10%); }
 
 .component-thumb {
   display: block;
@@ -362,14 +366,13 @@ button:disabled { cursor: not-allowed; color: var(--muted); background: #e8e8ed;
 .demand-questions { display: grid; gap: 1rem; margin-top: 1.25rem; }
 .demand-question .choice-grid { margin-top: .65rem; }
 .expert-controls label { display: grid; gap: .45rem; color: var(--muted); }
-.expert-controls select {
-  width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: .55rem .7rem;
-  color: var(--text);
-  background: var(--surface);
-}
+.segmented-field { display: grid; gap: .35rem; min-width: 0; }
+.segmented-label { color: var(--muted); font-size: .78rem; font-weight: 600; }
+.segmented-control { display: flex; flex-wrap: wrap; gap: .35rem; }
+.segmented-control button { min-height: 32px; padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); background: var(--surface-muted); font-size: .82rem; font-weight: 600; }
+.segmented-control button:hover { color: var(--text); background: #f7fbff; }
+.segmented-control button.is-selected { color: var(--blue); border-color: var(--blue); background: #eaf3ff; box-shadow: inset 0 0 0 1px rgb(0 113 227 / 10%); }
+.expert-controls .segmented-field { padding: .85rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 1px 2px rgb(29 29 31 / 4%); }
 .tier-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tier-card { display: flex; flex-direction: column; }
 .tier-card-top { display: flex; align-items: center; gap: .7rem; }

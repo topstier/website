@@ -105,6 +105,20 @@ test('demand controls update quantization, context, concurrency, latency and noi
   assert.equal(state.noisePriority, 'quiet');
 });
 
+test('demand controls render compact segmented choices instead of native selects', () => {
+  assert.equal(typeof appModule.renderSegmentedControl, 'function');
+  const view = appModule.renderSegmentedControl({
+    field: 'contextTokens', label: '上下文', selected: 16000,
+    options: [[8000, '8K'], [16000, '16K'], [32000, '32K']],
+  });
+  assert.match(view, /class="segmented-control"/);
+  assert.match(view, /role="group"/);
+  assert.match(view, /data-action="set-demand"/);
+  assert.match(view, /data-field="contextTokens"/);
+  assert.match(view, /data-value="16000"[^>]*aria-pressed="true"/);
+  assert.doesNotMatch(view, /<select/);
+});
+
 test('formatPriceRange renders one active currency and handles stale FX', () => {
   const fx = { rate: 7.2, updatedAt: '2026-08-28' };
   const staleFx = { rate: 7.2, updatedAt: '2020-01-01' };
