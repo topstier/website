@@ -55,3 +55,16 @@ test('editing a row updates the bundle and renders copy controls', () => {
   assert.match(renderAdminTable(edited, 'gpu'), /data-copy/);
   assert.match(renderAdminTable({ ...edited, components: [{ ...edited.components[0], image: '../bad.png' }] }, 'gpu'), /field-error|invalid/);
 });
+
+test('updates rules and exchange values and locates override errors by rule row', () => {
+  const bundle = catalogBundleFromFiles(files);
+  const rules = updateCatalogRow(bundle, 'rules', 'minimum', 'cpuId', 'changed-cpu');
+  assert.equal(rules.rules.recipes.minimum.cpuId, 'changed-cpu');
+  const fx = updateCatalogRow(bundle, 'exchangeRates', 'exchange', 'rate', 8);
+  assert.equal(fx.exchangeRates.rate, 8);
+  const broken = structuredClone(bundle);
+  broken.rules.profileRecipeOverrides = { quiet: { balanced: { cpuId: 'missing' } } };
+  const result = validateMaintenanceBundle(broken);
+  assert.ok(result.errors.some((error) => error.field.includes('profileRecipeOverrides.quiet.balanced.cpuId') && error.row > 0));
+  assert.match(renderAdminTable(broken, 'rules'), /profileRecipeOverrides/);
+});
