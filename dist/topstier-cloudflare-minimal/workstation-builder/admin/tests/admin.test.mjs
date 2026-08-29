@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
-import { catalogBundleFromFiles, validateMaintenanceBundle, serializeCatalogBundle } from '../admin.js';
+import { catalogBundleFromFiles, validateMaintenanceBundle, serializeCatalogBundle, renderAdminTable, updateCatalogRow } from '../admin.js';
 
 const root = path.resolve(new URL('../../', import.meta.url).pathname);
 const dataDir = path.join(root, 'data');
@@ -44,4 +44,14 @@ test('admin page exposes all component tabs and import/export controls', () => {
   assert.match(adminHtml, /data-import/);
   assert.match(adminHtml, /data-export/);
   assert.match(adminHtml, /GitHub/);
+  for (const label of ['模型', '规则', '参考图', '汇率']) assert.match(adminHtml, new RegExp(label));
+});
+
+test('editing a row updates the bundle and renders copy controls', () => {
+  const bundle = catalogBundleFromFiles(files);
+  const id = bundle.components[0].id;
+  const edited = updateCatalogRow(bundle, 'components', id, 'model', 'Edited model');
+  assert.equal(edited.components.find((item) => item.id === id).model, 'Edited model');
+  assert.match(renderAdminTable(edited, 'gpu'), /data-copy/);
+  assert.match(renderAdminTable({ ...edited, components: [{ ...edited.components[0], image: '../bad.png' }] }, 'gpu'), /field-error|invalid/);
 });

@@ -20,7 +20,7 @@ export function catalogBundleFromFiles(files = {}) {
 }
 
 const rowError = (file, row, field, message) => ({ file, row, field, message });
-const sourceFile = (kind) => kind === 'models' ? 'models.json' : kind === 'components' ? 'components.json' : kind;
+const sourceFile = (kind) => kind === 'models' ? 'models.json' : kind === 'components' || kind === 'platformReferences' || componentTypes.includes(kind) ? 'components.json' : kind === 'referenceImages' || kind === 'references' ? 'reference-images.json' : kind;
 
 export function validateMaintenanceBundle(bundle, options = {}) {
   const errors = [];
@@ -56,6 +56,7 @@ export function validateMaintenanceBundle(bundle, options = {}) {
     if (!item) errors.push(rowError('compatibility-rules.json', 1, `recipes.${tier}.${field}`, `引用不存在的组件 ${id ?? '<missing>'}`));
   };
   for (const [tier, recipe] of Object.entries(catalog.rules?.recipes ?? {})) for (const [field, id] of Object.entries(recipe ?? {})) if (field.endsWith('Id')) checkRecipe(recipe, tier, field, id);
+  for (const [profile, tiers] of Object.entries(catalog.rules?.profileRecipeOverrides ?? {})) for (const [tier, recipe] of Object.entries(tiers ?? {})) for (const [field, id] of Object.entries(recipe ?? {})) if (field.endsWith('Id') && ![...(catalog.components ?? [])].some((item) => item.id === id)) errors.push(rowError('compatibility-rules.json', 1, `profileRecipeOverrides.${profile}.${tier}.${field}`, `引用不存在的组件 ${id ?? '<missing>'}`));
   return errors.length ? { ok: false, errors } : { ok: true, errors: [], bundle: catalog };
 }
 
@@ -70,22 +71,43 @@ export function serializeCatalogBundle(bundle) {
   };
 }
 
+export function updateCatalogRow(bundle, collection, id, field, value) {
+  const next = structuredClone(bundle ?? {});
+  const rows = next[collection] ?? [];
+  const row = rows.find((item) => item.id === id);
+  if (row) row[field] = value;
+  return next;
+}
+
 function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character])); }
 
 export function renderAdminTable(bundle, category = 'gpu') {
-  const rows = (bundle.components ?? []).filter((item) => item.type === category);
-  return `<table><thead><tr><th>ID</th><th>厂商 / 型号</th><th>价格</th><th>图片</th><th>启用</th><th>状态</th></tr></thead><tbody>${rows.map((item) => `<tr data-id="${escapeHtml(item.id)}"><td>${escapeHtml(item.id)}</td><td><input value="${escapeHtml(item.model)}"></td><td>${escapeHtml(item.price?.minUsd)}–${escapeHtml(item.price?.maxUsd)} USD</td><td><img src="../${escapeHtml(item.image)}" alt="${escapeHtml(item.model)}"><input data-field="image" value="${escapeHtml(item.image)}"></td><td><input type="checkbox" ${item.enabled === false ? '' : 'checked'}></td><td><span class="validation-badge">待校验</span></td></tr>`).join('')}</tbody></table>`;
+  const rows = category === 'models' ? bundle.models ?? [] : category === 'rules' ? Object.entries(bundle.rules?.recipes ?? {}).map(([id, recipe]) => ({ id, ...recipe })) : category === 'references' ? bundle.referenceImages ?? [] : category === 'exchange' ? [bundle.exchangeRates ?? {}] : (bundle.components ?? []).filter((item) => item.type === category);
+  const imageField = category === 'references' ? 'src' : 'image';
+  const headings = category === 'models' ? '<th>ID</th><th>模型</th><th>任务</th><th>启用</th>' : category === 'rules' ? '<th>方案</th><th>CPU</th><th>主板</th><th>GPU</th>' : category === 'exchange' ? '<th>基准</th><th>报价</th><th>汇率</th><th>更新时间</th>' : '<th>ID</th><th>厂商 / 型号</th><th>价格</th><th>图片</th><th>启用</th><th>状态</th><th>操作</th>';
+  const body = rows.map((item) => {
+    const validation = validateMaintenanceBundle(bundle).errors?.filter((error) => error.row === rows.indexOf(item) + 1 && error.file === sourceFile(category === 'references' ? 'referenceImages' : category));
+    const bad = validation?.length ? ' field-error' : '';
+    if (category === 'models') return `<tr data-id="${escapeHtml(item.id)}" class="${bad}"><td>${escapeHtml(item.id)}</td><td><input data-field="name" value="${escapeHtml(item.name)}"></td><td>${escapeHtml((item.tasks ?? []).join('、'))}</td><td><input data-field="enabled" type="checkbox" ${item.enabled === false ? '' : 'checked'}></td></tr>`;
+    if (category === 'rules') return `<tr data-id="${escapeHtml(item.id)}" class="${bad}"><td>${escapeHtml(item.id)}</td><td><input data-field="cpuId" value="${escapeHtml(item.cpuId)}"></td><td><input data-field="motherboardId" value="${escapeHtml(item.motherboardId)}"></td><td><input data-field="gpuId" value="${escapeHtml(item.gpuId)}"></td></tr>`;
+    if (category === 'exchange') return `<tr><td>${escapeHtml(item.base)}</td><td>${escapeHtml(item.quote)}</td><td><input data-field="rate" value="${escapeHtml(item.rate)}"></td><td>${escapeHtml(item.updatedAt)}</td></tr>`;
+    return `<tr data-id="${escapeHtml(item.id)}" class="${bad}"><td>${escapeHtml(item.id)}</td><td><input data-field="model" value="${escapeHtml(item.model ?? item.title)}"></td><td>${escapeHtml(item.price?.minUsd)}–${escapeHtml(item.price?.maxUsd)} USD</td><td><img src="../${escapeHtml(item[imageField])}" alt="${escapeHtml(item.model ?? item.title)}"><input data-field="${imageField}" value="${escapeHtml(item[imageField])}"></td><td><input data-field="enabled" type="checkbox" ${item.enabled === false ? '' : 'checked'}></td><td><span class="validation-badge">${bad ? '需修复' : '待校验'}</span></td><td><button type="button" data-copy>复制</button></td></tr>`;
+  }).join('');
+  return `<table><thead><tr>${headings}</tr></thead><tbody>${body}</tbody></table>`;
 }
 
 if (typeof document !== 'undefined') {
   const initial = window.__CATALOG__ ?? { components: [] };
-  let current = localStorage.getItem('topstier.admin.catalog') ? JSON.parse(localStorage.getItem('topstier.admin.catalog')) : initial;
+  let current = initial;
+  try { const saved = localStorage.getItem('topstier.admin.catalog'); if (saved) current = JSON.parse(saved); } catch { localStorage.removeItem('topstier.admin.catalog'); }
   const panel = document.querySelector('[data-admin-table]');
-  const category = document.querySelector('[data-category]');
+  let activeCategory = 'gpu';
   const errors = document.querySelector('[data-admin-errors]');
-  const refresh = () => { if (panel) panel.innerHTML = renderAdminTable(current, category?.value ?? 'gpu'); const result = validateMaintenanceBundle(current); if (errors) errors.textContent = result.ok ? '校验通过，可导出' : `${result.errors.length} 个问题待修复`; const button = document.querySelector('[data-export]'); if (button) button.disabled = !result.ok; };
-  document.addEventListener('change', (event) => { if (event.target.matches('[data-category]')) refresh(); if (event.target.matches('[data-import]') && event.target.files[0]) event.target.files[0].text().then((text) => { try { current = catalogBundleFromFiles(JSON.parse(text)); localStorage.setItem('topstier.admin.catalog', JSON.stringify(current)); refresh(); } catch { if (errors) errors.textContent = '导入文件不是有效 JSON'; } }); });
-  document.addEventListener('click', (event) => { const button = event.target.closest('[data-category-value]'); if (!button || !category) return; category.value = button.dataset.categoryValue; refresh(); });
+  const persist = () => localStorage.setItem('topstier.admin.catalog', JSON.stringify(current));
+  const refresh = () => { if (panel) panel.innerHTML = renderAdminTable(current, activeCategory); const result = validateMaintenanceBundle(current); if (errors) errors.textContent = result.ok ? '校验通过，可导出' : `${result.errors.length} 个问题待修复`; const button = document.querySelector('[data-export]'); if (button) button.disabled = !result.ok; };
+  document.addEventListener('input', (event) => { const field = event.target.closest('[data-field]'); const row = field?.closest('[data-id]'); if (!field || !row) return; const collection = activeCategory === 'models' ? 'models' : activeCategory === 'references' ? 'referenceImages' : 'components'; current = updateCatalogRow(current, collection, row.dataset.id, field.dataset.field, field.type === 'checkbox' ? field.checked : field.value); persist(); refresh(); });
+  document.addEventListener('change', (event) => { if (event.target.matches('[data-import]') && event.target.files[0]) event.target.files[0].text().then((text) => { try { current = catalogBundleFromFiles(JSON.parse(text)); persist(); refresh(); } catch { if (errors) errors.textContent = '导入文件不是有效 JSON'; } }); });
+  document.addEventListener('click', (event) => { const button = event.target.closest('[data-category-value]'); if (button) { activeCategory = button.dataset.categoryValue; document.querySelectorAll('[data-category-value]').forEach((item) => item.classList.toggle('active', item === button)); refresh(); return; } const copy = event.target.closest('[data-copy]'); const row = copy?.closest('[data-id]'); if (row) { const source = current.components.find((item) => item.id === row.dataset.id); if (source) { const clone = structuredClone(source); clone.id = `${source.id}-copy`; current = { ...current, components: [...current.components, clone] }; persist(); refresh(); } } });
   document.querySelector('[data-export]')?.addEventListener('click', () => { const result = validateMaintenanceBundle(current); if (!result.ok) return refresh(); const blob = new Blob([JSON.stringify(serializeCatalogBundle(current), null, 2)], { type: 'application/json' }); const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'workstation-catalog-bundle.json'; link.click(); URL.revokeObjectURL(link.href); });
   refresh();
   if (!window.__CATALOG__ && !localStorage.getItem('topstier.admin.catalog')) Promise.all(FILES.map((name) => fetch(`../data/${name}`).then((response) => response.json()).then((data) => [name, data]))).then((entries) => { current = catalogBundleFromFiles(Object.fromEntries(entries)); refresh(); }).catch(() => { if (errors) errors.textContent = '目录加载失败，请导入 JSON'; });
