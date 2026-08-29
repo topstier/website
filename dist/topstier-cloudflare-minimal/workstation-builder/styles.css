@@ -55,6 +55,11 @@ button {
 
 button:hover { background: #b3bdff; }
 
+.currency-toggle { display: inline-flex; gap: .2rem; margin: 1rem 0; padding: .2rem; border: 1px solid var(--line); border-radius: 999px; }
+.currency-toggle legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.currency-toggle button { min-height: 32px; padding: .3rem .8rem; border-radius: 999px; color: var(--muted); background: transparent; font-size: .82rem; }
+.currency-toggle button.is-selected { color: #090b14; background: var(--blue); }
+
 .site-header {
   display: flex;
   align-items: center;

@@ -30,12 +30,13 @@ test('component choices promote price, show a visual reference and collapse long
   assert.match(view, /查看详细规格/);
 });
 
-test('tier choices make the dual-currency total price the primary action signal', async () => {
+test('tier choices make the active-currency total price the primary action signal', async () => {
   const [components, rules, exchangeRates] = await Promise.all([
     json('components.json'), json('compatibility-rules.json'), json('exchange-rates.json'),
   ]);
   const model = { name: '商用模型', modelBaseVramGb: 8, frameworkOverheadGb: 1, kvCacheGbPer1k: 0, parallelism: ['single'], evidence: { parallelism: { verifiedModes: ['single'] } } };
   const view = renderTierView(model, { contextTokens: 8000, concurrency: 1 }, components.items, exchangeRates, rules);
   assert.match(view, /class="tier-price"/);
-  assert.match(view, /\$[0-9,]+–[0-9,]+ \/ ¥[0-9,]+–[0-9,]+/);
+  assert.match(view, /¥[0-9,]+–[0-9,]+/);
+  assert.doesNotMatch(view, /价格来源|汇率来源|报价来源/);
 });

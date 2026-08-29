@@ -1,8 +1,8 @@
 import {
   compatibleAlternatives,
+  convertUsdRangeToCny,
   estimateRequiredVram,
   evaluateCompatibility,
-  formatDualPrice,
   isStaleDate,
   profileFromScenario,
   rankModels,
@@ -69,12 +69,14 @@ let summaryOpen = true;
 export function initialState() {
   return {
     step: 'scenario', scenarioId: null, answers: [], modelPresetId: null, tierId: 'balanced',
+    currency: 'CNY',
     quantization: 'Q4_K_M', contextTokens: null, concurrency: null, latencyPriority: null, noisePriority: null,
     selected: {}, dirty: false, catalogVersion: null,
   };
 }
 
 export function reduceState(current, action) {
+  if (action.type === 'set-currency' && ['USD', 'CNY'].includes(action.currency)) return { ...current, currency: action.currency };
   if (action.type === 'select-scenario') return { ...current, scenarioId: action.id, answers: [], modelPresetId: null, selected: {}, step: 'scenario' };
   if (action.type === 'toggle-answer') {
     const answers = current.answers.includes(action.id)
@@ -162,6 +164,20 @@ function displayFx(exchangeRates, rules) {
   return isStaleDate(exchangeRates.updatedAt, rules.fxStaleAfterDays) ? null : exchangeRates;
 }
 
+export function formatPriceRange(range, currency = 'CNY', exchangeRates, rules = {}) {
+  if (!range || !Number.isFinite(range.minUsd) || !Number.isFinite(range.maxUsd) || range.minUsd <= 0 || range.minUsd > range.maxUsd) return '暂无可靠价格';
+  const money = (value) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value);
+  if (currency === 'USD') return `$${money(range.minUsd)}–${money(range.maxUsd)}`;
+  const fx = displayFx(exchangeRates, rules);
+  const converted = convertUsdRangeToCny(range, fx);
+  const cny = converted && { ...converted, maxCny: Math.ceil(range.maxUsd * fx.rate / 100) * 100 };
+  return cny ? `¥${money(cny.minCny)}–${money(cny.maxCny)}` : '人民币价格待更新';
+}
+
+function currencyToggle(currency = 'CNY') {
+  return `<fieldset class="currency-toggle"><legend>价格币种</legend><button type="button" data-action="currency-toggle" data-currency="CNY" aria-pressed="${currency === 'CNY'}" class="${currency === 'CNY' ? 'is-selected' : ''}">人民币</button><button type="button" data-action="currency-toggle" data-currency="USD" aria-pressed="${currency === 'USD'}" class="${currency === 'USD' ? 'is-selected' : ''}">美元</button></fieldset>`;
+}
+
 function scenarioName(id) {
   return scenarios.flatMap(([, items]) => items).find(([scenarioId]) => scenarioId === id)?.[1] ?? '专家模式';
 }
@@ -188,6 +204,7 @@ function safeState(current) {
     modelPresetId: current.modelPresetId ?? null,
     tierId: current.tierId ?? 'balanced',
     quantization: current.quantization ?? 'Q4_K_M',
+    currency: ['USD', 'CNY'].includes(current.currency) ? current.currency : 'CNY',
     contextTokens: Number.isFinite(Number(current.contextTokens)) && Number(current.contextTokens) > 0 ? Number(current.contextTokens) : null,
     concurrency: Number.isFinite(Number(current.concurrency)) && Number(current.concurrency) > 0 ? Number(current.concurrency) : null,
     latencyPriority: ['high', 'balanced', 'throughput'].includes(current.latencyPriority) ? current.latencyPriority : null,
@@ -269,9 +286,6 @@ export function buildTextSummary(config = resultConfig(state, currentModel(), ca
     `插座功耗：${config.wallPower}`,
     `建议电源：${config.recommendedPsuW} W`,
     `工作站方案价格：${config.price}`,
-    `价格更新时间：${config.priceUpdatedAt}`,
-    `汇率更新时间：${config.exchangeUpdatedAt}`,
-    `汇率来源：${config.exchangeSourceName ?? '待更新'}${config.exchangeSourceUrl ? ` | ${config.exchangeSourceUrl}` : ''}`,
     '',
     '推荐原因：',
     ...(config.recommendationReasons ?? []).map((reason) => `- ${reason}`),
@@ -280,7 +294,7 @@ export function buildTextSummary(config = resultConfig(state, currentModel(), ca
     ...(config.limitations ?? []).map((item) => `- ${item}`),
     '',
     '工作站组件明细：',
-    ...config.skuItems.map((item) => `- ${item.category}：${item.sku} × ${item.quantity} | ${item.price} | ${item.region ?? '地区待更新'} | ${item.sourceName ?? '来源待更新'}${item.sourceUrl ? ` | ${item.sourceUrl}` : ' | 渠道快照（无公开官方报价页）'} | ${item.updatedAt ?? '日期待更新'}`),
+    ...config.skuItems.map((item) => `- ${item.category}：${item.sku} × ${item.quantity} | ${item.price ?? formatPriceRange(item.priceRange, config.currency, config.exchangeRates, config.rules)}`),
     '',
     `人工复核项：${config.reviewItems.length ? config.reviewItems.join('；') : '无'}`,
   ];
@@ -345,18 +359,13 @@ export function outOfScopeView() {
 export function renderTierView(model, profile, components, exchangeRates, rules) {
   const detail = tierViewModel(model, profile, components, rules);
   if (detail.outOfScope) return outOfScopeView();
-  const fx = displayFx(exchangeRates, rules);
-  const fxSource = exchangeRates ? `<a href="${html(exchangeRates.sourceUrl)}" target="_blank" rel="noreferrer">${html(exchangeRates.sourceName)}</a> · ${html(exchangeRates.updatedAt)}` : '汇率待更新';
-  return `<p class="eyebrow">第 3 步</p><h2>为 ${html(model.name)} 选择 AI 工作站方案</h2><p>按 ${moneyNumber(detail.profile.contextTokens)} token、并发 ${detail.profile.concurrency}、${html(detail.profile.latencyPriority ?? 'balanced')} 延迟策略估算：约需 ${moneyNumber(detail.required)} GB 显存。</p><p class="source-note">汇率来源：${fxSource}</p><div class="tier-list">${detail.tiers.map((tier) => {
+  const currency = 'CNY';
+  return `<p class="eyebrow">第 3 步</p><h2>为 ${html(model.name)} 选择 AI 工作站方案</h2><p>按 ${moneyNumber(detail.profile.contextTokens)} token、并发 ${detail.profile.concurrency}、${html(detail.profile.latencyPriority ?? 'balanced')} 延迟策略估算：约需 ${moneyNumber(detail.required)} GB 显存。</p>${currencyToggle(currency)}<div class="tier-list">${detail.tiers.map((tier) => {
     const [name, tradeoff] = tierCopy[tier.id];
     const psu = tier.parts.find((item) => item.type === 'psu');
-    const priceSources = [...new Map(tier.parts.map((item) => [item.price?.sourceName, item.price])).values()].filter(Boolean);
-    const sourceText = priceSources.map((price) => price.sourceUrl
-      ? `<a href="${html(price.sourceUrl)}" target="_blank" rel="noreferrer">${html(price.sourceName)}</a>（${html(price.region)}，${html(price.updatedAt)}）`
-      : `${html(price.sourceName)}（${html(price.region)}，${html(price.updatedAt)}；渠道快照）`).join('；');
     const gpuLabel = tier.gpu.gpuCount === 2 ? `${html(tier.gpuParts[0]?.model)}：每卡 ${tier.gpu.perGpuVramGb} GB × 2` : `${html(tier.gpuParts[0]?.model)}：${tier.gpu.perGpuVramGb} GB`;
     const gpuImage = componentImagePath(tier.gpuParts[0]);
-    return `<article class="tier-card status-${tier.compatibility.status}"><div class="tier-card-top"><img class="tier-thumb" src="${html(gpuImage)}" alt="${html(tier.gpuParts[0]?.model ?? '商用 GPU')}参考图" loading="lazy"><div><span class="tier-kicker">${html(tier.performanceGrade)}</span><h3>${name}</h3></div></div><p class="tier-gpu-label">${gpuLabel}</p><p class="tier-meta">显存余量 ${moneyNumber(tier.gpu.effectiveCapacityGb - detail.required)} GB · ${html(tier.gpu.executionMode)}${tier.gpu.gpuCount === 2 ? ` · ${html(tier.gpu.memoryLimitation)}` : ''}</p><div class="tier-price-block"><span class="tier-price-label">工作站方案总价</span><strong class="tier-price">${formatDualPrice(tier.totalPrice, fx)}</strong></div><p class="tier-meta">插座功耗 ${tier.compatibility.power.wallPowerMinW ?? '待核对'}–${tier.compatibility.power.wallPowerMaxW ?? '待核对'} W · 建议电源 ${tier.compatibility.power.recommendedPsuW ?? '待核对'} W<br>所选 PSU：${html(psu?.model ?? '待选择')} · ${statusName[tier.compatibility.status]}</p><details class="option-details"><summary>查看工作站组成与来源</summary><ul>${tier.parts.map((item) => `<li>${html(item.shortLabel || fullSku(item))}</li>`).join('')}</ul><p class="source-note">价格来源：${sourceText}</p></details><p class="tier-tradeoff">${html(tier.tradeoff || tradeoff)}</p><button type="button" data-action="select-tier" data-id="${tier.id}" ${tier.compatibility.status === 'blocked' ? 'disabled' : ''}>选择${name}</button></article>`;
+    return `<article class="tier-card status-${tier.compatibility.status}"><div class="tier-card-top"><img class="tier-thumb" src="${html(gpuImage)}" alt="${html(tier.gpuParts[0]?.model ?? '商用 GPU')}参考图" loading="lazy"><div><span class="tier-kicker">${html(tier.performanceGrade)}</span><h3>${name}</h3></div></div><p class="tier-gpu-label">${gpuLabel}</p><p class="tier-meta">显存余量 ${moneyNumber(tier.gpu.effectiveCapacityGb - detail.required)} GB · ${html(tier.gpu.executionMode)}${tier.gpu.gpuCount === 2 ? ` · ${html(tier.gpu.memoryLimitation)}` : ''}</p><div class="tier-price-block"><span class="tier-price-label">工作站方案总价</span><strong class="tier-price">${formatPriceRange(tier.totalPrice, currency, exchangeRates, rules)}</strong></div><p class="tier-meta">插座功耗 ${tier.compatibility.power.wallPowerMinW ?? '待核对'}–${tier.compatibility.power.wallPowerMaxW ?? '待核对'} W · 建议电源 ${tier.compatibility.power.recommendedPsuW ?? '待核对'} W<br>所选 PSU：${html(psu?.model ?? '待选择')} · ${statusName[tier.compatibility.status]}</p><details class="option-details"><summary>查看工作站组成</summary><ul>${tier.parts.map((item) => `<li>${html(item.shortLabel || fullSku(item))}</li>`).join('')}</ul></details><p class="tier-tradeoff">${html(tier.tradeoff || tradeoff)}</p><button type="button" data-action="select-tier" data-id="${tier.id}" ${tier.compatibility.status === 'blocked' ? 'disabled' : ''}>选择${name}</button></article>`;
   }).join('')}</div>`;
 }
 
@@ -437,12 +446,6 @@ function checkReasons(checks) {
   return concerns.length ? concerns.map((check) => html(check.message)).join('；') : '未发现已知冲突';
 }
 
-function priceSourceMarkup(price) {
-  if (!price) return '价格来源待补充';
-  const label = `${html(price.sourceName)} · ${html(price.region)} · ${html(price.updatedAt)}`;
-  return price.sourceUrl ? `<a href="${html(price.sourceUrl)}" target="_blank" rel="noreferrer">${label}</a>` : `${label}（渠道快照，无公开官方报价页）`;
-}
-
 function compatibilityErrorSummary(checks) {
   const concerns = checks.filter((check) => check.status !== 'valid');
   if (!concerns.length) return '<p>已通过已知兼容性检查。</p>';
@@ -457,7 +460,7 @@ export function componentView(current, model, loaded) {
   const build = completeBuild(current, loaded);
   const byId = new Map(loaded.components.map((item) => [item.id, item]));
   const compatibility = evaluateCompatibility(build, byId, loaded.rules);
-  const fx = displayFx(loaded.exchangeRates, loaded.rules);
+  const currency = current.currency ?? 'CNY';
   const vramNeed = model ? estimateRequiredVram(model, profileFromCurrent(current)) : null;
   const configuredVram = build.gpuIds.reduce((total, id) => total + (byId.get(id)?.vramGb ?? 0), 0);
   const verifiedModes = model?.evidence?.parallelism?.verifiedModes ?? [];
@@ -477,7 +480,7 @@ export function componentView(current, model, loaded) {
     ? '<button type="button" disabled>生成工作站方案</button>'
     : `<button type="button" data-action="generate-config">${effectiveStatus === 'review' ? '带人工复核项生成工作站方案' : '生成工作站方案'}</button>`;
   const restoreLabel = effectiveStatus === 'blocked' ? '恢复推荐配置并修复冲突' : '恢复推荐配置';
-  return `<p class="eyebrow">第 4 步</p><h2>精调你的个性化 AI 工作站</h2><p>按工作方式选择组件，系统会即时核对显存、功耗、扩展和物理兼容。</p>
+  return `<p class="eyebrow">第 4 步</p><h2>精调你的个性化 AI 工作站</h2><p>按工作方式选择组件，系统会即时核对显存、功耗、扩展和物理兼容。</p>${currencyToggle(currency)}
     <section class="compatibility-summary" aria-label="工作站健康状态"><h3>当前状态：${statusName[effectiveStatus]}</h3>${compatibilityErrorSummary(effectiveChecks)}
     <dl><div><dt>模型显存需求</dt><dd>${vramNeed == null ? '待选择模型' : `${moneyNumber(vramNeed)} GB`}</dd></div><div><dt>部件 DC 负载</dt><dd>${compatibility.power.sustainedDcW} W</dd></div><div><dt>插座功耗范围</dt><dd>${compatibility.power.wallPowerMinW ?? '待核对'}–${compatibility.power.wallPowerMaxW ?? '待核对'} W</dd></div><div><dt>建议电源</dt><dd>${compatibility.power.recommendedPsuW ?? '待核对'} W</dd></div><div><dt>持续负载余量</dt><dd>${compatibility.power.ratedHeadroomW ?? '待核对'} W（${compatibility.power.ratedHeadroomPct ?? '待核对'}%）</dd></div><div><dt>峰值余量</dt><dd>${compatibility.power.peakHeadroomW ?? '待核对'} W</dd></div><div><dt>相对建议容量差</dt><dd>${compatibility.power.recommendedCapacityDeltaW ?? '待核对'} W</dd></div></dl></section>
     ${renderPlatformReferences(loaded)}
@@ -493,7 +496,7 @@ export function componentView(current, model, loaded) {
         let result = allowed.get(item.id) ?? { ...evaluateCompatibility(candidateBuild(type, item.id, build), byId, loaded.rules), status: 'blocked' };
         if (type === 'gpu' && vramNeed != null && item.vramGb * build.gpuIds.length < vramNeed) result = { ...result, status: 'blocked', checks: [...result.checks, { status: 'blocked', message: '模型显存不足' }] };
         const reason = result.status === 'valid' ? '' : `<p class="status-reason">${checkReasons(result.checks)}</p>`;
-        return `<article class="component-card ${item.id === selectedId ? 'is-selected' : ''} status-${result.status}"><img class="component-thumb" src="${html(componentImagePath(item))}" alt="${html(fullSku(item))}参考图" loading="lazy"><div class="component-card-head"><div><span class="component-class">${commercialClassLabel(item)}</span><p class="status-label">${statusName[result.status]}</p><h4>${html(item.shortLabel || fullSku(item))}</h4></div></div><p class="component-summary">${html(item.shortSpec || coreSpec(item))}</p><p class="price-emphasis">${formatDualPrice(item.price, fx)}</p>${reason}<details class="option-details"><summary>查看详细规格</summary><p>${html(fullSku(item))}</p><p>${html(coreSpec(item))}</p><p class="source-note">价格来源：${priceSourceMarkup(item.price)}</p></details><button type="button" data-action="choose-component" data-category="${type}" data-id="${html(item.id)}" ${result.status === 'blocked' ? 'disabled' : ''}>${item.id === selectedId ? '当前选择' : '选择'}</button></article>`;
+        return `<article class="component-card ${item.id === selectedId ? 'is-selected' : ''} status-${result.status}"><img class="component-thumb" src="${html(componentImagePath(item))}" alt="${html(fullSku(item))}参考图" loading="lazy"><div class="component-card-head"><div><span class="component-class">${commercialClassLabel(item)}</span><p class="status-label">${statusName[result.status]}</p><h4>${html(item.shortLabel || fullSku(item))}</h4></div></div><p class="component-summary">${html(item.shortSpec || coreSpec(item))}</p><p class="price-emphasis">${formatPriceRange(item.price, currency, loaded.exchangeRates, loaded.rules)}</p>${reason}<details class="option-details"><summary>查看详细规格</summary><p>${html(fullSku(item))}</p><p>${html(coreSpec(item))}</p></details><button type="button" data-action="choose-component" data-category="${type}" data-id="${html(item.id)}" ${result.status === 'blocked' ? 'disabled' : ''}>${item.id === selectedId ? '当前选择' : '选择'}</button></article>`;
       }).join('')}</div></section>`;
     }).join('')}</div>
     <p class="component-actions">${action} <button type="button" data-action="restore-recommended">${restoreLabel}</button>${alternative ? ` <button type="button" data-action="use-alternative" data-category="${alternativeType}" data-id="${html(alternative.id)}">使用推荐替代项</button>` : ''} <button type="button" data-action="go-step" data-step="tier">返回工作站方案</button></p>`;
@@ -503,7 +506,7 @@ function renderComponents() {
   return componentView(state, currentModel(), catalog);
 }
 
-function selectedSkuItems(build, components, fx) {
+function selectedSkuItems(build, components, currency, exchangeRates, rules) {
   const byId = new Map(components.map((item) => [item.id, item]));
   const gpuCounts = build.gpuIds.reduce((counts, id) => counts.set(id, (counts.get(id) ?? 0) + 1), new Map());
   const rows = [...gpuCounts].map(([id, quantity]) => ({ category: 'GPU', item: byId.get(id), quantity }));
@@ -516,18 +519,14 @@ function selectedSkuItems(build, components, fx) {
     sku: fullSku(item),
     specification: coreSpec(item),
     quantity,
-    updatedAt: item.price?.updatedAt,
-    region: item.price?.region,
-    sourceName: item.price?.sourceName,
-    sourceUrl: item.price?.sourceUrl,
     priceRange: {
       minUsd: (item.price?.minUsd ?? 0) * quantity,
       maxUsd: (item.price?.maxUsd ?? 0) * quantity,
     },
-    price: formatDualPrice({
+    price: formatPriceRange({
       minUsd: (item.price?.minUsd ?? 0) * quantity,
       maxUsd: (item.price?.maxUsd ?? 0) * quantity,
-    }, fx),
+    }, currency, exchangeRates, rules),
   }));
 }
 
@@ -537,8 +536,8 @@ function resultConfig(current, model, loaded) {
   const byId = new Map(loaded.components.map((item) => [item.id, item]));
   const compatibility = evaluateCompatibility(build, byId, loaded.rules);
   const profile = profileFromCurrent(current);
-  const fx = displayFx(loaded.exchangeRates, loaded.rules);
-  const skuItems = selectedSkuItems(build, loaded.components, fx);
+  const currency = current.currency ?? 'CNY';
+  const skuItems = selectedSkuItems(build, loaded.components, currency, loaded.exchangeRates, loaded.rules);
   const totalPriceRange = skuItems.reduce((total, item) => ({
     minUsd: total.minUsd + item.priceRange.minUsd,
     maxUsd: total.maxUsd + item.priceRange.maxUsd,
@@ -576,15 +575,8 @@ function resultConfig(current, model, loaded) {
     executionMode,
     executionEvidence: model.evidence?.parallelism,
     wallPower: `${compatibility.power.wallPowerMinW}–${compatibility.power.wallPowerMaxW} W`,
-    price: formatDualPrice(totalPriceRange, fx),
-    priceUpdatedAt: (() => {
-      const dates = skuItems.map((item) => item.updatedAt).filter(Boolean).sort();
-      if (!dates.length) return '待更新';
-      return dates[0] === dates.at(-1) ? dates[0] : `${dates[0]}–${dates.at(-1)}`;
-    })(),
-    exchangeUpdatedAt: loaded.exchangeRates?.updatedAt ?? '待更新',
-    exchangeSourceName: loaded.exchangeRates?.sourceName ?? '待更新',
-    exchangeSourceUrl: loaded.exchangeRates?.sourceUrl ?? null,
+    currency,
+    price: formatPriceRange(totalPriceRange, currency, loaded.exchangeRates, loaded.rules),
     recommendedPsuW: compatibility.power.recommendedPsuW,
     recommendationReasons: [
       `场景匹配：${scenarioName(current.scenarioId)}`,
@@ -621,11 +613,11 @@ export function resultView(current, model, loaded) {
   const reviewNotice = config.reviewItems.length
     ? `<section class="result-review" aria-label="人工复核项"><h3>生成前请人工复核</h3><ul>${config.reviewItems.map((item) => `<li>${html(item)}</li>`).join('')}</ul></section>`
     : '';
-  return `<p class="eyebrow">第 5 步 · ${html(config.id)}</p><h2>${suitableHeading}</h2><p>这套工作站方案与“${html(config.scenario)}”的模型容量和负载相匹配。</p>
+  return `<p class="eyebrow">第 5 步 · ${html(config.id)}</p><h2>${suitableHeading}</h2><p>这套工作站方案与“${html(config.scenario)}”的模型容量和负载相匹配。</p>${currencyToggle(config.currency)}
     <div class="result-hero"><figure class="reference-build"><img src="${html(config.referenceImage.src)}" alt="${html(config.referenceImage.alt)}" loading="lazy"><figcaption>${resultDisclaimer}</figcaption></figure>
-    <section class="result-facts" aria-label="工作站方案结论"><dl><div><dt>场景</dt><dd>${html(config.scenario)}</dd></div><div><dt>模型</dt><dd>${html(config.model)}</dd></div><div><dt>档位</dt><dd>${html(config.tier)}</dd></div><div><dt>模型适配</dt><dd>${statusName[config.compatibilityStatus]}</dd></div><div><dt>模型显存</dt><dd>${html(config.modelVram)}</dd></div><div><dt>已验证执行方式</dt><dd>${html(config.executionMode)}${config.gpuMemory.count === 2 ? '；两卡不会组成统一显存池' : ''}</dd></div><div><dt>插座功耗范围</dt><dd>${html(config.wallPower)}</dd></div><div><dt>建议电源</dt><dd>${config.recommendedPsuW} W</dd></div><div class="result-price-row"><dt>工作站方案价格</dt><dd><strong class="result-price">${html(config.price)}</strong><small>（组件价格日期范围：${html(config.priceUpdatedAt)}；逐项日期见方案明细）</small></dd></div><div><dt>汇率来源</dt><dd>${config.exchangeSourceUrl ? `<a href="${html(config.exchangeSourceUrl)}" target="_blank" rel="noreferrer">${html(config.exchangeSourceName)}</a>` : html(config.exchangeSourceName)} · ${html(config.exchangeUpdatedAt)}</dd></div></dl></section></div>
+    <section class="result-facts" aria-label="工作站方案结论"><dl><div><dt>场景</dt><dd>${html(config.scenario)}</dd></div><div><dt>模型</dt><dd>${html(config.model)}</dd></div><div><dt>档位</dt><dd>${html(config.tier)}</dd></div><div><dt>模型适配</dt><dd>${statusName[config.compatibilityStatus]}</dd></div><div><dt>模型显存</dt><dd>${html(config.modelVram)}</dd></div><div><dt>已验证执行方式</dt><dd>${html(config.executionMode)}${config.gpuMemory.count === 2 ? '；两卡不会组成统一显存池' : ''}</dd></div><div><dt>插座功耗范围</dt><dd>${html(config.wallPower)}</dd></div><div><dt>建议电源</dt><dd>${config.recommendedPsuW} W</dd></div><div class="result-price-row"><dt>工作站方案价格</dt><dd><strong class="result-price">${html(config.price)}</strong></dd></div></dl></section></div>
     <section class="result-recommendation" aria-label="推荐原因与限制"><h3>推荐原因</h3><ul>${config.recommendationReasons.map((reason) => `<li>${html(reason)}</li>`).join('')}</ul><h3>限制与复核</h3><ul>${config.limitations.map((item) => `<li>${html(item)}</li>`).join('')}</ul></section>
-    ${reviewNotice}<section class="result-skus" aria-labelledby="sku-title"><h3 id="sku-title">工作站方案明细（价格来源与逐项日期）</h3><div class="sku-table" role="table" aria-label="工作站组件与价格">${config.skuItems.map((item) => `<div class="sku-row" role="row"><span role="cell">${html(item.category)}</span><strong role="cell">${html(item.sku)} × ${item.quantity}</strong><span role="cell">${html(item.specification)}</span><span role="cell"><strong class="sku-price">${html(item.price)}</strong><small>价格来源：${priceSourceMarkup(item)}</small></span></div>`).join('')}</div></section>
+    ${reviewNotice}<section class="result-skus" aria-labelledby="sku-title"><h3 id="sku-title">工作站方案明细</h3><div class="sku-table" role="table" aria-label="工作站组件与价格">${config.skuItems.map((item) => `<div class="sku-row" role="row"><span role="cell">${html(item.category)}</span><strong role="cell">${html(item.sku)} × ${item.quantity}</strong><span role="cell">${html(item.specification)}</span><span role="cell"><strong class="sku-price">${html(formatPriceRange(item.priceRange, config.currency, loaded.exchangeRates, loaded.rules))}</strong></span></div>`).join('')}</div></section>
     <section class="result-actions" aria-label="导出和咨询"><h3>导出与咨询</h3><div><button type="button" data-action="copy-summary">复制摘要</button><button type="button" data-action="print-result">打印工作站方案</button><button type="button" data-action="download-json">下载 JSON</button><button type="button" data-action="save-local">再次保存到此浏览器</button><button type="button" data-action="clear-local">清除本机方案</button><a class="button-link" href="${html(mailto)}">邮件咨询</a><button type="button" data-action="open-wechat">微信咨询</button></div><textarea id="copy-fallback" class="copy-fallback" hidden readonly aria-label="可手动复制的方案摘要">${html(summary)}</textarea><p class="privacy-note">方案进度已自动保存在此浏览器；邮件仅打开草稿，微信二维码不会上传方案数据。</p></section>
     <dialog id="wechat-dialog" class="wechat-dialog"><button type="button" class="dialog-close" data-action="close-wechat" aria-label="关闭">×</button><h3>微信咨询</h3><img src="../assets/topstier-wechat-qr.jpg" alt="极屿星智微信咨询二维码"><p>请使用微信扫码。此页面不会上传你的配置数据。</p></dialog>
     <p><button type="button" data-action="go-step" data-step="components">返回工作站组成</button> <button type="button" data-action="reset-build">开始新的工作站方案</button></p>`;
@@ -843,6 +835,7 @@ function actionFromElement(element) {
     return { type, id: tier.id, build: recommendedBuild, recommendedBuild };
   }
   if (type === 'set-demand') return { type, field: element.dataset.field, value: element.value ?? element.dataset.value };
+  if (type === 'currency-toggle') return { type: 'set-currency', currency: element.dataset.currency };
   if (type === 'choose-component' || type === 'use-alternative') return { type: 'choose-component', category: element.dataset.category, id: element.dataset.id };
   if (type === 'restore-recommended' || type === 'generate-config') return { type };
   if (type === 'go-step') return { type, step: element.dataset.step };

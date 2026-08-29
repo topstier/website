@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import {
   bindEvents,
   downloadJson,
+  formatPriceRange,
   handleResultAction,
   componentView,
   initialState,
@@ -81,6 +82,31 @@ test('demand controls update quantization, context, concurrency, latency and noi
   assert.equal(state.noisePriority, 'quiet');
 });
 
+test('formatPriceRange renders one active currency and handles stale FX', () => {
+  const fx = { rate: 7.2, updatedAt: '2026-08-28' };
+  const staleFx = { rate: 7.2, updatedAt: '2020-01-01' };
+  const rules = { fxStaleAfterDays: 30 };
+  assert.equal(formatPriceRange({ minUsd: 1000, maxUsd: 1200 }, 'USD', fx, rules), '$1,000–1,200');
+  assert.equal(formatPriceRange({ minUsd: 1000, maxUsd: 1200 }, 'CNY', fx, rules), '¥7,200–8,700');
+  assert.equal(formatPriceRange({ minUsd: 1000, maxUsd: 1200 }, 'CNY', staleFx, rules), '人民币价格待更新');
+});
+
+test('currency is saved state and set-currency changes only the currency field', () => {
+  const state = initialState();
+  assert.equal(state.currency, 'CNY');
+  assert.deepEqual(reduceState(state, { type: 'set-currency', currency: 'USD' }), { ...state, currency: 'USD' });
+});
+
+test('copied summary includes the active currency exactly once', () => {
+  const summary = appModule.buildTextSummary({
+    id: 'TS-WK-CURRENCY', scenario: '办公室助手', model: '模型 A', tier: '均衡推荐',
+    modelVram: '8 GB', wallPower: '300–400 W', price: '$1,000–1,200',
+    skuItems: [], reviewItems: [],
+  });
+  assert.equal((summary.match(/\$/g) ?? []).length, 1);
+  assert.doesNotMatch(summary, /¥|人民币价格待更新/);
+});
+
 test('summaryView keeps its toggle state and controlled content in sync', () => {
   const components = [
     { id: 'gpu-a', type: 'gpu', family: 'NVIDIA GeForce RTX', tgpW: 200, transientFactor: 1.2, slots: 2, lengthMm: 300, powerConnector: '12V-2x6' },
@@ -122,7 +148,7 @@ test('componentView shows every fixed category and blocks the handoff for an inc
     components, rules: data['compatibility-rules.json'], exchangeRates: data['exchange-rates.json'],
   });
   for (const label of ['GPU', 'CPU', '主板', '内存', '存储', '电源', '机箱', '散热']) assert.match(view, new RegExp(label));
-  assert.match(view, /\$[0-9,]+–[0-9,]+ \/ ¥[0-9,]+–[0-9,]+/);
+  assert.match(view, /¥[0-9,]+–[0-9,]+/);
   assert.match(view, /模型显存需求/);
   assert.match(view, /当前状态：不兼容/);
   assert.match(view, /href="#component-category-cpu"/);
@@ -169,7 +195,7 @@ test('renderTierView keeps USD and marks CNY pending when FX is stale', () => {
   const profile = { contextTokens: 8000, concurrency: 1 };
   const components = [{ id: 'gpu-16', type: 'gpu', family: 'NVIDIA GeForce RTX', model: 'RTX', vramGb: 16, maxCount: 2, tgpW: 100, price: { minUsd: 1000, maxUsd: 1200 } }];
   const view = renderTierView(model, profile, components, { rate: 7.2, updatedAt: '2020-01-01' }, { fxStaleAfterDays: 30 });
-  assert.match(view, /\$1,000–1,200 \/ 汇率待更新/);
+  assert.match(view, /人民币价格待更新/);
 });
 
 test('tier view uses three full recipes and shows total price, wall power, PSU, grade and tradeoff', () => {
@@ -181,9 +207,10 @@ test('tier view uses three full recipes and shows total price, wall power, PSU, 
   assert.equal(new Set(detail.tiers.map((tier) => tier.build.memoryId)).size, 3);
   assert.deepEqual(detail.tiers.map((tier) => tier.compatibility.status), ['valid', 'valid', 'valid']);
   const view = renderTierView(model, profile, components, data['exchange-rates.json'], rules);
-  for (const value of ['工作站方案总价', '插座功耗', '建议电源', '稳健入门', '均衡生产力', '专业吞吐', '价格来源', '汇率来源']) {
+  for (const value of ['工作站方案总价', '插座功耗', '建议电源', '稳健入门', '均衡生产力', '专业吞吐', '人民币', '美元']) {
     assert.match(view, new RegExp(value));
   }
+  assert.doesNotMatch(view, /价格来源|汇率来源|报价来源/);
 });
 
 test('component selector hides blocked alternatives but retains a blocked current selection with recovery', () => {
@@ -233,13 +260,16 @@ test('delegated click and change actions drive reducer state and a redraw callba
   const scenarioButton = { dataset: { action: 'select-scenario', id: 'office' }, closest: () => scenarioButton };
   const answerButton = { dataset: { action: 'toggle-answer', id: 'vision' }, closest: () => answerButton };
   const retryButton = { dataset: { action: 'retry-load' }, closest: () => retryButton };
+  const currencyButton = { dataset: { action: 'currency-toggle', currency: 'USD' }, closest: () => currencyButton };
   listeners.click({ target: scenarioButton });
   listeners.change({ target: answerButton });
   listeners.click({ target: retryButton });
+  listeners.click({ target: currencyButton });
   assert.equal(state.scenarioId, 'office');
   assert.deepEqual(state.answers, ['vision']);
-  assert.equal(redraws, 2);
+  assert.equal(redraws, 3);
   assert.equal(retries, 1);
+  assert.equal(state.currency, 'USD');
 });
 
 test('result helpers select scene imagery, build a complete consultation summary, and save only configuration state', () => {
@@ -295,13 +325,15 @@ test('result view exposes recommendation facts, timestamps, review limits and sa
   const selected = { ...loaded.rules.recipes.minimum, gpuIds: ['gpu-rtx-pro-5000-blackwell-48'] };
   const state = { ...initialState(), scenarioId: 'creator', modelPresetId: model.id, tierId: 'balanced', selected };
   const view = resultView(state, model, loaded);
-  for (const value of ['建议电源', '价格更新时间：2026-08-28', '汇率更新时间：2026-08-28', '推荐原因', '限制与复核', '适合当前场景，可以生成工作站方案', '自动保存在此浏览器', 'mailto:hi@topstier.com']) assert.match(view, new RegExp(value));
+  for (const value of ['建议电源', '推荐原因', '限制与复核', '适合当前场景，可以生成工作站方案', '自动保存在此浏览器', 'mailto:hi@topstier.com']) assert.match(view, new RegExp(value));
+  assert.doesNotMatch(view, /价格来源|汇率来源|地区|更新时间/);
   assert.match(view, /assets\/reference-builds\/creator-studio\.jpg/);
   const mailHref = view.match(/href="(mailto:[^"]+)"/)?.[1].replaceAll('&amp;', '&');
   const mail = new URL(mailHref);
   assert.match(decodeURIComponent(mail.searchParams.get('subject')), /TS-WK-/);
   const mailBody = mail.searchParams.get('body');
-  for (const value of ['RTX PRO 5000 Blackwell 48GB', '¥75,200–96,900', '790–873 W', '人工复核项：无']) assert.match(mailBody, new RegExp(value));
+  for (const value of ['RTX PRO 5000 Blackwell 48GB', '¥75,200–97,000', '790–873 W', '人工复核项：无']) assert.match(mailBody, new RegExp(value));
+  assert.doesNotMatch(mailBody, /价格来源|汇率来源|地区|更新时间/);
   assert.doesNotMatch(resultView(state, model, { ...loaded, referenceImages: [{ ...loaded.referenceImages[0], src: 'https://evil.example/x.jpg' }] }), /evil\.example/);
   const blocked = resultView(state, model, { ...loaded, components: loaded.components.map((item) => item.id === 'psu-lenovo-thinkstation-p8-1400' ? { ...item, ratedW: 1 } : item) });
   assert.match(blocked, /当前工作站方案需要调整/);
@@ -320,10 +352,10 @@ test('result and export preserve per-SKU price sources, FX source and dual-GPU l
     caseId: 'case-asus-pro-ws-tower', coolerId: 'cooler-asus-pro-ws-aio-360',
   };
   const view = resultView({ ...initialState(), scenarioId: 'lab', modelPresetId: model.id, tierId: 'performance', selected }, model, loaded);
-  for (const value of ['每卡 48 GB × 2', '不构成统一显存池', '已验证执行方式', '价格来源', 'US', '汇率来源', '中国外汇交易中心人民币汇率中间价', '逐项日期']) {
+  for (const value of ['每卡 48 GB × 2', '不构成统一显存池', '已验证执行方式']) {
     assert.match(view, new RegExp(value));
   }
-  assert.match(view, /href="https:\/\/.+"/);
+  assert.doesNotMatch(view, /价格来源|汇率来源|地区|更新时间|href="https:\/\/.+"/);
 });
 
 test('downloadJson uses config ID filename and Blob payload', () => {
