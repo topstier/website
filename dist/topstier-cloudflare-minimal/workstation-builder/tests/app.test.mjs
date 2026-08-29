@@ -19,6 +19,7 @@ import {
   renderStepControls,
   canVisitStep,
   stepLabel,
+  renderScenarioCard,
   sanitizeRestoredState,
   summaryView,
   tierViewModel,
@@ -40,6 +41,12 @@ test('step navigation exposes pure labels, controls, and selected choice markup'
   assert.match(renderChoiceCard({ id: 'office', selected: true }), /is-selected/);
   assert.equal(canVisitStep({ ...initialState(), scenarioId: 'office' }, 'model'), true);
   assert.equal(canVisitStep(initialState(), 'model'), false);
+});
+
+test('selected scenario card remains observable', () => {
+  assert.match(renderScenarioCard({ id: 'office', title: '办公室助手', description: '多人并发', selected: true }), /is-selected/);
+  assert.match(renderScenarioCard({ id: 'office', title: '办公室助手', description: '多人并发', selected: true }), /aria-pressed="true"/);
+  assert.match(renderScenarioCard({ id: 'office', title: '办公室助手', description: '多人并发', selected: true }), /selection-check[^>]*>✓/);
 });
 
 test('loadCatalog begins all five relative fetches before any response resolves', async () => {

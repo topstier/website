@@ -13,7 +13,7 @@ test('builder contains required landmarks and local assets', async () => {
   assert.match(html, /id="live-region"[^>]*aria-live="polite"/);
   assert.match(html, /<span>01<\/span>场景/);
   assert.match(html, /<span>02<\/span>模型/);
-  assert.match(html, /<span>05<\/span>摘要/);
+  assert.match(html, /<span>05<\/span>方案/);
   assert.match(html, /topstier-t-symbol\.png/);
   assert.doesNotMatch(html, /cdn\.tailwindcss|unpkg|jsdelivr/);
 });
@@ -42,10 +42,12 @@ test('result page templates expose reference image disclaimer and exports', asyn
 
 test('page uses concise title and clickable stepper buttons', async () => {
   const html = await read('../index.html');
-  assert.match(html, /<title>AI 工作站设计器/);
-  assert.match(html, /<h1 id="builder-title">设计你的 AI 工作站<\/h1>/);
+  assert.match(html, /<title>工作站设计台 \| 极屿星智<\/title>/);
+  assert.match(html, /<h1 id="builder-title">为你的 AI 场景，设计一台工作站<\/h1>/);
   for (const step of ['scenario', 'model', 'tier', 'components', 'result']) {
     assert.match(html, new RegExp(`<button[^>]*data-action="go-step"[^>]*data-step="${step}"`));
   }
+  assert.match(html, /<span>03<\/span>GPU/);
+  assert.match(html, /<span>04<\/span>组件/);
   assert.doesNotMatch(html, /不只是配硬件，而是设计你的个性化 AI 工作站/);
 });

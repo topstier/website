@@ -14,7 +14,7 @@ import {
 
 const STORAGE_KEY = 'topstier.workstation-builder.v1';
 const steps = ['scenario', 'model', 'tier', 'components', 'result'];
-const stepLabels = { scenario: '场景', model: '模型', tier: '档位', components: '组件', result: '摘要' };
+const stepLabels = { scenario: '场景', model: '模型', tier: 'GPU', components: '组件', result: '方案' };
 
 export function stepLabel(step) { return stepLabels[step] ?? '步骤'; }
 
@@ -213,6 +213,10 @@ function scenarioName(id) {
   return scenarios.flatMap(([, items]) => items).find(([scenarioId]) => scenarioId === id)?.[1] ?? '专家模式';
 }
 
+export function renderScenarioCard({ id, title, description, selected = false }) {
+  return `<button type="button" class="choice-card${selected ? ' is-selected' : ''}" data-action="select-scenario" data-id="${html(id)}" aria-pressed="${selected}"><span class="selection-check" aria-hidden="true">${selected ? '✓' : ''}</span><span class="selection-label"><strong>${html(title)}</strong><span>${html(description)}</span></span></button>`;
+}
+
 export function selectReferenceImage(build, profile, mappings) {
   const gpuCount = build.gpuIds.length;
   const local = (item) => /^assets\/reference-builds\/[^/]+\.jpg$/i.test(item?.src ?? '');
@@ -346,8 +350,9 @@ function renderScenarios() {
       <p><button type="button" data-action="go-step" data-step="model">专家模式：直接选择模型</button></p><p class="privacy-note">配置进度会自动保存在此浏览器，不会上传到服务端。</p>`;
   }
   const selectedName = scenarios.flatMap(([, items]) => items).find(([id]) => id === state.scenarioId)?.[1] ?? state.scenarioId;
+  const selectedScenario = scenarios.flatMap(([, items]) => items).find(([id]) => id === state.scenarioId);
   const profile = profileForState();
-  return `<p class="eyebrow">第 1 步</p><h2>${html(selectedName)}：补充 4 组需求</h2><p>这些选择会直接改变模型排序、显存估算和工作站方案；配置进度自动保存在此浏览器，不会上传。</p>
+  return `<p class="eyebrow">第 1 步</p><h2>${html(selectedName)}：补充 4 组需求</h2><p>这些选择会直接改变模型排序、显存估算和工作站方案；配置进度自动保存在此浏览器，不会上传。</p><div class="selected-scenario">${renderScenarioCard({ id: selectedScenario?.[0] ?? state.scenarioId, title: selectedScenario?.[1] ?? selectedName, description: selectedScenario?.[2] ?? '', selected: true })}</div>
     <fieldset class="demand-question"><legend>1. 任务与运行方式</legend><div class="question-options">${questionOptions.map(([id, label]) => `<button type="button" aria-pressed="${state.answers.includes(id)}" class="${state.answers.includes(id) ? 'is-selected' : ''}" data-action="toggle-answer" data-id="${id}">${label}</button>`).join('')}</div></fieldset>
     <fieldset class="demand-question"><legend>2. 单次上下文长度</legend><select data-action="set-demand" data-field="contextTokens" aria-label="上下文长度">${[8000, 16000, 32000, 64000].map((value) => `<option value="${value}" ${profile.contextTokens === value ? 'selected' : ''}>${moneyNumber(value)} tokens</option>`).join('')}</select></fieldset>
     <fieldset class="demand-question"><legend>3. 同时会话数</legend><select data-action="set-demand" data-field="concurrency" aria-label="并发会话">${[1, 2, 4, 8].map((value) => `<option value="${value}" ${profile.concurrency === value ? 'selected' : ''}>并发 ${value}</option>`).join('')}</select></fieldset>

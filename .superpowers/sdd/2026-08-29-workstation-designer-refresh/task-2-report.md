@@ -38,3 +38,9 @@ Result: passed.
 ## Concerns
 
 - Node emits the repository’s existing module-type warning because `app.js` is imported as an ES module without a package `type` declaration; this does not affect test or syntax-check results.
+
+## Review fix
+
+- Updated binding copy to `工作站设计台 | 极屿星智`, `为你的 AI 场景，设计一台工作站`, and `场景 / 模型 / GPU / 组件 / 方案`.
+- Kept a selected scenario card above the questionnaire with `is-selected`, `aria-pressed="true"`, and a selection check; added `renderScenarioCard` coverage.
+- Verification after review fix: 30 targeted tests passed, 0 failed; syntax check passed.
