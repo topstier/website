@@ -63,3 +63,12 @@ Wrangler 的 OAuth 预检提示缺少部分非本次发布所需的预期 scope�
 - 已只移除部署生成的 `.wrangler/cache/wrangler-account.json`。
 - 追踪文件中未发现明文 Cloudflare 令牌；工作流仅引用 GitHub Secrets 名称。
 - 当前本地仓库无 Git remote；未创建 GitHub 仓库、未推送任何提交。
+
+## 视觉层增量发布
+
+已在提交 `db84a1f` 上完成 Apple Shop 风格的密度与层级重排：保留极屿星智 Logo，导航与 stepper 收紧，按钮统一为紧凑尺寸，选中态与币种控件保持不变。
+
+- Worker version ID：`81bc444b-9691-42bf-a0ce-4f7b7a5d627c`
+- `diy.topstier.com/`、`/workstation-builder/`、`styles.css`、维护台和关键数据/图片资源均已重新核验为 HTTP 200。
+- 线上 CSS 已核验包含 64px header、Logo 层级、36px 控件、细线 stepper 和紧凑卡片操作。
+- 本次未创建或推送 GitHub remote；workers.dev 直连仍受当前网络超时影响。
