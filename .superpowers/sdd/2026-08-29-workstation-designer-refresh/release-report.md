@@ -93,3 +93,14 @@ Wrangler 的 OAuth 预检提示缺少部分非本次发布所需的预期 scope�
 - 以下线上资源均返回 HTTP 200：`/`、`/workstation-builder/`、`/workstation-builder/app.js`、`/workstation-builder/styles.css`、`/workstation-builder/assets/reference-builds/workstation-render-v1.png`、`/workstation-builder/admin/`。
 - 根页面响应包含 `Topstier Stitch` 与桌面/移动官网入口，不含“工作站设计台”；子页面包含 `AI 工作站设计台`，确认首页未被子页面接管。
 - `workers.dev` 直连仍可能受当前网络 DNS/连接限制；正式 custom domain `diy.topstier.com` 已完成上述核验。未创建或推送 GitHub remote。
+
+## 正式官网与 DIY 工作台域名分流（2026-08-30）
+
+本次提交：`0432821`。Worker 现在按 hostname 分流：`www.topstier.com` 保持官网根入口，`diy.topstier.com` 根路径改写到 `/workstation-builder/`；官网 HTML、静态资源和原有 `/workstation-builder/` 子路径均未改动。
+
+- Worker version ID：`78f2330f-cc21-4255-9afd-56a81ceb0d38`
+- Cloudflare custom domains：`www.topstier.com`、`diy.topstier.com`
+- 全量自动化验证：81 tests、81 passed、0 failed；Worker `node --check` 与 `git diff --check` 通过。
+- 通过 Cloudflare edge（`172.67.198.15`）验证 HTTP 200：`www.topstier.com/`、`www.topstier.com/workstation-builder/`、`diy.topstier.com/`、`diy.topstier.com/workstation-builder/`、`diy.topstier.com/workstation-builder/app.js`。
+- `www.topstier.com/` 响应包含官网标记 `极屿星智 Topstier | Stitch Generated`、`Topstier Stitch` 与桌面/移动入口；`diy.topstier.com/` 响应包含 `工作站设计台 | 极屿星智`、`AI 工作站设计台`；远程 `app.js` 包含工作站渲染图资源。
+- 当前网络默认 DNS 对 `www` 仍有缓存差异，因此线上请求验证使用 Cloudflare 官方解析到的 edge 地址并保留 Host/SNI；Cloudflare DNS API 已显示 `www.topstier.com` 的 proxied 记录。
