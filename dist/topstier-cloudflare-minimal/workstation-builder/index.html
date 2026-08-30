@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <base href="/workstation-builder/">
+  <title>工作站设计台 | 极屿星智</title>
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="返回极屿星智首页">
+      <span class="brand-symbol-wrap"><img class="brand-symbol" src="../assets/topstier-t-symbol.png" alt="Topstier symbol"></span>
+      <span>极屿星智 <small>AI 工作站</small></span>
+    </a>
+    <a class="back-link" href="../index.html">返回官网</a>
+  </header>
+
+  <main id="app" class="builder-shell">
+    <section class="intro" aria-labelledby="builder-title">
+      <p class="eyebrow">工作站设计台</p>
+      <h1 id="builder-title">AI 工作站设计台</h1>
+      <p>从场景到方案，逐步确认模型、组件与功耗。</p>
+    </section>
+
+    <ol id="stepper" class="stepper" aria-label="工作站方案进度">
+      <li class="is-current"><button type="button" data-action="go-step" data-step="scenario"><span>01</span>场景</button></li>
+      <li><button type="button" data-action="go-step" data-step="model" disabled><span>02</span>模型</button></li>
+      <li><button type="button" data-action="go-step" data-step="tier" disabled><span>03</span>GPU</button></li>
+      <li><button type="button" data-action="go-step" data-step="components" disabled><span>04</span>组件</button></li>
+      <li><button type="button" data-action="go-step" data-step="result" disabled><span>05</span>方案</button></li>
+    </ol>
+
+    <div class="builder-layout">
+      <section id="main-panel" class="panel main-panel" tabindex="-1" aria-label="工作站方案步骤"></section>
+      <aside id="summary-panel" class="panel summary-panel" aria-label="当前工作站摘要"></aside>
+    </div>
+    <p id="live-region" class="sr-only" aria-live="polite"></p>
+  </main>
+
+  <noscript>
+    <p class="noscript-message">个性化 AI 工作站设计器需要启用 JavaScript 才能计算兼容性与推荐方案。</p>
+  </noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

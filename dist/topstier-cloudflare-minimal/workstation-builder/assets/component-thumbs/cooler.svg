@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">Workstation cooling reference</title><desc id="desc">Abstract active air and liquid cooling module</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#151b38"/><stop offset="1" stop-color="#183f52"/></linearGradient></defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg)"/><g stroke="#8e9fff" stroke-width="8"><path d="M170 112v144M210 92v184M250 80v200M390 80v200M430 92v184M470 112v144"/></g><rect x="292" y="116" width="56" height="128" rx="12" fill="#ff9fc9"/><path d="M302 130h36M302 158h36M302 186h36M302 214h36" stroke="#0a1023" stroke-width="7"/><path d="M104 286h432" stroke="#71dbbf" stroke-width="8" stroke-linecap="round"/><text x="86" y="52" fill="#f5f4fb" font-family="Arial,sans-serif" font-size="30" font-weight="700">ACTIVE COOLING</text><text x="86" y="330" fill="#a3a4b5" font-family="Arial,sans-serif" font-size="22">4U air · 360mm liquid</text>
+</svg>

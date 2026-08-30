@@ -1,0 +1,1133 @@
+{
+  "version": "2026.08.28",
+  "items": [
+    {
+      "id": "qwen-7b-int4",
+      "family": "Qwen",
+      "name": "Qwen2.5 7B Instruct",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "code"
+      ],
+      "modelBaseVramGb": 5.2,
+      "frameworkOverheadGb": 1.5,
+      "kvCacheGbPer1k": 0.012,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "single",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "home-assistant",
+        "wearable",
+        "creator"
+      ],
+      "version": "Qwen2.5",
+      "parameterCountB": 7,
+      "releaseDate": "2024-09-19",
+      "maxConcurrency": 8,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/blob/main/Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/Qwen2.5-7B-Instruct-GGUF/blob/main/Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "single",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "qwen-14b-int4",
+      "family": "Qwen",
+      "name": "Qwen2.5 14B Instruct",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "code"
+      ],
+      "modelBaseVramGb": 9.4,
+      "frameworkOverheadGb": 1.5,
+      "kvCacheGbPer1k": 0.016,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "single",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen2.5-14B-Instruct",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "home-assistant",
+        "creator",
+        "office"
+      ],
+      "version": "Qwen2.5",
+      "parameterCountB": 14,
+      "releaseDate": "2024-09-19",
+      "maxConcurrency": 4,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/Qwen2.5-14B-Instruct-GGUF/blob/main/Qwen2.5-14B-Instruct-Q4_K_M.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/Qwen2.5-14B-Instruct-GGUF/blob/main/Qwen2.5-14B-Instruct-Q4_K_M.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen2.5-14B-Instruct",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "single",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "qwen-32b-int4",
+      "family": "Qwen",
+      "name": "Qwen2.5 32B Instruct",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "code"
+      ],
+      "modelBaseVramGb": 20.1,
+      "frameworkOverheadGb": 2,
+      "kvCacheGbPer1k": 0.025,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "single",
+        "tensor",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen2.5-32B-Instruct",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "home-assistant",
+        "office",
+        "lab"
+      ],
+      "version": "Qwen2.5",
+      "parameterCountB": 32,
+      "releaseDate": "2024-09-19",
+      "maxConcurrency": 4,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/Qwen2.5-32B-Instruct-GGUF/blob/main/Qwen2.5-32B-Instruct-Q4_K_M.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/Qwen2.5-32B-Instruct-GGUF/blob/main/Qwen2.5-32B-Instruct-Q4_K_M.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen2.5-32B-Instruct",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "single",
+            "tensor",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "qwen-72b-int4",
+      "family": "Qwen",
+      "name": "Qwen2.5 72B Instruct",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "code"
+      ],
+      "modelBaseVramGb": 43.8,
+      "frameworkOverheadGb": 3,
+      "kvCacheGbPer1k": 0.031,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "tensor",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen2.5-72B-Instruct",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "lab",
+        "datacenter"
+      ],
+      "version": "Qwen2.5",
+      "parameterCountB": 72,
+      "releaseDate": "2024-09-19",
+      "maxConcurrency": 2,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/Qwen2.5-72B-Instruct-GGUF/blob/main/Qwen2.5-72B-Instruct-Q4_K_M-00001-of-00002.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/Qwen2.5-72B-Instruct-GGUF/blob/main/Qwen2.5-72B-Instruct-Q4_K_M-00001-of-00002.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen2.5-72B-Instruct",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "tensor",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "qwen-vl-7b-int4",
+      "family": "Qwen",
+      "name": "Qwen2.5-VL 7B Instruct",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "vision"
+      ],
+      "modelBaseVramGb": 5.8,
+      "frameworkOverheadGb": 2,
+      "kvCacheGbPer1k": 0.014,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "single",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "home-assistant",
+        "robotics",
+        "edge"
+      ],
+      "version": "Qwen2.5-VL",
+      "parameterCountB": 7,
+      "releaseDate": "2025-02-02",
+      "maxConcurrency": 4,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/Qwen2.5-VL-7B-Instruct-GGUF/blob/main/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/Qwen2.5-VL-7B-Instruct-GGUF/blob/main/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "single",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "qwen-vl-32b-int4",
+      "family": "Qwen",
+      "name": "Qwen2.5-VL 32B Instruct",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "vision"
+      ],
+      "modelBaseVramGb": 20.9,
+      "frameworkOverheadGb": 2.5,
+      "kvCacheGbPer1k": 0.027,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "single",
+        "tensor",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/Qwen/Qwen2.5-VL-32B-Instruct",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "creator",
+        "robotics",
+        "edge"
+      ],
+      "version": "Qwen2.5-VL",
+      "parameterCountB": 32,
+      "releaseDate": "2025-03-24",
+      "maxConcurrency": 2,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/Qwen2.5-VL-32B-Instruct-GGUF/blob/main/Qwen2.5-VL-32B-Instruct-Q4_K_M.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/Qwen2.5-VL-32B-Instruct-GGUF/blob/main/Qwen2.5-VL-32B-Instruct-Q4_K_M.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/Qwen/Qwen2.5-VL-32B-Instruct",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "single",
+            "tensor",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-7b-int4",
+      "family": "DeepSeek",
+      "name": "DeepSeek-R1-Distill-Qwen-7B",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "reasoning"
+      ],
+      "modelBaseVramGb": 5.3,
+      "frameworkOverheadGb": 1.5,
+      "kvCacheGbPer1k": 0.012,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "single",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "creator",
+        "office",
+        "lab",
+        "datacenter"
+      ],
+      "version": "DeepSeek-R1-Distill",
+      "parameterCountB": 7,
+      "releaseDate": "2025-01-20",
+      "maxConcurrency": 8,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-7B-GGUF/blob/main/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-7B-GGUF/blob/main/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "single",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-14b-int4",
+      "family": "DeepSeek",
+      "name": "DeepSeek-R1-Distill-Qwen-14B",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "reasoning"
+      ],
+      "modelBaseVramGb": 9.5,
+      "frameworkOverheadGb": 1.5,
+      "kvCacheGbPer1k": 0.016,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "single",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "office",
+        "lab"
+      ],
+      "version": "DeepSeek-R1-Distill",
+      "parameterCountB": 14,
+      "releaseDate": "2025-01-20",
+      "maxConcurrency": 4,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-14B-GGUF/blob/main/DeepSeek-R1-Distill-Qwen-14B-Q4_K_M.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-14B-GGUF/blob/main/DeepSeek-R1-Distill-Qwen-14B-Q4_K_M.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-14B",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "single",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "deepseek-r1-distill-qwen-32b-int4",
+      "family": "DeepSeek",
+      "name": "DeepSeek-R1-Distill-Qwen-32B",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "reasoning"
+      ],
+      "modelBaseVramGb": 20.2,
+      "frameworkOverheadGb": 2,
+      "kvCacheGbPer1k": 0.025,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "single",
+        "tensor",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "office",
+        "lab",
+        "datacenter"
+      ],
+      "version": "DeepSeek-R1-Distill",
+      "parameterCountB": 32,
+      "releaseDate": "2025-01-20",
+      "maxConcurrency": 4,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF/blob/main/DeepSeek-R1-Distill-Qwen-32B-Q4_K_M.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-32B-GGUF/blob/main/DeepSeek-R1-Distill-Qwen-32B-Q4_K_M.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "single",
+            "tensor",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "deepseek-r1-distill-llama-70b-int4",
+      "family": "DeepSeek",
+      "name": "DeepSeek-R1-Distill-Llama-70B",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "reasoning"
+      ],
+      "modelBaseVramGb": 43.3,
+      "frameworkOverheadGb": 3,
+      "kvCacheGbPer1k": 0.031,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "tensor",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-70B",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "lab",
+        "datacenter"
+      ],
+      "version": "DeepSeek-R1-Distill",
+      "parameterCountB": 70,
+      "releaseDate": "2025-01-20",
+      "maxConcurrency": 2,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/DeepSeek-R1-Distill-Llama-70B-GGUF/blob/main/DeepSeek-R1-Distill-Llama-70B-Q4_K_M-00001-of-00002.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/DeepSeek-R1-Distill-Llama-70B-GGUF/blob/main/DeepSeek-R1-Distill-Llama-70B-Q4_K_M-00001-of-00002.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/deepseek-ai/DeepSeek-R1-Distill-Llama-70B",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "tensor",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "llama-8b-int4",
+      "family": "Llama",
+      "name": "Llama 3.1 8B Instruct",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "code"
+      ],
+      "modelBaseVramGb": 5.4,
+      "frameworkOverheadGb": 1.5,
+      "kvCacheGbPer1k": 0.016,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "single",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "home-assistant",
+        "wearable",
+        "creator"
+      ],
+      "version": "Llama 3.1",
+      "parameterCountB": 8,
+      "releaseDate": "2024-07-23",
+      "maxConcurrency": 8,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF/blob/main/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF/blob/main/Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "single",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "llama-70b-int4",
+      "family": "Llama",
+      "name": "Llama 3.1 70B Instruct",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "code"
+      ],
+      "modelBaseVramGb": 43.4,
+      "frameworkOverheadGb": 3,
+      "kvCacheGbPer1k": 0.039,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "tensor",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/meta-llama/Llama-3.1-70B-Instruct",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "lab",
+        "datacenter"
+      ],
+      "version": "Llama 3.1",
+      "parameterCountB": 70,
+      "releaseDate": "2024-07-23",
+      "maxConcurrency": 2,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/Meta-Llama-3.1-70B-Instruct-GGUF/blob/main/Meta-Llama-3.1-70B-Instruct-Q4_K_M-00001-of-00002.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/Meta-Llama-3.1-70B-Instruct-GGUF/blob/main/Meta-Llama-3.1-70B-Instruct-Q4_K_M-00001-of-00002.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/meta-llama/Llama-3.1-70B-Instruct",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "tensor",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "llama-vision-11b-int4",
+      "family": "Llama",
+      "name": "Llama 3.2 11B Vision Instruct",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "vision"
+      ],
+      "modelBaseVramGb": 7.9,
+      "frameworkOverheadGb": 2,
+      "kvCacheGbPer1k": 0.019,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "single",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/meta-llama/Llama-3.2-11B-Vision-Instruct",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "home-assistant",
+        "robotics",
+        "edge"
+      ],
+      "version": "Llama 3.2 Vision",
+      "parameterCountB": 11,
+      "releaseDate": "2024-09-25",
+      "maxConcurrency": 4,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/Llama-3.2-11B-Vision-Instruct-GGUF/blob/main/Llama-3.2-11B-Vision-Instruct-Q4_K_M.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/Llama-3.2-11B-Vision-Instruct-GGUF/blob/main/Llama-3.2-11B-Vision-Instruct-Q4_K_M.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/meta-llama/Llama-3.2-11B-Vision-Instruct",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "single",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "mistral-small-24b-int4",
+      "family": "Mistral",
+      "name": "Mistral Small 3.1 24B Instruct",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "code",
+        "vision"
+      ],
+      "modelBaseVramGb": 15.4,
+      "frameworkOverheadGb": 2,
+      "kvCacheGbPer1k": 0.023,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "single",
+        "tensor",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "creator",
+        "lab",
+        "robotics"
+      ],
+      "version": "Mistral Small 3.1 2503",
+      "parameterCountB": 24,
+      "releaseDate": "2025-03-17",
+      "maxConcurrency": 4,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/Mistral-Small-3.1-24B-Instruct-2503-GGUF/blob/main/Mistral-Small-3.1-24B-Instruct-2503-Q4_K_M.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/Mistral-Small-3.1-24B-Instruct-2503-GGUF/blob/main/Mistral-Small-3.1-24B-Instruct-2503-Q4_K_M.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "single",
+            "tensor",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "gemma-12b-int4",
+      "family": "Gemma",
+      "name": "Gemma 3 12B Instruct",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "vision"
+      ],
+      "modelBaseVramGb": 8,
+      "frameworkOverheadGb": 2,
+      "kvCacheGbPer1k": 0.018,
+      "maxContextTokens": 131072,
+      "parallelism": [
+        "single",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/google/gemma-3-12b-it",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "home-assistant",
+        "creator",
+        "edge"
+      ],
+      "version": "Gemma 3",
+      "parameterCountB": 12,
+      "releaseDate": "2025-03-12",
+      "maxConcurrency": 4,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/google_gemma-3-12b-it-GGUF/blob/main/google_gemma-3-12b-it-Q4_K_M.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/google_gemma-3-12b-it-GGUF/blob/main/google_gemma-3-12b-it-Q4_K_M.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/google/gemma-3-12b-it",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "single",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    },
+    {
+      "id": "gemma-27b-int4",
+      "family": "Gemma",
+      "name": "Gemma 2 27B Instruct",
+      "quantization": "Q4_K_M",
+      "engine": "llama.cpp",
+      "tasks": [
+        "text",
+        "code"
+      ],
+      "modelBaseVramGb": 16.8,
+      "frameworkOverheadGb": 2,
+      "kvCacheGbPer1k": 0.021,
+      "maxContextTokens": 8192,
+      "parallelism": [
+        "single",
+        "tensor",
+        "offload"
+      ],
+      "sourceUrl": "https://huggingface.co/google/gemma-2-27b-it",
+      "updatedAt": "2026-08-28",
+      "sceneTags": [
+        "creator",
+        "office",
+        "lab"
+      ],
+      "version": "Gemma 2",
+      "parameterCountB": 27,
+      "releaseDate": "2024-06-27",
+      "maxConcurrency": 4,
+      "artifact": {
+        "format": "GGUF",
+        "bits": 4,
+        "quantization": "Q4_K_M",
+        "url": "https://huggingface.co/bartowski/gemma-2-27b-it-GGUF/blob/main/gemma-2-27b-it-Q4_K_M.gguf",
+        "sourceName": "Bartowski GGUF artifact repository",
+        "verifiedAt": "2026-08-28",
+        "status": "community-artifact-review"
+      },
+      "evidence": {
+        "vram": {
+          "sourceUrl": "https://huggingface.co/bartowski/gemma-2-27b-it-GGUF/blob/main/gemma-2-27b-it-Q4_K_M.gguf",
+          "method": "Conservative planning envelope based on the exact Q4_K_M artifact size plus the separately listed runtime overhead; not a tokens/s benchmark.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "kvCache": {
+          "sourceUrl": "https://huggingface.co/google/gemma-2-27b-it",
+          "method": "Architecture-derived KV-cache planning coefficient, rounded upward for configuration screening; validate with the chosen context/cache type before purchase.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "planning-estimate"
+        },
+        "engine": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "llama.cpp GGUF compatibility and documented device/split controls; exact build and backend still require validation.",
+          "verifiedAt": "2026-08-28",
+          "confidence": "documented-engine-capability"
+        },
+        "parallelism": {
+          "sourceUrl": "https://github.com/ggml-org/llama.cpp/blob/master/docs/multi-gpu.md",
+          "method": "Documented layer/tensor split execution for GGUF; cards keep separate allocations and do not form one unified VRAM pool.",
+          "verifiedAt": "2026-08-28",
+          "verifiedModes": [
+            "single",
+            "tensor",
+            "offload"
+          ],
+          "confidence": "engine-capability-review"
+        }
+      },
+      "deploymentBaselineStatus": "review"
+    }
+  ]
+}

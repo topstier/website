@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">Commercial PSU reference</title><desc id="desc">Abstract high-wattage workstation power supply</desc>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#121a2d"/><stop offset="1" stop-color="#49303e"/></linearGradient></defs>
+  <rect width="640" height="360" rx="28" fill="url(#bg)"/><rect x="126" y="106" width="388" height="148" rx="18" fill="#0a1021" stroke="#ff9fc9" stroke-width="5"/><circle cx="220" cy="180" r="46" fill="#1d2d4c" stroke="#8e9fff" stroke-width="5"/><circle cx="220" cy="180" r="16" fill="#8e9fff"/><path d="M320 142h148M320 180h108M320 218h128" stroke="#71dbbf" stroke-width="10" stroke-linecap="round"/><text x="86" y="74" fill="#f5f4fb" font-family="Arial,sans-serif" font-size="30" font-weight="700">PLATINUM PSU</text><text x="86" y="315" fill="#a3a4b5" font-family="Arial,sans-serif" font-size="22">ATX 3.1 · transient headroom</text>
+</svg>

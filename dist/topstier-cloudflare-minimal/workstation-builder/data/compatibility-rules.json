@@ -1,0 +1,85 @@
+{
+  "version": "2026.08.29-commercial",
+  "maxGpuCount": 2,
+  "tierHeadroom": {
+    "minimum": 0.1,
+    "balanced": 0.25,
+    "performance": 0.4
+  },
+  "otherBaseW": 60,
+  "sustainedPsuUtilization": 0.8,
+  "wallRangePct": 0.05,
+  "priceStaleAfterDays": 90,
+  "fxStaleAfterDays": 30,
+  "minimumAtxVersionByConnector": {
+    "12V-2x6": "3.1",
+    "12VHPWR": "3.0",
+    "8-pin": "2.4"
+  },
+  "profileRecipeOverrides": {
+    "performance": {
+      "minimum": {
+        "caseId": "case-asus-pro-ws-tower",
+        "coolerId": "cooler-asus-pro-ws-aio-360"
+      },
+      "balanced": {
+        "caseId": "case-supermicro-gpu-4u",
+        "coolerId": "cooler-supermicro-4u-active"
+      }
+    },
+    "quiet": {
+      "minimum": {
+        "caseId": "case-lenovo-thinkstation-p8",
+        "coolerId": "cooler-lenovo-p8-thermal-module"
+      }
+    },
+    "alwaysOn": {
+      "minimum": {
+        "storageId": "ssd-samsung-pm9d3a-3-84tb"
+      }
+    },
+    "latency-high": {
+      "minimum": {
+        "cpuId": "cpu-threadripper-pro-9985wx",
+        "motherboardId": "mb-pro-ws-wrx90e-sage",
+        "memoryId": "ram-server-premier-256-rdimm",
+        "coolerId": "cooler-lenovo-p8-thermal-module"
+      }
+    }
+  },
+  "recipes": {
+    "minimum": {
+      "cpuId": "cpu-threadripper-pro-9975wx",
+      "motherboardId": "mb-pro-ws-wrx90e-sage",
+      "memoryId": "ram-server-premier-128-rdimm",
+      "storageId": "ssd-lenovo-pcie4-4tb",
+      "psuId": "psu-lenovo-thinkstation-p8-1400",
+      "caseId": "case-lenovo-thinkstation-p8",
+      "coolerId": "cooler-lenovo-p8-thermal-module",
+      "performanceGrade": "稳健入门",
+      "tradeoff": "以较低方案价格和单卡部署为先，内存与存储扩展空间较小。"
+    },
+    "balanced": {
+      "cpuId": "cpu-threadripper-pro-9985wx",
+      "motherboardId": "mb-pro-ws-wrx90e-sage",
+      "memoryId": "ram-server-premier-256-rdimm",
+      "storageId": "ssd-samsung-pm9d3a-3-84tb",
+      "psuId": "psu-asus-pro-ws-1600",
+      "caseId": "case-asus-pro-ws-tower",
+      "coolerId": "cooler-asus-pro-ws-aio-360",
+      "performanceGrade": "均衡生产力",
+      "tradeoff": "提高上下文、素材与并发余量，同时保留安静机箱和单卡易维护性。"
+    },
+    "performance": {
+      "cpuId": "cpu-xeon-w9-3595x",
+      "motherboardId": "mb-pro-ws-w790e-sage",
+      "memoryId": "ram-server-premier-512-rdimm",
+      "storageId": "ssd-kioxia-cd8p-7-68tb",
+      "psuId": "psu-supermicro-2000w-redundant",
+      "caseId": "case-supermicro-gpu-4u",
+      "coolerId": "cooler-supermicro-4u-active",
+      "performanceGrade": "专业吞吐",
+      "tradeoff": "以 PCIe、RDIMM 与持续负载能力为先；成本、体积和噪声更高。"
+    }
+  }
+}

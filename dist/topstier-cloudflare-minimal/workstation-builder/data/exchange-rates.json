@@ -1,0 +1,8 @@
+{
+  "base": "USD",
+  "quote": "CNY",
+  "rate": 6.7811,
+  "sourceName": "中国外汇交易中心人民币汇率中间价",
+  "sourceUrl": "https://www.chinamoney.com.cn/chinese/bkccpr/index.html?tab=2",
+  "updatedAt": "2026-08-28"
+}
