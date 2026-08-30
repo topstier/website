@@ -39,3 +39,9 @@ test('CI documentation names the repository secrets and local remote limitation'
   assert.match(docs, /remote|远程仓库/i);
   assert.match(docs, /GitHub Actions/);
 });
+
+test('worker routes the official homepage and diy builder on separate custom domains', async () => {
+  const config = await read('../wrangler.jsonc');
+  assert.match(config, /"pattern":\s*"diy\.topstier\.com"[\s\S]*?"custom_domain":\s*true/);
+  assert.match(config, /"pattern":\s*"www\.topstier\.com"[\s\S]*?"custom_domain":\s*true/);
+});

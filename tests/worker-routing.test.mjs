@@ -8,8 +8,12 @@ async function forwardedPath(url) {
   return new URL(request.url).pathname;
 }
 
-test('diy root keeps the Topstier homepage route', async () => {
-  assert.equal(await forwardedPath('https://diy.topstier.com/'), '/');
+test('diy root opens the workstation builder', async () => {
+	assert.equal(await forwardedPath('https://diy.topstier.com/'), '/workstation-builder/');
+});
+
+test('www root keeps the official homepage route', async () => {
+	assert.equal(await forwardedPath('https://www.topstier.com/'), '/');
 });
 
 test('workstation builder remains isolated on its subpath', async () => {

@@ -10,6 +10,7 @@
     "not_found_handling": "single-page-application"
   },
   "routes": [
-    { "pattern": "diy.topstier.com", "custom_domain": true }
+    { "pattern": "diy.topstier.com", "custom_domain": true },
+    { "pattern": "www.topstier.com", "custom_domain": true }
   ]
 }
